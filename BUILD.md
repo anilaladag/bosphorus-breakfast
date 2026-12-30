@@ -76,7 +76,7 @@ SPEC sections 9 to 13. The simulation is frozen. Order inside each stream is by 
 
 ## Checkpoint 4: critic rounds, phone, speed
 
-- [ ] **Critic.** Use a fresh sub-agent that sees only pictures, not code. Without sub-agents, do it yourself with the list open. Take the scenes `title, open1, open2, open3, start, hero, gulls, band, wake, bridge, lines, turn, cover, table12, table5, table0, dock` at 1280 × 720, plus `title, hero, gulls, turn, table12, dock` at 844 × 390. Put the four original views beside the new frames. Judge against the selected art direction. Score 1 to 5:
+- [ ] **Critic.** Use a fresh sub-agent that sees only pictures, not code. Without sub-agents, do it yourself with the list open. Take the scenes `title, open1, open2, open3, start, hero, gulls, band, wake, bridge, lines, turn, cover, table12, table5, table0, dock` at 1280 × 720, plus `title, hero, gulls, turn, table12, dock` at 844 × 390. Put the four original views beside the new frames. Judge against the third direction, a clay miniature. Check contemporary waterfront placement with geographic references. Score 1 to 5:
 
 | # | Question |
 |---|---|

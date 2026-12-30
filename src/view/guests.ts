@@ -56,12 +56,13 @@ function headShape(i:number){
  }
  face.ball(scarf,0,-.256,-.021,.246,.12,.212)
  }else{
- face.ball(haircut,0,.089,-.091,.24,.203,.192,undefined,14)
+ const hat=[2,4,9,10,11].includes(i)
+ face.ball(haircut,0,hat?.035:.089,hat?-.053:-.091,hat?.221:.24,hat?.143:.203,hat?.164:.192,undefined,14)
  if(female)face.ball(haircut,0,-.036,-.16,.25,.291,.154)
  for(let j=0;j<14;j++){
  const a=tau*j/14,z=Math.cos(a)
- const y=.128+z*.066+(i===5||i===7?.06:0)+rnd(j*i)*.037
- const size=i===7?.105:.071
+ const y=hat?.058+z*.032:.128+z*.066+(i===5||i===7?.06:0)+rnd(j*i)*.037
+ const size=hat?.046:i===7?.105:.071
  face.ball(haircut,.178*Math.sin(a),y,.144*z-.007,size,size*1.07,size*1.32,[0,a,.35],8)
  }
  if(female){
@@ -76,7 +77,7 @@ function headShape(i:number){
  }
  if(i===4||i===9){
  const cap=i===4?0x935332:0x103e5d
- face.ball(cap,.019,.191,.001,.269,.143,.249,[0,0,.168],14)
+ face.ball(cap,.008,.21,.001,.28,.145,.263,[0,0,.168],14)
  face.lathe(cap,0,.129,0,[[.247,0],[.264,.017],[.252,.065]],20)
  }
  if(i===11){
@@ -111,7 +112,8 @@ export function guest(parent:T.Object3D,i:number,x:number,z:number){
  if(i%3===1)for(const k of [-1,1])torso.ball(cream,.084*k,.477,.123,.046,.083,.026,[.27,0,.51*k],8)
  if(i===4||i===6)for(let j=0;j<4;j++)torso.loft(cream,[[.161+.064*j,.251,.174],[.19+.064*j,.252,.174]],12,.87)
  torso.mesh(pivot)
- const head=group(pivot,0,.729,.049)
+ const head=group(pivot,0,.756,.049)
+ head.scale.setScalar(1.055)
  headShape(i).mesh(head)
  const features=new Sculpt()
  for(const side of [-1,1]){
@@ -144,7 +146,7 @@ export function guest(parent:T.Object3D,i:number,x:number,z:number){
  const dance=mood===4,alive=mood>1
  const wave=dance?Math.sin(a*1.69):0
  pivot.rotation.x=(mood===1?.36:mood===2?.139:.059)+(alive?.047*Math.cos(a):.006*Math.sin(a))
- pivot.position.y=.504+wave*.055+(dance?.111:0)
+ pivot.position.y=.504+(middle?.176:near?-.033:i<8?.237:0)+wave*.055+(dance?.111:0)
  head.rotation.set(mood===1?.127:dance?-.119:.01,-seat.rotation.y*.66+(mood===1?-.52*side:alive?.143*Math.sin(a*.6):0),wave*.206+Math.sin(i)*.081,'YXZ')
  mouth.scale.set(mood<2?.56:mood===2?.78:1,mood<2?.126:mood===2?.36:dance?1:.71,mood<2?.65:1)
  brows.position.y=mood===0?0:mood===1?.019:wave*.018+.018
@@ -153,7 +155,7 @@ export function guest(parent:T.Object3D,i:number,x:number,z:number){
  const raised=dance&&((i+j)%3!==0)
  const outer=(j?1:-1)===side
  const fold=near&&outer
- arms[j].rotation.set(raised?-1.71+wave*.22:fold?.56:(i===0&&!mood?.1*Math.sin(time):-.084-lift),raised?(j?.24:-.24)*wave:outer?-side*.47:.025,raised?(j?1:-1)*.36:0,'ZXY')
+ arms[j].rotation.set(raised?-1.93+wave*.24:fold?.56:(i===0&&!mood?.1*Math.sin(time):-.084-lift),raised?(j?.24:-.24)*wave:outer?-side*.47:.025,raised?(j?1:-1)*.36:0,'ZXY')
  }
  }
 }

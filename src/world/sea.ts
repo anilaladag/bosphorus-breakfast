@@ -41,7 +41,7 @@ void main(){
 }
 `
 const fragmentShader=`
-uniform sampler2D ripples,sky;
+uniform sampler2D ripples;
 uniform float clock,wind,core;
 uniform bool smoothMode;
 varying vec3 P;
@@ -58,56 +58,40 @@ void main(){
  float flow=max(max(band(a,420.,75.),band(a,860.,85.)),band(a,1240.,75.));
  float stripe=smoothstep(0.,.12,flow);
  float river=clock*(1.+core*.18);
- vec2 uv=p-current*(.17*clock+stripe*river*.29);
- vec4 r=texture2D(ripples,uv*.109+vec2(.032,.011)*clock);
- vec3 n=r.rgb-.5;
- if(!smoothMode){
- vec2 micro=mat2(.71,.7,-.7,.71)*p*.435+vec2(.027,-.041)*clock;
- vec4 s=texture2D(ripples,micro+.065*n.yx);
- n.xy+=.68*(s.rg-.5);
- n.z+=.26*(s.b-.5);
- }
- n.xy*=(.58+.06*wind)*(1.-.36*stripe);
- vec3 N=normalize(vec3(n.x,1.,n.y));
+ vec2 uv=p-current*(.28*clock+stripe*river*.43);
+ vec2 view=normalize(V.xz);
+ float sun=dot(-view,normalize(vec2(-.99,.105)));
+ vec2 q=vec2(uv.y+.32*uv.x,uv.x-.32*uv.y);
+ vec2 v=q*vec2(.12,.31)+vec2(.014*clock,.019*clock);
+ float wave=.12*sin(q.y*1.9+q.x*.7+clock*.8)+.09*sin(q.y*4.2+q.x*.46-clock*.91);
+ vec3 n=texture2D(ripples,v*.27+wave*.03).rgb-.5;
+ vec3 little=texture2D(ripples,v*.91+n.xy*.065).rgb-.5;
+ vec3 N=normalize(vec3(n.r+.25*little.r+wave,1.,n.g+.25*little.g+wave*1.26));
  vec3 R=reflect(-V,N);
- R.y=abs(R.y);
- vec3 reflected=mix(vec3(.42,.59,.78),vec3(.16,.35,.68),smoothstep(0.,.75,R.y));
- if(!smoothMode){
- vec2 env=vec2(atan(R.z,R.x)*.15915494+.5,asin(clamp(R.y,.0,1.))*.31830989+.5);
- reflected=mix(reflected,texture2D(sky,env).rgb,.8);
+ float f=pow(1.-clamp(dot(V,N),0.,1.),3.);
+ float lum=clamp(.48+.95*N.z+.25*N.x+.22*n.b,0.,1.);
+ vec3 col=mix(vec3(.015,.265,.348),vec3(.107,.753,.748),lum);
+ col=mix(col,vec3(.69,.91,.803),.56*f);
+ float light=pow(max(0.,dot(R,normalize(vec3(-.99,.28,.105)))),80.);
+ float glint=pow(max(0.,dot(R,normalize(vec3(.84,.32,.38)))),95.);
+ col+=vec3(1.,.85,.62)*(smoothstep(.32,.64,light)+smoothstep(.46,.77,glint)+.11*smoothstep(.81,1.,lum));
+ col+=.15*vec3(.75,.97,.92)*smoothstep(.18,.43,little.z)*smoothstep(.0,.34,n.z);
+ vec3 ivory=vec3(1.,.954,.82);
+ if(flow>0.&&range<420.){
+ vec2 l=vec2(dot(p,current)-river,dot(p,vec2(current.y,-current.x)));
+ l.y+=sin(l.x*.6+l.y)*(.07+.37*(1.-smoothstep(0.,.22,flow)))+sin(l.x*.13+l.y)*.13;
+ float thread=texture2D(ripples,l.yx*vec2(.173,.014)).b;
+ float breaks=smoothstep(.41,.63,texture2D(ripples,l.yx*vec2(.071,.031)).b);
+ col=mix(col,vec3(.26,.78,.71),stripe*.54);
+ col=mix(col,ivory,stripe*(.24+.64*breaks)*smoothstep(.689,.79,thread)*(1.-smoothstep(90.,260.,range)));
  }
- float grazing=1.-max(dot(V,N),0.);
- float fresnel=.025+.64*pow(grazing,4.);
- float light=clamp(.26+grazing*.36+.34*n.z+N.x*.68+N.z*.96,0.,1.);
- vec3 body=mix(vec3(.002,.026,.043),vec3(.019,.145,.162),light);
- body+=vec3(.056,.143,.13)*smoothstep(.15,.57,n.z*.45+N.x*.49+N.z*.74);
- body+=stripe*vec3(.024,.115,.089);
- vec3 col=mix(body,reflected*vec3(.36,.58,.73),fresnel);
- float d=max(0.,dot(R,sun));
- float sparkle=pow(d,1200.)*7.+pow(d,175.)*.52+pow(d,16.)*.16;
- col+=sparkle*vec3(1.,.72,.43);
- // A narrow, amber specular fringe lights the ripples on the shadow side.
- float back=pow(max(dot(V,sun),0.),3.);
- col+=vec3(.29,.22,.14)*back*smoothstep(.21,.52,-N.x+.28*n.z);
- float shininess=pow(max(0.,dot(R,vec3(-.962,.143,.23))),116.);
- col+=vec3(.62,.47,.37)*shininess;
- if(flow>0.&&range<440.){
- vec2 q=vec2(dot(p,current)-river,dot(p,vec2(current.y,-current.x)));
- float eddy=1.-smoothstep(0.,.22,flow);
- q.y+=sin(q.x*.6+q.y)*(.08+.47*eddy)+sin(q.x*.13+q.y)*.16;
- float froth=texture2D(ripples,q.yx*vec2(.19,.011)).b;
- float hair=texture2D(ripples,q.yx*vec2(.57,.013)).b;
- float line=smoothstep(.75,1.04,froth+.35*(hair-.59)-.42*abs(n.z));
- col=mix(col,vec3(.66,.93,.9),stripe*(line*.49+smoothstep(.8,.99,hair)*.27)*(1.-smoothstep(146.,440.,range)));
- }
- float distanceFog=1.-exp(-range*range*.00000039);
- col=mix(col,vec3(.72,.79,.85),distanceFog);
- gl_FragColor=vec4(col,1.);
+ col=mix(col,vec3(.58,.737,.706),smoothstep(120.,2450.,range)*.78);
+ gl_FragColor=vec4(pow(col,vec3(2.2)),1.);
  ${output}
 }
 `
-export function ocean(scene:T.Scene,map:MapData,sky:T.Texture){
- const uniforms={ripples:{value:slopes()},sky:{value:sky},clock:{value:0},wind:{value:0},core:{value:4},smoothMode:{value:false}}
+export function ocean(scene:T.Scene,map:MapData){
+ const uniforms={ripples:{value:slopes()},clock:{value:0},wind:{value:0},core:{value:4},smoothMode:{value:false}}
  const grid=new T.PlaneGeometry(2,2,108,108).rotateX(-Math.PI/2)
  const v=grid.attributes.position
  const bend=(x:number)=>x*14+x**3*26+x**13*5900

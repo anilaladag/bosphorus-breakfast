@@ -1,3 +1,4 @@
+import {spray} from "./spray"
 import type * as T from 'three'
 import {rider} from './rider'
 import {cameras} from './camera'
@@ -8,7 +9,7 @@ import type {Frame} from '../core/frame'
 import type {MapData} from '../world/mapData'
 
 export function createView(scene:T.Scene,map:MapData,camera:T.PerspectiveCamera){
- const ride=rider(scene),cam=cameras(camera,map),props=traffic(scene,map)
+ const wake=spray(scene),ride=rider(scene),cam=cameras(camera,map),props=traffic(scene,map)
  const serve=breakfast(scene,map),birds=distantGulls(scene)
  const basis=Math.atan2(map.route.along[0],map.route.along[1])
  let restart=-1,name=''
@@ -18,7 +19,7 @@ export function createView(scene:T.Scene,map:MapData,camera:T.PerspectiveCamera)
  const yaw=basis+f.s.heading
  const table=f.phase==='result'||(f.phase==='ending'&&f.elapsed>=(f.s.status==='failed'?.8:.6))
  const visible=!table&&!(f.phase==='opening'&&f.elapsed<5)
- ride(f,yaw,snap,visible)
+ ride(f,yaw,snap,visible);wake(f,yaw,visible,snap)
  cam(f,yaw,snap,table)
  serve(f,table)
  props(f)

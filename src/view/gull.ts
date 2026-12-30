@@ -17,8 +17,8 @@ const face=new Sculpt()
  .ball(0xc6670b,0,.029,.142,.032,.012,.062)
  .ball(0xd9391e,0,.032,.191,.019,.013,.017)
 for(const i of [-1,1]){
- face.ball(0xffc037,i*.061,.067,.084,.016,.024,.022)
- face.ball(ink,i*.067,.068,.085,.015,.018,.018)
+ face.ball(0xffc037,i*.058,.067,.084,.024,.028,.025)
+ face.ball(ink,i*.067,.068,.085,.018,.021,.02)
  face.ball(0xffffff,i*.079,.075,.088,.005,.006,.005)
  face.rod(ink,[i*.066,.099,.068],[i*.055,.087,.106],.004,.008,6)
 }
@@ -35,7 +35,7 @@ const body=torso.mesh(root),head=face.mesh(root),blade=wing.mesh(root)
 export function gull(parent:T.Object3D){
  const g=group(parent)
  g.add(body.clone())
- const h=head.clone();g.add(h);h.position.set(0,.163,.102)
+ const h=head.clone();g.add(h);h.position.set(0,.163,.102);h.scale.setScalar(1.22)
  const ws=[blade.clone(),blade.clone()];g.add(...ws)
  function flap(time:number,open:number,effort=1,peck=0){
  const phase=time*12.8

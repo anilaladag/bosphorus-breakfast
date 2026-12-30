@@ -15,8 +15,8 @@ export function bridge(scene:T.Scene,map:MapData){
  }
  const rnd=random(8317)
  const deck=new Builder('Bosphorus crossing'),traffic=new Builder('Morning traffic')
- const steel=0xb9c0c4,trim=0xe3e1d6
- const frame=new T.MeshStandardMaterial({roughness:.77,emissive:0x5a6973,emissiveIntensity:.38})
+ const steel=0x6396a7,trim=0xe3e1d6
+ const frame=new T.MeshStandardMaterial({roughness:.77,emissive:0x113f58,emissiveIntensity:.38})
  const glass=0x314657
  const group=new T.Group();group.name='15 July bridge'
  group.position.set(x,0,z);group.rotation.y=theta;scene.add(group)
@@ -33,13 +33,13 @@ export function bridge(scene:T.Scene,map:MapData){
  for(let j=0;j<6;j++)deck.box(steel,16.3*side,h+2.17,d+segment*(j/6-.5),.12,.8,.13)
  for(let j=1;j<=2;j++)for(let i=-1;i<=1;i++)deck.box(0xfaf6e4,side*(j*4.6+.8),h+1.54,d+i*14,.15,.04,5)
  }
- for(let i=-1;i<=1;i++)deck.box(0x889ba3,0,h-1.31,d+i*segment/3,32,.63,.72)
+ for(let i=-1;i<=1;i++)deck.box(0x12364a,0,h-1.31,d+i*segment/3,32,.63,.72)
  }
  for(const d of t){
  for(const side of [-1,1]){
  const x=side*16
  deck.box(steel,x,82.5,d,5,165,6,0,frame)
- deck.box(0x99a5a9,x-side*1.31,84,d,2,160,6.08)
+ deck.box(0x143749,x-side*1.31,84,d,2,160,6.08)
  deck.box(0xd2c3a9,x,4,d,11,9,12)
  deck.box(0xe5dccc,x,13,d,7,10,8)
  deck.box(0x8697a2,x,165.32,d,5.13,.72,6.1)
@@ -55,13 +55,13 @@ export function bridge(scene:T.Scene,map:MapData){
  }
  for(const side of [-1,1]){
  const x=side*15.68
- const cable=(a:number,b:number)=>deck.rod(0xc6cacf,x,cableAt(a),a,x,cableAt(b),b,.84,frame)
+ const cable=(a:number,b:number)=>deck.rod(0x163b49,x,cableAt(a),a,x,cableAt(b),b,1.46,frame)
  cable(0,t[0]);cable(t[1],span)
  for(let a=t[0];a<t[1];a+=18){
  const end=Math.min(a+18,t[1]);cable(a,end)
  if(a>t[0]){
  const h=cableAt(a)
- deck.rod(0xc0c8cc,x,h,a,x,deckAt(a)+1.2,a,.22,frame)
+ deck.rod(0x143b4a,x,h,a,x,deckAt(a)+1.2,a,.49,frame)
  deck.box(0x98a2aa,x,h,a,1.04,1.19,1.37)
  }
  }
@@ -80,23 +80,27 @@ export function bridge(scene:T.Scene,map:MapData){
  }
  deck.finish(group)
  const palette=[0xfff8ee,0xdfe2de,0x9fafa9,0x515e67,0xd44b37,0xf8ac2b,0x486e89,0xf0ece3,0xfff9f0]
- for(let i=0;i<220;i++){
+ const next=Array.from({length:6},()=>3+rnd()*6)
+ for(let i=0;i<1350;i++){
  const lane=i%6,side=lane<3?1:-1
- const x=side*(2.9+4.63*(lane%3)),z=(Math.floor(i/6)+.34+.27*rnd())*span/37
+ const x=side*(2.9+4.63*(lane%3))
  const bus=rnd()<.115,van=!bus&&rnd()<.21
  const width=bus?2.65:van?2.24:1.94,length=bus?12.6:van?6.7:4.76,h=bus?3.58:van?2.25:1.42
- const color=bus?0xded941:palette[Math.floor(rnd()*palette.length)]
+ const z=next[lane]+length*.5
+ next[lane]+=length+.72+rnd()*1.42
+ if(next[lane]>span)continue
+ const color=bus?0xffbe21:palette[Math.floor(rnd()*palette.length)]
  const y=deckAt(z)+1.68
  traffic.push(x,y,z,side===1?0:Math.PI)
  traffic.box(color,0,h*.29,0,width,h*.58,length)
  traffic.box(glass,0,h*.73,-.25,width*.94,h*.42,bus?length*.99:length*.68)
  traffic.box(color,0,h*.965,-.25,width*.97,h*.1,bus?length:length*.59)
  for(const s of [-1,1]){
- traffic.box(0xff2a11,s*width*.36,h*.38,-length*.505,.47,.31,.1,0,lit)
- traffic.box(0xffebad,s*width*.36,h*.38,length*.505,.42,.27,.095,0,lit)
+ traffic.box(0xff2a11,s*width*.36,h*.38,-length*.505,.52,.34,.13,0,lit)
+ if(bus||van)traffic.box(0xffebad,s*width*.36,h*.38,length*.505,.42,.27,.095,0,lit)
  }
  traffic.pop()
  }
  const cars=new T.Group();group.add(cars);traffic.finish(cars)
- return (t:number)=>{cars.position.z=Math.floor(t/5)+Math.min(1,t%5)}
+ return (t:number)=>{cars.position.z=Math.min(1,(t%5))*1.25+.96*Math.sin(t*.4)}
 }

@@ -19,7 +19,7 @@ for(const [width,height,names] of sizes){
  await p.waitForFunction(()=>window.__READY__)
  await p.evaluate(()=>document.fonts.ready)
  const file=name+(width===844?'-touch':'')
- await p.screenshot({path:path+'/'+file+'.png'})
+ await p.screenshot({animations:'disabled',path:path+'/'+file+'.png'})
  records[file]=await p.evaluate(()=>window.__GAME_DEBUG__.stats())
  }
  await p.close()

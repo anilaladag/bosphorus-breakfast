@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {studio} from './core/studio'
 import {FixedClock} from './core/clock'
 import {Controls} from './core/controls'
 import {Hints} from './core/hints'
@@ -38,6 +39,7 @@ async function launch(){
  const map=await loadMap()
  const world=await createWorld(scene,map,renderer)
  const view=createView(scene,map,camera)
+ const renderSet=studio(renderer)
  const audio=createSound()
  const cycle:Quality[]=['high','balanced','smooth']
  const resize=()=>{
@@ -127,7 +129,7 @@ async function launch(){
  s.x=lastPos.x+(x-lastPos.x)*alpha;s.z=lastPos.z+(z-lastPos.z)*alpha
  s.height=lastPos.height+(h-lastPos.height)*alpha;s.heading=lastPos.heading+angle(a-lastPos.heading)*alpha
  }
- view(f);world(f,camera);renderer.render(scene,camera)
+ view(f);world(f,camera);renderSet(scene,camera,f.phase==='result'?7:f.phase==='title'?9:5,f.phase==='opening'?.2:f.phase==='ride'&&!f.scene?.43:.86)
  s.x=x;s.z=z;s.height=h;s.heading=a
  ui(f);audio.update(f);f.events.length=0
  }
@@ -157,7 +159,7 @@ async function launch(){
  if(f.phase==='title')titleMeasured=true;else rideMeasured=true
  if(stats().p90>19&&save.quality!=='smooth'){save.quality=cycle[cycle.indexOf(save.quality)+1];resize()}
  }
- }else if(f.phase!=='ride')draw()
+ }else draw()
  requestAnimationFrame(animate)
  }
  window.addEventListener('resize',()=>{resize();draw()})

@@ -109,16 +109,16 @@ function fishingBoat(){
 }
 function line(parent:T.Object3D,a:number,b:number){
  const l=new Sculpt()
- l.rod(white,[0,.152,0],[0,.152,b-a],.024,.024,6)
- l.rod(0x5f4c32,[0,.107,0],[0,.107,b-a],.032,.032,6)
+ l.rod(white,[0,.25,0],[0,.25,b-a],.069,.069,6)
+ l.rod(0x5f4c32,[0,.154,0],[0,.154,b-a],.091,.091,6)
  for(const z of [0,b-a]){
- l.ball(red,0,.115,z,.384,.559,.384)
- l.lathe(white,0,0,z,[[.38,.17],[.342,.364]])
- l.rod(navy,[0,.234,z],[0,1.22,z],.036)
- l.ball(red,0,1.243,z,.081,.207,.081)
+ l.ball(red,0,.241,z,.56,.798,.56)
+ l.lathe(white,0,0,z,[[.561,.32],[.519,.579]])
+ l.rod(navy,[0,.234,z],[0,1.82,z],.051)
+ l.ball(red,0,1.823,z,.22,.286,.22)
  l.ring(0xc6e8df,0,.071,z,.522,.036)
  }
- for(let i=1;i<b-a;i+=2.8)l.ball(gold,0,.144,i,.063,.078,.066,undefined,7)
+ for(let i=1;i<b-a;i+=2.8)l.ball(i%2<1?red:gold,0,.254,i,.198,.193,.228,undefined,7)
  return l.mesh(parent)
 }
 function crest(){
@@ -156,6 +156,10 @@ export function traffic(scene:T.Scene,map:MapData){
  floats.push(m);scene.add(m)
  }
  const master=ferry(),ridge=crest()
+ const postcard=master.clone()
+ postcard.rotation.y=-.23;scene.add(postcard)
+ const far=master.clone()
+ far.position.set(-1090,0,408);far.rotation.y=-2.46;scene.add(far)
  const flotilla=Array.from({length:3},()=>{
  const ship=master.clone()
  ship.rotation.y=heading;scene.add(ship)
@@ -170,6 +174,8 @@ export function traffic(scene:T.Scene,map:MapData){
  return (f:Frame)=>{
  const {s,time:t}=f
  let puffs=0
+ postcard.visible=f.scene==='hero'
+ if(postcard.visible)postcard.position.set(-890,.24,-110+t*1.3)
  for(let i=0;i<floats.length;i++){
  const m=floats[i]
  m.visible=Math.hypot(m.position.x-s.x,m.position.z-s.z)<380

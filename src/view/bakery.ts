@@ -17,7 +17,7 @@ export function bread(){
  const tube=new T.TubeGeometry(new T.CatmullRomCurve3(path,true),80,.012,8,true)
  const attr=tube.getAttribute('normal')
  const colors:number[]=[]
- const crust=new T.Color(0x9a4015),crumb=new T.Color(0xe9a34e)
+ const crust=new T.Color(0xb2480c),crumb=new T.Color(0xffbb4b)
  for(let i=0;i<attr.count;i++){
  const a=tau*Math.floor(i/9)/80
  const cross=attr.getY(i)*Math.cos(twists*a)+Math.sin(twists*a)*(attr.getX(i)*Math.sin(a)+attr.getZ(i)*Math.cos(a))
@@ -31,7 +31,7 @@ export function bread(){
  const a=tau*rnd(i),b=tau*rnd(1000+i)
  const h=.012+.006*Math.abs(Math.sin(twists*a+b))
  const r=rollRadius+h*Math.cos(b),y=h*Math.sin(b)
- shape.add(seeds,i%4===0?0xecaf55:0xffdc90,r*Math.sin(a),y,r*Math.cos(a),.0015,.0013,.0028,[a,b,rnd(i)*tau])
+ shape.add(seeds,i%4===0?0xecaf55:0xfff1cd,r*Math.sin(a),y,r*Math.cos(a),.0015,.0013,.0028,[a,b,rnd(i)*tau])
  }
  ring=shape.geometry()
  return ring
@@ -53,12 +53,13 @@ export function tray(parent:T.Object3D){
  wood.ring(0x65391c,0,-.012,0,.359,.006,undefined,48)
  for(let i=1;i<12;i++)wood.ring(i%3?0xbd7336:0xe3a663,0,-.042,0,.025*i,.0018,undefined,40)
  wood.ring(0xffebc1,0,-.06,0,.103,.027)
- wood.mesh(parent,true)
+ wood.mesh(parent,true).scale.set(1.43,1.23,1.43)
  const rings=loaves(parent)
  for(let i=0;i<12;i++){
- const a=i<6?i*tau/6:i<10?.37+i*tau/4:i*Math.PI+.88
- const r=i<6?.204:i<10?.141:.075,y=i<6?.022:i<10?.064:.105
- place(rings,i,r*Math.sin(a),y,r*Math.cos(a),.11*Math.cos(a),i*1.34,-.12*Math.sin(a),1.19)
+ const row=i<6?0:i<10?1:2
+ const count=6-row*2, j=i-(row===0?0:row===1?6:10)
+ const x=(j-(count-1)/2)*.155
+ place(rings,i,x,.113+row*.125,.041*row-.105,1.13+.046*Math.cos(i),.015*Math.sin(i),.08*Math.cos(i*7),1.23)
  }
  rings.instanceMatrix.needsUpdate=true
  return rings

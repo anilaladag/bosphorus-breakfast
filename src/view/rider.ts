@@ -10,13 +10,13 @@ function legs(root:T.Group){
  const boots=new Sculpt(),knees=new T.Group()
  root.add(knees)
  for(const i of [-1,1]){
- const a=i*.09,b=i*.33
+ const a=i*.09,b=i*.31
  const r:Point=[0,i*.3-.8,0]
  boots.ball(skin,a,.045,b,.057,.05,.074)
- boots.ball(skinLight,a-.037,.032,b+.025,.063,.032,.105,r)
+ boots.ball(skinLight,a-.037,.035,b+.025,.078,.043,.123,r)
  boots.ball(skinLight,a,.098,b,.043,.103,.052)
  for(let j=0;j<5;j++)boots.ball(skinLight,a-.1+.015*j,.023,b+.058+j*.014,.015,.017,.023,r,8)
- const knee:Point=[a-.096,.436,b+.063]
+ const knee:Point=[a-.115,.436,b+.07]
  const thigh:Point=[a*.75,.747,.062*i-.01]
  const leg=new Sculpt()
  leg.rod(skinLight,[a,.111,b],knee,.045,.079)
@@ -58,15 +58,16 @@ function hair(body:T.Group){
  const head=group(body,0,.576,.019)
  const face=new Sculpt()
  face.loft(skinLight,[[.004,.02,.04,0,.065],[.024,.077,.078,0,.04],[.079,.117,.11,0,.02],[.16,.127,.126],[.247,.12,.111],[.294,.076,.059],[.313,.01]],24)
- face.ball(skinLight,0,.105,.128,.024,.029,.039)
- face.ball(dark,0,.197,-.018,.14,.152,.134,undefined,18)
+ face.ball(skinLight,0,.105,.128,.036,.034,.055)
+ face.ball(dark,0,.197,-.042,.14,.152,.131,undefined,18)
  for(const i of [-1,1]){
  face.ball(skinLight,i*.124,.113,-.012,.028,.044,.025)
  face.ball(skin,i*.132,.11,-.001,.019,.029,.019)
- face.ball(0xfffae0,i*.047,.132,.118,.024,.025,.014)
- face.ball(0x221e23,i*.043,.131,.129,.013,.017,.007)
- face.ball(0xffffee,i*.039,.136,.136,.004,.004,.003)
- face.ball(dark,i*.052,.175,.117,.036,.009,.011,[0,.25*i,-.06*i])
+ face.ball(0xfffae0,i*.047,.143,.113,.031,.032,.022)
+ face.ball(0x30212a,i*.032,.078,.13,.048,.015,.023,[.06,.03,-i*.26])
+ face.ball(0x221e23,i*.05,.143,.132,.017,.022,.013)
+ face.ball(0xffffee,i*.042,.149,.144,.004,.004,.003)
+ face.ball(dark,i*.052,.19,.117,.036,.009,.011,[0,.25*i,-.06*i])
  face.ball(dark,i*.12,.17,.034,.019,.068,.025)
  }
  face.stroke(0x682a21,.006,[[-.043,.083,.119],[0,.065,.133],[.044,.081,.12]],10)
@@ -76,16 +77,19 @@ function hair(body:T.Group){
  face.ball([0x271f29,0x30232a,0x462e26][i%3],r*Math.sin(a),y,r*z-.012,.047,.055,.055,[0,a,0],9)
  }
  face.mesh(head,true)
+ head.scale.set(1.35,1.21,1.35)
  const cap=new Sculpt()
  cap.lathe(0x247c89,0,.191,0,[[.151,0],[.155,.055],[.141,.12],[.101,.154],[0,.158]],24)
  cap.ring(0x1c5761,0,.218,0,.157,.017)
  cap.ball(0x247c89,0,.221,.135,.145,.026,.105)
  const fisherman=cap.mesh(head,true)
+ fisherman.scale.set(1.13,1.22,1.12);fisherman.position.y=-.05
  const straw=new Sculpt()
  straw.lathe(0xe0b463,0,.194,0,[[.14,-.01],[.233,-.026],[.24,-.015],[.145,.02],[.131,.137],[.097,.152],[0,.152]],32)
  for(let j=0;j<8;j++)straw.ring(0xbc8a42,0,.214-j*.005,0,.15+j*.012,.002)
  straw.lathe(0xb83826,0,.22,0,[[.148,0],[.144,.04]],28)
  const hat=straw.mesh(head,true)
+ hat.scale.set(1.12,1.2,1.14);hat.position.y=-.042
  return {head,hat,fisherman}
 }
 function arm(body:T.Group,i:number){
@@ -138,8 +142,10 @@ export function rider(scene:T.Scene){
  const body=group(feet),arms=[arm(body,-1),arm(body,1)]
  torso(body)
  const {head,hat,fisherman}=hair(body)
- const plate=group(body,0,.991,.019),rings=tray(plate)
+ const plate=group(body,0,1.061,.019),rings=tray(plate)
+ const bite=new T.Mesh(bread(),matte)
  const birds=Array.from({length:4},()=>gull(plate))
+ birds[0].h.add(bite);bite.rotation.x=1.38;bite.scale.setScalar(1.33);bite.position.set(0,-.023,.204)
  const shadow=new T.Mesh(new T.CircleGeometry(.75,30),new T.MeshBasicMaterial({color:0x082b30,transparent:true,opacity:.24,depthWrite:false}))
  shadow.rotation.x=-Math.PI/2;shadow.scale.y=.48;scene.add(shadow)
  const warn=shadow.clone();warn.material=shadow.material.clone();warn.material.opacity=.57;scene.add(warn)
@@ -152,6 +158,7 @@ export function rider(scene:T.Scene){
  return (f:Frame,yaw:number,snap:boolean,visible:boolean)=>{
  const {s,save,time:t,dt}=f
  const jet=save.vehicle==='jetski',dock=f.phase==='dock'
+ const hero=f.scene==='hero',close=hero||f.scene==='gulls'
  const x=s.x,z=s.z,alt=dock?.015:s.height
  root.visible=shadow.visible=visible
  if(snap){hit=surprise=thrown=loss=flee=miss=0;last=s.simit;sat=s.gullsOnTray;for(const obj of flying)obj.t=3}
@@ -197,13 +204,15 @@ export function rider(scene:T.Scene){
  mount.rotation.z=.41*roll
  feet.position.set(0,jet?.383:.041,jet?-.218:0)
  feet.rotation.set(.36*mount.rotation.x,jet?.64:0,.26*roll)
- const crouch=bend.to(clamp(.042*(1-alt)+.032*Math.sin(t*2.5)-.049*s.vy+.19*hit+(danger?.082:0)+(jet?.075:0),-.027,.241),dt,snap)
- knees.scale.y=1-crouch/.84;body.position.set(.014,.806-crouch,0)
- body.rotation.set(.109+crouch*.49+Math.sin(t*3.1)*.019,-.55,roll,'YXZ')
- head.rotation.set(-.05-crouch*.34,.48+.18*Math.sin(t*1.6),-.6*roll)
+ const crouch=bend.to(clamp((hero?.131:.036)+.042*(1-alt)+.032*Math.sin(t*2.5)-.049*s.vy+.19*hit+(danger?.082:0)+(jet?.075:0),-.027,.241),dt,snap)
+ knees.scale.set(1.12,1-crouch/.84,1.035);body.scale.set(1.11,1,1.06);body.position.set(.014,.806-crouch,0)
+ body.rotation.set(.12+crouch*.51+Math.sin(t*3.1)*.019,hero?.39:-.55,roll,'YXZ')
+ head.rotation.set(-.1-crouch*.34,hero?1.29:.49+.33*Math.sin(t*1.6),-.6*roll)
  fisherman.visible=save.hat==='fisherman';hat.visible=save.hat==='straw'
- plate.rotation.set(-body.rotation.x+.024*Math.sin(5*t),.55,delay.to(-roll*.72,dt,snap)+.041*Math.sin(4*t))
+ plate.rotation.set(-body.rotation.x+.024*Math.sin(5*t),-body.rotation.y,delay.to(-roll*.72,dt,snap)+.041*Math.sin(4*t))
  rings.count=s.simit
+ rings.rotation.y=hero?-.76:f.scene==='gulls'?.31:f.phase==='title'?1.05:0
+ bite.visible=close||s.gullsOnTray>0&&t%2.5<.75
  const up=raise.to(s.status==='arrived'?1:0,dt,snap)
  const hold=liftArm.to((jet||hit>.17||up>.1)?0:1,dt,snap)
  const spread=reach.to(jet?1:0,dt,snap)
@@ -211,14 +220,14 @@ export function rider(scene:T.Scene){
  const side=j?1:-1
  const arm=arms[j],steady=j?0:hold
  const wave=Math.sin(t*4+j)*.125+Math.sin(t*17+j*3)*hit*.88
- arm.up.rotation.set(0,side*(-.18-spread*.92),side*mix(.04+wave+up*1.36-roll*side-spread*.53,.939,steady),'YXZ')
+ arm.up.rotation.set(0,side*((hero?.46:-.18)-spread*.92),side*mix((hero?-.35:.04)+wave+up*1.36-roll*side-spread*.53,1.09,steady),'YXZ')
  arm.hand.rotation.z=side*mix(-.07+wave*.61+up*.34,1.419,steady)
  }
  shadow.position.set(x-.44,.082,z-.27)
  shadow.rotation.z=-yaw+Math.PI/2
  warn.visible=danger
  if(danger){warn.position.set(x,.089,z);warn.scale.setScalar((.6+2.4*dive/diveLead)/.75)}
- const count=f.scene==='hero'?Math.max(1,s.gullsOnTray):f.scene==='gulls'?Math.max(2,s.gullsOnTray):s.gullsOnTray
+ const count=s.gullsOnTray
  const departing=(flee>0||thrown>0)&&count===0
  for(let j=0;j<birds.length;j++){
  const bird=birds[j],g=bird.g
@@ -226,16 +235,28 @@ export function rider(scene:T.Scene){
  if(j<count||departing&&j<sat){
  const u=departing?1-Math.max(flee,thrown):0
  g.visible=true
- const a=j===0?.215:j===1?-.195:.01
- g.position.set(a+(thrown>0?-5:2.4*(j===1?-1:1))*u,.14+.014*Math.sin(t*5+j)+u*3.2,j===2?.206:j===0?-.133:.119)
+ const a=j===0?.281:j===1?-.268:.01
+ g.position.set(a+(thrown>0?-5:2.4*(j===1?-1:1))*u,.032+.014*Math.sin(t*5+j)+u*3.2,.188)
+ g.scale.setScalar(1.25)
  g.rotation.set(.08*Math.cos(t*5+j),j===0?-2.24:j===1?2.43:-.6,.061*Math.sin(t*4+j))
  const tease=f.scene==='hero'||f.scene==='gulls'
- const open=departing?1:tease&&j===0?.85:flap
- bird.flap(t+j,open,tease?.21:1,departing?0:.92*Math.max(0,Math.sin(5.72*t+2*j))**3)
+ if(hero){
+ g.position.set(-.57,.48+.035*Math.cos(t*5),-.10)
+ g.rotation.set(.03,1.56,-.08)
+ g.scale.setScalar(1.63)
+ }
+ if(!hero){
+ const top=s.simit>10?.403:s.simit>6?.273:s.simit?.153:.035
+ g.position.y+=top-.028
+ g.position.z=j===2?-.11:.085
+ g.rotation.y=j===0?-2.55:2.32
+ }
+ const open=departing?1:tease&&j===0?.98:flap
+ bird.flap(t+j,open,tease?.61:1,departing||tease?0:.92*Math.max(0,Math.sin(5.72*t+2*j))**3)
  }else if(j===count&&(danger||miss>0)){
  g.visible=true
  const u=danger?Math.max(0,dive/diveLead):0,v=danger?0:1-miss
- g.position.set(.14-u*3.2+v*3,.111+4*u*u+u*.5+v*1.8,.02+u*6+v*3)
+ g.scale.setScalar(1.2);g.position.set(.14-u*3.2+v*3,.111+4*u*u+u*.5+v*1.8,.02+u*6+v*3)
  g.rotation.set(u*.63,Math.PI-.54-1.55*v,.3*u)
  bird.flap(t,dive<.39?1:.74,.83)
  }

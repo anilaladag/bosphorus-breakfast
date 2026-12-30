@@ -206,7 +206,7 @@ Keep the opening dock, traffic closeup and departure, the chase view, hero under
 
 ## 12. Art direction
 
-Use the approved direction recorded in DECISIONS.md throughout. Geography is real. Sky, lighting, materials and silhouettes are art-directed as a whole. The logo and all game controls remain recognizable. No sky seam. Use a single color language across land, water, people and effects.
+Make a stop-motion clay miniature of contemporary Istanbul. Use the pier and shop clusters from OpenStreetMap, with seaward benches and outdoor tables. Keep all shops unbranded. Use the approved direction recorded in DECISIONS.md throughout. Geography is real. Sky, lighting, materials and silhouettes are art-directed as a whole. The logo and all game controls remain recognizable. No sky seam. Use a single color language across land, water, people and effects.
 
 ## 13. Sound
 

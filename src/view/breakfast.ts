@@ -1,7 +1,7 @@
 import * as T from 'three'
 import type {MapData} from '../world/mapData'
 import type {Frame} from '../core/frame'
-import {loaves,place} from './bakery'
+import {loaves,place,bread as ringGeometry} from './bakery'
 import {gull} from './gull'
 import {Sculpt,group,rnd,tau} from './sculpt'
 import {guest} from './guests'
@@ -62,6 +62,13 @@ function tableware(){
  setup.box(0x6e3c26,0,.736,0,4.97,.084,1.17)
  for(const x of [-2.148,2.148])for(const z of [-.473,.473])setup.rod(0x42251d,[x,.008,z],[x,.708,z],.057,.077)
  setup.box(milk,0,.786,0,5,.025,1.2)
+ for(let i=0;i<28;i++)for(let j=0;j<7;j++){
+ const tint=(i+j)%2?0xf3ae89:j%2?0xfff5d9:0xdc4933
+ setup.box(tint,(i-13.5)*.178,.799,(j-3)*.17,.179,.002,.171)
+ }
+ for(let i=0;i<28;i++)for(let j=0;j<2;j++){
+ setup.box((i+j)%2?0xf3ae89:j%2?0xfff5d9:0xdc4933,(i-13.5)*.178,.705-j*.16,.62,.179,.164,.013)
+ }
  for(const j of [-1,1]){
  setup.box(0xf6ebd6,0,.602,j*.594,5,.368,.034)
  setup.box(petrol,0,.467,j*.612,5,.022,.008)
@@ -80,18 +87,29 @@ export function breakfast(scene:T.Scene,map:MapData){
  const root=group(scene,x,1.21,z)
  root.rotation.y=-Math.PI/2-.201
  const setup=tableware().mesh(root,true)
+ const distant=new Sculpt()
+ distant.box(milk,0,.68,0,5,.275,1.19)
+ for(const x of [-2,2])for(const z of [-.5,.5])distant.box(0x864d29,x,.31,z,.11,.63,.11)
+ for(let i=-2;i<=2;i++){
+ distant.box(rose,i,.698,0,.195,.276,1.21)
+ distant.ball(milk,i,.847,.24,.21,.034,.21,undefined,6)
+ distant.ball(0x90382c,i,.932,-.17,.051,.095,.052,undefined,6)
+ }
+ const spare=new T.Mesh(distant.geometry(),setup.material)
  const extra=Array.from({length:4},(_,i)=>{
- const model=setup.clone()
+ const model=spare.clone()
  model.position.set(-6.3-(i%2)*6.5,0,-3.3-Math.floor(i/2)*3.45)
  root.add(model);return model
  })
  const people=Array.from({length:12},(_,i)=>{
- if(i<6)return guest(root,i,(i-2.5)*.83,-.963)
+ if(i<6)return guest(root,i,(i-2.5)*.886,-.962)
  const x=i%2?1:-1
- return guest(root,i,x*(i<8?2.856:i<10?3.072:2.052),i<8?-.653:i<10?.294:.941)
+ return guest(root,i,x*(i<8?3.05:i<10?3.22:1.77),i<8?-.752:i<10?.45:1.03)
  })
  const uninvited=gull(root)
- uninvited.g.position.set(.063,.83,.022);uninvited.g.scale.setScalar(1.4)
+ uninvited.g.position.set(.025,.814,.49);uninvited.g.scale.setScalar(2.04)
+ const theft=new T.Mesh(ringGeometry(),new T.MeshStandardMaterial({vertexColors:true,roughness:1}))
+ uninvited.h.add(theft);theft.scale.setScalar(1.04);theft.rotation.x=1.32;theft.position.set(0,-.008,.201)
  const napkin=new Sculpt()
  napkin.ball(milk,0,.153,.179,.079,.097,.009,[.43,0,0])
  napkin.stroke(rose,.011,[[-.059,.186,.182],[0,.201,.19],[.059,.186,.182]],8)
@@ -119,8 +137,8 @@ export function breakfast(scene:T.Scene,map:MapData){
  for(const update of people)update(t,active?mood:0)
  for(let i=0;i<extra.length;i++)extra[i].visible=i<save.arrivals
  uninvited.g.visible=active&&(s.gullsOnTray>0||f.scene==='table12')
- uninvited.g.rotation.y=.39*Math.cos(t)
- uninvited.flap(t,0,0,.933*Math.max(0,Math.cos(t*4))**3)
+ uninvited.g.rotation.y=-.52+.22*Math.cos(t)
+ uninvited.flap(t,.11,0,.3*Math.max(0,Math.sin(t*4))**5)
  bread.count=active?n:0
  for(let i=0;i<bread.count;i++){
  const v=1-clamp((duration-.12*i)/.42,0,1)

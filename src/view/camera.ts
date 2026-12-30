@@ -23,23 +23,25 @@ export function cameras(camera:T.PerspectiveCamera,map:MapData){
  if(name==='title'||name==='cover'||phase==='title'){
  const intro=name!=='cover',pan=low||!intro?0:Math.sin(t*.24)*.8
  const shift=intro&&!portrait?-14:0
- const vertical=portrait?14:13.7
- place(-1547+pan,1.59+.05*pan,-203+pan,-1500+shift,vertical,-243+shift,portrait?72:53)
+ const vertical=portrait?14:intro?17.4:16.6
+ place(-1547+pan,1.59+.05*pan,-203+pan,-1500+shift,vertical,-243+shift,portrait?72:56)
  return
  }
  if(table){
- const drift=low?0:Math.sin(t*.37)*.23
- const dist=portrait?5.9/aspect:6.72, lateral=portrait?0:1.64
+ const drift=low?0:Math.sin(t*.37)*.068
+ const card=f.hud&&name!=='share'
+ const dist=portrait?5.6/aspect:card?Math.max(7.12,13.81/aspect):5.55
+ const lateral=portrait||!card?0:aspect>2?2.33:1.79
  const a=.98,b=.2
  const tx=map.places.breakfastTable[0],tz=map.places.breakfastTable[1]
  const cx=tx-a*dist+b*lateral,cz=tz-b*dist-a*lateral
  const dolly=phase==='ending'&&!low?T.MathUtils.smoothstep(elapsed,s.status==='failed'?.8:.6,1.92):1
  const x=mix(-1577,cx,dolly),z=mix(-269.5,cz,dolly)
- place(x,2.9+.38*dolly,z+drift,x+a*90,mix(17,portrait?5:12.4,dolly),z+b*90,mix(55,portrait?72:47,dolly))
+ place(x,2.9+.52*dolly,z+drift,x+a*90,mix(17,portrait?5:13.67,dolly),z+b*90,mix(55,portrait?72:49.5,dolly))
  return
  }
  if(phase==='dock'||name==='dock'){
- place(-31,2.28,-9,-15,4.04,29,portrait?75:50)
+ place(-31,2.24,-9,portrait?-4:22,portrait?-6:4.04,29,portrait?75:50)
  return
  }
  if(name==='open1'||(opening&&elapsed<2.6)){
@@ -48,16 +50,16 @@ export function cameras(camera:T.PerspectiveCamera,map:MapData){
  }
  if(name==='open2'||(opening&&elapsed<5)){
  const u=name==='open2'?.65:clamp((elapsed-2.6)/2.4,0,1)
- place(-30,9+5*u,-12,-820,70,-90,16-4*u)
+ place(-790+12*u,78+4*u,12-12*u,-1019,67,-241,portrait?33:23-5*u)
  return
  }
  const a=Math.sin(yaw),b=Math.cos(yaw)
  if(name==='hero'){
- place(x-a*4.4+b*3.2,1.5,z-b*4.4-a*3.2,x+a*14,3.6,z+b*14,portrait?76:58)
+ place(x-a*3.28+b*3.54,2.23,z-b*3.28-a*3.54,x+a*2.89,1.77,z+b*2.89,portrait?76:54)
  return
  }
  if(name==='gulls'){
- place(x-a*3.9-b*1.15,3.35,z-b*3.9+a*1.15,x+a*3.55,1.09,z+b*3.55,portrait?76:49)
+ place(x-a*3.9-b*1.15,3.27,z-b*3.9+a*1.15,x+a*3.55,.89,z+b*3.55,portrait?76:56)
  return
  }
  if(name==='turn'){

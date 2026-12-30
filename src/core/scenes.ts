@@ -6,7 +6,7 @@ import {exitPath,toRoute} from '../world/route'
 import type {Frame,Save} from './frame'
 
 export const scenes='title open1 open2 open3 start hero gulls band wake bridge lines turn cover table12 table9 table5 table2 table0 dock share trailer'.split(' ')
-const positions:Record<string,number>={start:8,hero:650,gulls:265,band:367,wake:601,bridge:836,lines:1291,turn:1454}
+const positions:Record<string,number>={start:8,hero:687,gulls:265,band:367,wake:601,bridge:836,lines:1314,turn:1454}
 
 export function glide(f:Frame){
  const u=clamp((f.elapsed-5)/3,0,1)
@@ -50,7 +50,7 @@ export function sceneFrame(name:string,map:MapData,save:Save,touch:boolean):Fram
  s.lastLand=s.time-.77
  if(name==='gulls')s.dives.push({at:s.time+.74,flock:0,done:false,warned:true})
  }
- if(name==='wake')s.height=.77
+ if(name==='wake'||name==='hero')s.height=.77
  for(const ship of s.ferries){
  ship.elapsed=clamp((s.along-ship.lane+530)/18.8,0,50)
  ship.side=ship.elapsed?9*(ship.elapsed-1)-135:-135

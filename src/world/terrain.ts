@@ -82,7 +82,8 @@ function landscape(scene:T.Scene,map:MapData,tex:Surfaces,edges:number[][]){
  }
  const r=shore[k]=(land?1:-1)*Math.sqrt(near)
  const y=height(Math.min(e.cols-1.0001,col/2),Math.min(e.rows-1.0001,row/2),e.data,e.cols)
- const h=samples[k]=1.2+Math.max(0,y-1.2)*1.25*smooth((r-12)/70)
+ const paved=x> -1640&&x< -1460&&z> -300||x> -75&&x<80&&z<55
+ const h=samples[k]=paved?1.2:1.2+Math.max(0,y-1.2)*1.25*smooth((r-12)/70)
  p.push(x,h-.036,z);uv.push(x/30,z/30)
  const hue=Math.sin(x*.019+Math.sin(z*.037))*Math.sin(z*.021)
  tint.copy(forest).lerp(brown,.22+hue*.19).multiplyScalar(1.28+rnd()*.5)
@@ -187,17 +188,20 @@ export function terrain(scene:T.Scene,map:MapData,tex:Surfaces){
  register(...map.places.yali as [number,number],17)
  register(...map.places.breakfastTable as [number,number],12)
  function add(houses:Builder,x:number,z:number,w:number,d:number,ry:number,h:number){
+ if(map.bridge.towers.some(([a,b])=>Math.hypot(a-x,b-z)<Math.hypot(w,d)*.52+23))return
  const y=sample(x,z),timber=sample(x,z,true)<40&&rnd()<.35
  const color=timber?0xb35a40:palettes[Math.floor(rnd()*palettes.length)]
- const bottom=Math.max(-.25,y-1.5)
- houses.box(color,x,bottom+(h+1.5)/2,z,w,h+1.5,d,ry,timber?wood:wall)
+ const depth=Math.hypot(w,d)*.47
+ const bottom=Math.max(-.3,Math.min(y,sample(x-depth,z),sample(x+depth,z),sample(x,z+depth),sample(x,z-depth))-2.2)
+ const height=y+h-bottom
+ houses.box(color,x,bottom+height/2,z,w,height,d,ry,timber?wood:wall)
  if(h<=18){
  if(houses===a&&sample(x,z,true)<110){
  houses.box(0xe7cda4,x,y+h-.21,z,w+.95,.42,d+.96,ry)
  houses.box(0xa49481,x,y+.28,z,w+.16,1.44,d+.16,ry)
  }
  const tint=[0xf5d3be,0xe5ab8a,0xfbe2ce,0xd3b9a6][Math.floor(rnd()*4)]
- houses.piece(roof,tint,x,bottom+h+1.5,z,Math.max(w,d)+1,Math.min(3.5,Math.min(w,d)*.21),Math.min(w,d)+1,ry+(d>w?Math.PI/2:0),0,0,clay)
+ houses.piece(roof,tint,x,y+h,z,Math.max(w,d)+1,Math.min(3.5,Math.min(w,d)*.21),Math.min(w,d)+1,ry+(d>w?Math.PI/2:0),0,0,clay)
  }else{
  houses.box(0x8f8c83,x,y+h,z,w+.8,.68,d+.8,ry)
  houses.box(0xcfcbc0,x,y+h+1,z,3,2,4,ry)
@@ -211,30 +215,31 @@ export function terrain(scene:T.Scene,map:MapData,tex:Surfaces){
  const local=attempt%2===1
  const x=local?-2240+1410*rnd():-2900+3600*rnd(),z=local?-800+1030*rnd():-2100+3200*rnd(),shore=sample(x,z,true)
  if(shore<40||shore>650||!free(x,z,7))continue
- if(x> -600&&rnd()<.68)continue
+ if(x> -600&&rnd()<.18)continue
  const dx=sample(x+10,z)-sample(x-10,z),dz=sample(x,z+10)-sample(x,z-10)
  if(Math.hypot(dx,dz)>9)continue
  add(b,x,z,9+rnd()*7,9+rnd()*7,Math.atan2(dx,dz),6+rnd()*10);count++
  }
  a.finish(scene,false,true)
  const extra=b.finish(scene)
- const trees=new Builder('Cypress, pine and broadleaf')
- const lobe=new T.IcosahedronGeometry(.5,0).attributes.position
- const points:number[]=[],colors:number[]=[]
- for(const [x,y,z,scale] of [[0,.19,0,.68],[-.19,-.08,-.04,.68],[.15,-.15,.08,.63]]){
+ const groves=Array.from({length:6},()=>new Builder('Cypress, pine and broadleaf'))
+ const treesAt=(x:number,z:number)=>groves[(x< -1550?0:x< -700?1:2)+(z< -160?0:3)]
+ const lobe=new T.IcosahedronGeometry(.5,1).attributes.position
+ const points:number[]=[],colors:number[]=[],normals:number[]=[]
+ for(const [x,y,z,scale] of [[0,.02,0,.99]]){
  for(let i=0;i<lobe.count;i++){
  const a=lobe.getX(i),b=lobe.getY(i),c=lobe.getZ(i)
- points.push(x+a*scale,y+b*scale,z+c*scale)
- const light=.69+(y+b*scale+.34)*.63
+ points.push(x+a*scale,y+b*scale,z+c*scale);normals.push(a*2,b*2,c*2)
+ const light=.52+(y+b*scale+.38)*.89
  colors.push(light,light,.95*light)
  }
  }
  const crown=new T.BufferGeometry()
  crown.setAttribute('position',new T.Float32BufferAttribute(points,3))
- crown.setAttribute('color',new T.Float32BufferAttribute(colors,3));crown.computeVertexNormals()
+ crown.setAttribute('color',new T.Float32BufferAttribute(colors,3));crown.setAttribute('normal',new T.Float32BufferAttribute(normals,3))
  const trunk=new T.MeshLambertMaterial()
- const leaves=new T.MeshLambertMaterial({flatShading:true,vertexColors:true})
- const greens=[0x394a2f,0x627237,0x435c34,0x809444,0x4e7138,0x263e35]
+ const leaves=new T.MeshLambertMaterial({flatShading:false,vertexColors:true})
+ const greens=[0x396643,0x92a540,0x416a45,0xb9c446,0x578642,0x20624c]
  // Landmark plantings are kept on every quality setting.
  for(const [x,z,h] of [
  [-1531,-276,12],[-1535,-279,15],[-1540,-275,9],[-1529,-278,18],[-1549,-281,12],[-1555,-288,14],
@@ -242,9 +247,10 @@ export function terrain(scene:T.Scene,map:MapData,tex:Surfaces){
  [-1580,-281,16],[-1577,-279,13],[-1550,-274,8],[-1558,-270,8],
  [-22,45,13],[-23,49,15],[-26,50,18],[10,31,17],[15,29,13],[25,19,18],[17,24,13],[29,18,14],[-16,60,18],
  ]){
+ if(z> -290&&x< -1480||x>0&&x<40)continue
  const y=sample(x,z)
- trees.piece(slender,0x634935,x,y+h*.24-1,z,.59,h*.7+2,.59,0,0,0,trunk)
- trees.piece(crown,greens[Math.floor(rnd()*greens.length)],x,y+h*.67,z,h*.68,h*.82,h*.61,rnd()*tau,0,0,leaves)
+ treesAt(x,z).piece(slender,0x634935,x,y+h*.24-1,z,.59,h*.7+2,.59,0,0,0,trunk)
+ treesAt(x,z).piece(crown,greens[Math.floor(rnd()*greens.length)],x,y+h*.67,z,h*.68,h*.82,h*.61,rnd()*tau,0,0,leaves)
  }
  let n=25
  for(let attempt=0;attempt<60000&&n<3000;attempt++){
@@ -252,22 +258,32 @@ export function terrain(scene:T.Scene,map:MapData,tex:Surfaces){
  const x=park?-535+rnd()*460:local?-2140+1090*rnd():-2900+3600*rnd()
  const z=park?247+310*rnd():local?-680+905*rnd():-2100+3200*rnd()
  const shore=sample(x,z,true)
- if(shore<13||shore>680||!free(x,z,2.8))continue
- const y=sample(x,z),h=7+rnd()*15,r=rnd()
+ if(x>-70&&x<65&&z<55||(x< -1420&&x> -1630&&z> -307)||shore<13||shore>680||!free(x,z,2.8))continue
+ const y=sample(x,z),h=9+rnd()*16,r=rnd()
  const color=greens[Math.floor(rnd()*greens.length)]
- trees.piece(slender,0x5e4232,x,y+h*.28-1,z,h*.052,h*.68+2,h*.052,0,0,0,trunk)
- if(r<.33)trees.piece(crown,0x284330,x,y+h*.62,z,h*.32,h,h*.3,r*8,0,0,leaves)
- else if(r<.68)trees.piece(crown,color,x,y+h*.8,z,h,h*.51,h*.9,r*7,0,0,leaves)
- else trees.piece(crown,color,x,y+h*.62,z,h*.86,h*.84,h*.8,r*10,0,0,leaves)
+ treesAt(x,z).piece(slender,0x5e4232,x,y+h*.28-1,z,h*.052,h*.68+2,h*.052,0,0,0,trunk)
+ if(r<.33)treesAt(x,z).piece(crown,0x284330,x,y+h*.62,z,h*.32,h,h*.3,r*8,0,0,leaves)
+ else if(r<.68)treesAt(x,z).piece(crown,color,x,y+h*.8,z,h,h*.51,h*.9,r*7,0,0,leaves)
+ else treesAt(x,z).piece(crown,color,x,y+h*.62,z,h*1.14,h*.92,h*1.09,r*10,0,0,leaves)
  n++
  }
- const canopy=trees.finish(scene)
+ const grove=new Builder('Waterfront gardens')
+ const round=new T.SphereGeometry(.5,8,5)
+ const moss=new T.MeshLambertMaterial()
+ for(let i=0;i<360;i++){
+ const x=-1910+rnd()*875,z=-700+rnd()*540,y=sample(x,z)
+ if(sample(x,z,true)<21||!free(x,z,1.15)||x< -1405&&x> -1610&&z> -310)continue
+ const h=13+10*rnd()
+ for(let k=0;k<2;k++)grove.piece(round,greens[(i+k)%greens.length],x+6*k,y+h*.34,z+3*k,h*.93,h*.88,h*.93,0,0,0,moss)
+ }
+ grove.finish(scene)
+ const canopy=groves.flatMap(t=>t.finish(scene))
  let prev=''
  return (quality:Quality)=>{
  if(quality===prev)return
  prev=quality
- const size=quality==='high'?3000:quality==='balanced'?2000:900
- for(const t of canopy)t.count=Math.min(size,t.instanceMatrix.count)
+ const size=quality==='high'?2550:quality==='balanced'?2000:900
+ for(const t of canopy)t.count=Math.ceil(size*t.instanceMatrix.count/3000)
  for(const t of extra)t.count=Math.ceil(t.instanceMatrix.count*(quality==='high'?1:quality==='balanced'?1000/1400:500/1400))
  }
 }
