@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.codex/
+refs/
+.logs/
+*.log
+OKU-BENI.md
+BASLAT.txt
+.DS_Store
+deploy/
+test-results/
+playwright-report/
+*.zip
