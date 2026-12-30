@@ -1,0 +1,72 @@
+// Single-color controls. Inherit text color for good contrast on every surface.
+const paths = {
+  play: '<path d="M6 3 21 12 6 21Z" fill="currentColor"/>',
+  replay: '<path d="M4 10a8 8 0 1 1 1 6M4 4v6h6"/>',
+  pause: '<path d="M8 5v14M16 5v14" stroke-width="4"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3q-8 9 0 18 8-9 0-18Z"/>',
+  on: '<path d="M3 9h4l5-5v16l-5-5H3Zm13 0q3 3 0 6m3-9q6 6 0 12"/>',
+  off: '<path d="M3 9h4l5-5v16l-5-5H3Zm13 1 5 5m0-5-5 5"/>',
+  close: '<path d="M5 5l14 14M19 5 5 19"/>',
+  check: '<path d="M4 12l5 5L20 6"/>',
+  share: '<path d="M12 15V3m-5 5 5-5 5 5M4 13v7h16v-7"/>',
+  dock: '<circle cx="12" cy="5" r="3"/><path d="M12 8v13M8 10h8M3 14q1 6 9 7 8-1 9-7M3 17v-3l3 1m15 2v-3l-3 1"/>',
+  arrow: '<path d="M12 20V4m-7 7 7-7 7 7" stroke-width="3.5"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 8v.01M11 12h1v4h1"/>',
+  foam: '<path d="M2 10q2 2 5 0t5 0 5 0 5 0M2 15q2 2 5 0t5 0 5 0 5 0"/>',
+}
+export function icon(name: keyof typeof paths) {
+  return `<svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${paths[name]}</svg>`
+}
+
+// A braided sesame ring, built once and reused at every resolution.
+function bake() {
+  let spiral = ''
+  for (let i = 0; i < 12; i++) {
+    spiral += `<g transform="rotate(${30*i} 32 32)">
+      <path d="M25 4q11 2 12 13" fill="none" stroke="#984420" stroke-width="3"/>
+      <path d="M27 4q10 1 11 11" fill="none" stroke="#f7ad49" stroke-width="2"/>
+      <g fill="#ffe2a1" transform="translate(${i%2} 0)">
+        <ellipse cx="31" cy="10" rx="2.3" ry="1" transform="rotate(30 31 10)"/>
+        <ellipse cx="35" cy="5.5" rx="1" ry="1.8" transform="rotate(-20 35 5.5)"/>
+        <ellipse cx="30" cy="14" rx="2.1" ry="1" transform="rotate(-28 30 14)"/>
+        <ellipse cx="26" cy="8" rx="1.8" ry="1" transform="rotate(55 26 8)"/>
+      </g>
+    </g>`
+  }
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+    <circle cx="32" cy="33" r="22" stroke="#552916" stroke-width="19"/>
+    <circle cx="32" cy="31" r="22" stroke="#ae5825" stroke-width="16"/>
+    <circle cx="32" cy="31" r="23" stroke="#e58e37" stroke-width="12"/>
+    ${spiral}</svg>`
+  return 'data:image/svg+xml,' + encodeURIComponent(svg)
+}
+const simit = bake()
+export const ring = `<img class="simit" src="${simit}" alt="" draggable="false"/>`
+
+export const tea = `<svg class="tea" viewBox="0 0 64 80" aria-hidden="true">
+  <g class="steam" fill="none" stroke="#fff6df" stroke-width="3.5" stroke-linecap="round">
+    <path d="M22 20q-5-3 0-7t-1-7M32 20q-5-4 0-9t-1-8M42 20q-5-3 0-7t-1-7"/>
+  </g>
+  <ellipse cx="32" cy="69" rx="30" ry="8" fill="#f6f1e4" stroke="#10262b" stroke-width="2"/>
+  <ellipse cx="32" cy="69" rx="24" ry="5" fill="none" stroke="#c55a27" stroke-width="2"/>
+  <path d="M11 25Q32 20 53 25C52 38 44 42 49 54Q57 72 32 72T15 54C20 42 12 38 11 25Z" stroke="#10262b" stroke-width="3" fill="#e6edef"/>
+  <path class="liquid" d="M15 32H49C44 43 44 47 47 55Q54 69 32 69T17 55C20 47 20 43 15 32Z" fill="#7d2919"/>
+  <path class="liquid" d="M16 33H48Q44 40 45 48H19Q20 40 16 33" fill="#b3401e"/>
+  <ellipse cx="32" cy="33" rx="17.5" ry="3" fill="#db7329" class="liquid"/>
+  <path d="M17 28Q23 42 22 48M20 56Q17 61 22 64" stroke="white" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/>
+  <path d="M12 26Q32 31 52 26" stroke="#d3ac54" stroke-width="2" fill="none"/>
+</svg>`
+
+const options = {
+  foil: '<path d="M29 17v12m-9 0h18" stroke="#8cc7bd" stroke-width="3"/><path fill="#f6f1e4" d="M3 13q32 3 54-6l-7 9q-17 5-44 1Z"/><path fill="#e2a545" d="M3 13q32 3 54-6l-7 4Q30 18 3 15Z"/>',
+  jetski: '<path fill="#8cc7bd" d="M2 18q11-4 19-1l11-9q14 1 24 9l-7 9H12Z"/><path fill="#f6f1e4" d="m3 20 44-2 9-3-7 9H10Z"/><path stroke="#f6f1e4" stroke-width="3" fill="none" d="m33 14-3-9h-6"/>',
+  fisherman: '<path fill="#b3401e" d="M12 20Q16 2 30 6Q46 2 48 20Z"/><rect x="9" y="17" width="42" height="10" rx="4" fill="#e76a45"/><path stroke="#f6f1e4" stroke-width="2" d="M9 21h42"/>',
+  straw: '<ellipse cx="30" cy="23" rx="28" ry="6" fill="#e2a545"/><path fill="#f8d07a" d="M14 22 18 6q12-5 24 0l4 16Z"/><path stroke="#b3401e" stroke-width="5" d="M15 18h30"/>',
+  none: '<path fill="#543932" d="M10 24Q5 13 14 12q0-7 8-6Q31 1 37 6q8-1 9 7 8 5 1 12l-4-8q-11 5-25 0l-5 8Z"/><path stroke="#8cc7bd" stroke-width="3" d="M13 29 46 3"/>',
+}
+export function swatch(id: string) {
+  const color = id==='sesame' ? '#e2a545' : id==='tulip' ? '#dd5845' : '#8cc7bd'
+  const art = id in options ? options[id as keyof typeof options] :
+    `<path d="M3 10Q35 0 56 15q-13 14-53 8Z" fill="${color}" stroke="#f6f1e4" stroke-width="2"/><path d="M32 7v17m6-16v15" stroke="#f6f1e4" stroke-width="3"/>`
+  return `<svg aria-hidden="true" class="swatch" viewBox="0 0 60 32">${art}</svg>`
+}

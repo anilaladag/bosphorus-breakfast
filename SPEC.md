@@ -18,7 +18,7 @@ The hand never rests: **hold Space to rise, let go to sink.** Too low drags in t
 
 **Feeling:** funny, warm, fast, beautiful. A stranger understands it in 10 seconds without reading. The comedy comes from gulls behaving like rude breakfast guests and from the twelve faces at the table.
 
-**The three frames that must look stunning** (`refs/layout_*.png` shows exact positions, `refs/photo_*.jpg` shows the real places):
+**The three frames that must look stunning** (private references establish geography only):
 1. *Under the bridge* (`layout_4_hero`): rider flying, gull on the tray, the bridge crossing the upper left, Ortaköy ahead.
 2. *The turn* (`layout_5_cover`, `layout_7_turn`): rider passing the sunlit Ortaköy Mosque, bridge cables behind.
 3. *Breakfast* (`layout_6_table`): the table on the quay, the mosque, the bridge and the morning sun behind it.
@@ -109,8 +109,8 @@ These numbers were checked in an independent simulation: expert 81 s without dan
 Events are emitted by the simulation and consumed by view, sound and HUD.
 
 ### 6.1 Gulls
-- A flock starts when `along` passes each flock value. Four dives, 2.2 s apart, the first 1.3 s after the start.
-- **Warning 1.3 s before each dive:** a cry, and a dark round shadow on the water under the rider that shrinks from 3.0 m to 0.6 m radius.
+- A flock starts when `along` passes each flock value. Four dives, 1.9 s apart, the first 1.6 s after the start.
+- **Warning 1.6 s before each dive:** a cry, and a dark round shadow on the water under the rider that shrinks from 3.0 m to 0.6 m radius.
 - **At the dive moment:** height below 0.30 m → miss, the gull skims over the tray with a disappointed cry. Otherwise it **lands on the tray**: 1 simit gone, it sits. At most 3 sit. A fourth one circles and leaves.
 - A sitting gull eats 1 more simit every 2.5 s, and makes the board heavier (lift −0.35 each).
 - **Throw a simit** (needs at least 2): costs 1, flies in an arc to the right side. All sitting gulls and the remaining dives of that flock chase it. With 1 simit left: refused, small wobble, no cost.
@@ -182,63 +182,13 @@ If a range fails after two honest attempts, change danger numbers by at most 25 
 
 ## 9. World
 
-Data: `public/data/bosphorus.json` (real coast, hills, bridge, 1,161 buildings, landmark footprints, route). It has been tested in Three.js 0.188 with the recipe below. **Never invent coastline and never edit the file.**
+Follow the supplied coastline, terrain, buildings and route coordinates. Land includes the quay at y = 1.2 and the hill grid. Seat houses on their foundations. Keep foliage dense on the hills and clear of all playable sight lines. Preserve Ortaköy Mosque, Beylerbeyi Palace and its sea pavilions, the mansion and its arch, and the suspension bridge. Traffic should read as a jam from the opening shot. Keep bridge supports free of buildings.
 
-**9.1 Land.** Three parts, all from the polygons in `land`:
-1. A flat cap at y = 1.2 (`ShapeGeometry` from (x, −z), rotated −90° around x). Near the water it is the stone quay.
-2. A quay wall from y = −2 to 1.2 along every polygon edge, except edges lying on the map bounds. Texture `old_stone_wall_02`.
-3. Hills: a 20 m grid. Height = `1.2 + max(0, elevation − 1.2) × 1.25 × smoothstep((shoreDistance − 12) / 70)`, elevation sampled bilinearly. Only cells whose four corners are inside land. Color: `leafy_grass` mixed with darker green by noise.
-
-Compute shore distance once at load on a grid, not per frame. Beyond the map bounds, add two layers of low blue-gray hill silhouettes so the horizon is never empty.
-
-**9.2 Buildings.** `[x, z, width, depth, rotationY, height]`, base 1.5 m below ground. Instanced. Walls use `painted_plaster_wall` tinted per building: 55 % warm white to cream (#EFE7D6, #E8DCC4, #F3EEE2), 20 % ochre and dusty pink (#D9B27C, #D8A48F), 15 % stone gray (#BDB6A8), 10 % red-ochre timber with `brown_planks_05` (#9C4A34), the timber ones only within 40 m of the shore. Windows from one facade atlas drawn on a canvas at load: floors 3.1 m, window spacing 2.6 m, white frames, dark blue-gray glass, some shutters, about 6 % lit warm. Roofs are hipped, `clay_roof_tiles_02`, 0.5 m overhang; buildings over 18 m high get a flat roof with small boxes and antennas.
-
-**9.3 Fill-in houses.** The map has gaps on the hills. Scatter 1,400 extra houses with a fixed seed: on land, 40 to 650 m from the shore, slope under 0.45, at least 14 m from any building, denser on the European side. Footprint 9 to 16 m, height 6 to 16 m, facing the slope. Istanbul's hills look *full*.
-
-**9.4 Trees.** 3,000 instanced, two or three merged shapes: dark slim cypress, umbrella pine, round broadleaf. None on buildings, the quay or the footprints. Dense groves in the park above the Asian palace and on the green slopes. Behind the first rows the houses are packed as in `photo_palace_wide`.
-
-**9.5 Bridge.** From `bridge.deckStart` to `deckEnd`, deck 64 m above the water, 33 m wide, 3 m thick, slightly arched by 2 m. Two portal towers at `bridge.towers`, 165 m high, each with two square legs 32 m apart and three cross beams: top, halfway above the deck, under the deck. Two main cables of 0.8 m, from tower tops down to 70 m at the middle, with thin vertical hangers every 18 m (`photo_bridge` is older and shows slanted ones). Behind the towers the cables run straight to the deck ends without hangers, and the deck rests on pairs of slim round columns every 45 m, as seen behind the mosque in `photo_mosque`. Street lamps every 40 m. Steel light gray #B9C0C4, not black: give the underside some reflected light from the water. On the deck 220 cars, vans and yellow-green buses in 6 lanes standing nearly still, brake lights glowing, creeping 1 m every few seconds.
-
-**9.6 Ortaköy Mosque** on `footprints.ortakoyMosque` (center −1496.3, −248.8). The most important building in the game, so spend the time. Copy `photo_mosque`, which is the view from the water. Pale warm stone #EFE6D2 on a low stone quay. On the right the square prayer hall, about 15 m wide and 22 m high: on each side three very tall arched windows in two tiers with fine pale grids, half-round pilasters between them, a curved gable on top, four corner turrets, and one ribbed light-gray dome on a drum with a gold finial. On the left the lower two-storey entrance wing with rows of arched windows and three flat small domes. Two slim stone minarets, 40 m, stand close together where the wing meets the hall, one ornate balcony each with a gold band, stone tips with gold finials. Scale the whole building × 1.15 for presence.
-
-**9.7 Other landmarks.** Beylerbeyi Palace on its footprint (`photo_palace`): long two-storey marble palace, three slightly projecting parts, rows of arched windows with columns, cornice with a balustrade, white quay wall in front, stone from `marble_01`, plus two small sea pavilions with tent-like roofs (`photo_pavilion`). Esma Sultan: roofless brick shell with three floors of arched window holes.
-
-**9.8 The mansion (yalı)** at `places.yali`, facing `route.start`: 26 m wide, 14 m deep, two floors, red-ochre timber, white window frames, projecting bays on wooden brackets, fine white trim as in `photo_yali`, wide eaves, and a **stone boathouse arch** at water level in the middle, 5 m wide. Wooden dock in front, `oak_wood_planks`. Warm light in four windows.
-
-**9.9 Water.** The most important surface.
-- Large plane around the player, following in steps, shader material. Two scrolling normal layers (about 9 m and 2.3 m), a slow swell of 6 cm amplitude used only for looks.
-- Color from deep #0B3D47 to teal #1E7078 at grazing view, plus green tint #4FA39B in thin wave tips. Fresnel reflection of the sky map. Sharp sun glitter toward the sun. No plastic look, no visible tiling, no mirror.
-- Foam: along the shore, around buoys, boats and ferry, behind the board (two thin trails that widen and fade over 25 m), splash particles.
-- **Current bands are readable in a still image.** Inside each band: long pale streaks in `currentDir`, moving at the current's speed, small eddies on the edges, slightly lighter and smoother water. Visible from 60 m away.
-
-**9.10 Obstacles.** Buoys at `route.buoys`, boats at `route.boats` with a seated fisherman and a rod, lines at `route.fishingLines`, all bobbing. Two distant decorative ferries and one tanker beyond 400 m, never near the route.
-
-**9.11 Life.** 40 ambient gulls gliding far away, smoke from the ferry funnel, laundry and flags moving, 25 small people on the Ortaköy quay, a few of them waving when the rider arrives.
-
-**9.12 Points**
-
-| Point | x, z |
-|---|---|
-| Boathouse exit path (quadratic curve: start, control, end) | (−11.9, 23.9), (−16, −11), (−30, −12) |
-| Start heading | direction `route.along` (west) |
-| Table | `places.breakfastTable`, ground y 1.2 |
-| Mosque center | (−1496.3, −248.8) |
+The exit follows a quadratic curve from (−11.9, 23.9) via (−16, −11) to (−30, −12). Put breakfast at places.breakfastTable.
 
 ## 10. Characters and props
 
-Everything has a slot in `src/world/slots.ts`: GLB from `public/models/<name>.glb` if present, otherwise a code-built version. Slots: `rider, tray, foil, jetski, gull, ferry, boat, buoy, mosque, yali, table, guest`. After loading a GLB, fit it to the size below, put its origin at the base center, face +z, and check scale and direction in a screenshot. A broken file logs one info line and uses the code version.
-
-**10.1 Rider**, 1.75 m. Seen from behind most of the time, so the silhouette matters: bare feet, rolled sand-colored trousers, loose white shirt that flutters, coral life vest, dark hair, arms out for balance with one hand reaching up to steady the tray. Smooth merged shapes with rounded joints, no visible boxes or gaps. Procedural pose: knees bend with `vy`, body leans into turns up to 22°, crouches when low, arms wave when wobbling, ducks when a gull dives, flails on a crash, raises both arms on arrival. All moves are springs, never snapping.
-
-**10.2 Tray**, 0.72 m, `oak_wood_planks`, on a cloth ring on the head. The exact number of simit is visible: rings of 6, then 4, then 2. Simit as in `photo_simit`: ring 13 cm wide, 3.4 cm thick, two strands twisted around each other, toasted brown #9A5527 densely covered with sesame, pale crust #EBC98F showing in the twist grooves. Build the twist as real geometry once and instance it. The tray tilts with delayed spring physics. When a simit is lost, that ring flies off and tumbles into the water.
-
-**10.3 Foil board**, 1.7 m, off-white deck with a rounded nose, slim mast 0.9 m, wing and tail wing visible under water when low. The mast cuts a thin spray line.
-
-**10.4 Gull**, 1.3 m wingspan, slightly larger head and expressive eyes. White body, gray wings with black tips, yellow beak with a red spot, yellow legs. Moves: glide, flap, dive with folded wings, land with braking flaps, sit and eat with head bobs, look proud, panic, take off. Three sitting gulls push each other.
-
-**10.5 Ferry**, 60 m: dark lower hull with a thin red waterline, white upper hull, two decks with window rows, wheelhouse, open rear deck with passengers, one yellow funnel without any emblem, a red flag at the stern, white bow wave.
-
-**10.6 Table and guests.** Long table 5 × 1.2 m, white cloth, 12 small tulip tea glasses with steam, olives, cheese, tomatoes, a copper double teapot, empty bread plates. The long side faces camera G. Twelve guests: six on the far side, two at each end, two on the near side at the outer corners, half turned, so all faces are visible. Different ages, hair, clothes, simple generic faces with big readable eyebrows and mouths.
+Keep the adult rider, recognizable board silhouette, head tray and individually countable bread rings. Gulls show intention by diving, grabbing and pecking. The boat wake, current, lines and shadows must read at speed. Show a continuous trail that follows the actual turn. Hair stays inside hats. All twelve guests need clear faces. Give the gull its own place with no face behind it.
 
 | Simit | Mood |
 |---|---|
@@ -252,28 +202,11 @@ A gull that arrived on the tray sits on the table with a small napkin and eats l
 
 ## 11. Cameras
 
-Vertical field of view in degrees. Position and target as (x, y, z).
+Keep the opening dock, traffic closeup and departure, the chase view, hero under the bridge, turn and cover at the mosque, and the table reveal. Recompose freely for the viewport. Preserve full minarets on the title, especially in wide windows. Avoid shake and roll with reduced motion.
 
-| Name | Position | Target | FOV |
-|---|---|---|---|
-| Chase | 5.2 m behind, 2.7 m high over the water (+0.35 × height) | 12 m ahead, 2.2 m high | 60, up to 68 at full speed |
-| A opening dock | (−31, 2.6, −9) | (−4, 5.5, 38) | 50 |
-| B opening bridge | (−30, 9 → 14, −12) | (−820, 70, −90) | 16 → 12 |
-| C opening exit | (−14.5, 2.4, 14) | the rider | 60 |
-| D hero | rider at along 650, camera 4.4 m behind, 3.2 m to the left, y 1.5 | 14 m ahead, y 3.6 | 58 |
-| E cover | (−1547, 1.7, −203), rider at (−1541, −209.5) | (−1500, 12, −243) | 50 |
-| G table | (−1577, 2.9, −269.5), slow 0.3 m drift | (−1484, 17 → 9, −251) | 55 |
-| H turn | (−1470, 2.8, −160) | (−1510, 8, −215) | 60 |
+## 12. Art direction
 
-Chase: position follows with a 0.18 s spring, heading with 0.25 s, roll up to 4° into turns, shake at most 3 cm on crashes. Never below 1.2 m over the water, never inside a building or the ferry. In portrait windows raise the FOV so the rider stays between 12 and 20 % of the screen height. With reduced motion: no roll, no shake, fixed 60.
-
-## 12. Light and color
-
-- `public/sky/morning.webp`: background, equirectangular, sRGB. `public/sky/morning.hdr`: environment light. **No rotation needed.** The sun is already at direction **(0.844, 0.222, 0.488)**, behind the rider's left shoulder, so the landmarks ahead are sunlit and the breakfast table is backlit.
-- Directional sun #FFD9A8 at strength about 3.2 from that direction. One shadow map, 2048, covering 90 m around the player, snapped to texels. Hemisphere fill #BFD8E6 / #8C7A5E at 0.5, so backlit fronts (mansion, mosque from the table) stay readable, never black.
-- ACES filmic, exposure about 0.65, sRGB output. Fog color #D3DBE0 with a slight warm shift toward the sun, density about 0.00028, a little thicker near the water, so distant hills separate into layers.
-- Bloom only on glitter, brake lights and gold tips, very light. No lens dirt, no film grain, no chromatic aberration, no vignette over 10 %.
-- Forbidden: neon, purple gradients, plastic shine, untextured boxes near the camera, empty horizon, black silhouettes where detail is expected.
+Use the approved direction recorded in DECISIONS.md throughout. Geography is real. Sky, lighting, materials and silhouettes are art-directed as a whole. The logo and all game controls remain recognizable. No sky seam. Use a single color language across land, water, people and effects.
 
 ## 13. Sound
 
@@ -292,14 +225,7 @@ Everything is made with Web Audio at run time. One master limiter. No downloads.
 | Simit lost / thrown / counted | Soft pop / whoosh / rising notes of the scale below |
 | Tea spoon | Two bright decaying sines around 3 kHz |
 
-**Music.** Original, D Hicaz scale (D E♭ F♯ G A B♭ C), 9/8 grouped 2+2+2+3, eighth note = 0.17 s. Plucked string (Karplus-Strong) for the melody, soft bass on the group starts (D2, A1), hand drum: low hit on eighth 0, high hits on 2, 4, 6, soft one on 8. Pairs are [MIDI note, eighths]:
-
-```
-[69,2][70,1][69,1][67,2][66,3] | [67,2][66,1][63,1][62,2][62,3] | [62,2][66,2][67,1][69,1][70,3] | [69,2][67,1][66,1][67,2][69,3]
-[74,2][72,1][70,1][69,2][70,3] | [72,1][70,1][69,2][67,2][66,3] | [67,1][69,1][67,1][66,1][63,2][66,3] | [63,1][66,1][63,2][62,5]
-```
-
-Layers: bass and drum from the start, melody from the first take-off, second voice a third below after the bridge, everything plus claps at arrival with 12 simit. Duck by 6 dB under gull warnings. Default volume 70 %, M mutes and is remembered.
+**Music.** Modern urban waterfront groove. Use the updated Voyager theme with muted electric guitar, synth, warm bass and a light electronic beat. Provide an original 114 BPM fallback. Preserve the spatial effects, warning ducking, 70% volume and remembered mute.
 
 ## 14. Interface
 
@@ -330,8 +256,8 @@ The arrow "→" is not in the font: draw it as a small line icon in the same wei
 | Pixel ratio, max | 2 | 1.5 | 1 |
 | Shadows | 2048 | 1024 | off, blob shadow |
 | Trees / fill-in houses | 3000 / 1400 | 2000 / 1000 | 900 / 500 |
-| Water normals, reflections | 2 layers, sky | 2 layers, sky | 1 layer, sky color |
-| Bloom | yes | no | no |
+| Sea detail | Full | Full | Reduced |
+| Highlights | Full | Simplified | Simplified |
 
 Start at Balanced on touch devices and High elsewhere. Measure the frame time for 2 s during the title, step down if the 90th percentile is over 19 ms, and once more during the first ride. Never step up during a ride.
 

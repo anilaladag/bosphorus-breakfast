@@ -1,6 +1,6 @@
 # Bosphorus Breakfast: working rules
 
-We build one finished, small, beautiful 3D browser game for the "12 Days of Astra" challenge and publish it today. `SPEC.md` says what the game is. `BUILD.md` says in which order and how to prove it works. `docs/copy.json` has all texts. `refs/` shows the target.
+We build one finished, small, beautiful 3D browser game for the "12 Days of Astra" challenge and publish it today. `SPEC.md` says what the game is. `BUILD.md` says in which order and how to prove it works. `docs/copy.json` has all texts. `refs/` holds private geographic reference material.
 
 ## The person is away
 - **Never ask a question. Never wait for an answer.** No plan approval, no "should I", no choices offered.
@@ -31,8 +31,12 @@ After checkpoint 1 the interfaces in SPEC section 18 are frozen. If you can run 
 - Zero console errors and zero WebGL warnings. Dispose what you replace. Reuse objects between runs.
 - `base: './'` so the game runs in any folder.
 - No real brands, logos, or real people.
-- `public/data/bosphorus.json`, `public/sky/`, `public/textures/`, `public/fonts/` are finished inputs. Do not edit or replace them.
+- `public/data/bosphorus.json` and `public/fonts/` are finished inputs. Do not edit or replace them.
 - `refs/` is for looking only. Never ship those pictures, never commit them, never feed the photos to a generator whose output ships.
+
+## Art direction
+
+The latest art pass in DECISIONS.md controls the look. Sky, textures, lighting, cameras and models may change. Preserve the logo, the humor, the guests and their deadpan faces. Judge the hero first, then bring every other view into the same visual language. The real geography and the simulation stay fixed. Publish only after the redesign clearly improves the four baseline frames.
 
 ## Seeing the game
 - Use Playwright with Chromium, plus the app's built-in browser for hands-on play. If Chromium cannot start inside the sandbox, request to run it outside. This is approved.

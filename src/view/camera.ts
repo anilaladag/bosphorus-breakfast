@@ -1,0 +1,99 @@
+import * as T from 'three'
+import type {Frame} from '../core/frame'
+import type {MapData} from '../world/mapData'
+import {onLand} from '../world/route'
+import {clamp,angle} from '../config'
+import {Spring,mix} from './sculpt'
+
+export function cameras(camera:T.PerspectiveCamera,map:MapData){
+ const followX=new Spring(0,11),followZ=new Spring(0,11),followY=new Spring(0,12)
+ const turn=new Spring(0,9),bank=new Spring(0,12)
+ let shake=0
+ const target=new T.Vector3(),eye=new T.Vector3()
+ function place(x:number,y:number,z:number,tx:number,ty:number,tz:number,fov:number){
+ camera.position.set(x,y,z)
+ camera.lookAt(tx,ty,tz)
+ if(camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix()}
+ }
+ return (f:Frame,yaw:number,snap:boolean,table:boolean)=>{
+ const {s,scene:name,phase,elapsed,time:t,dt}=f
+ const {x,z}=s,low=f.save.reducedMotion
+ const aspect=camera.aspect,portrait=aspect<1
+ const opening=phase==='opening'
+ if(name==='title'||name==='cover'||phase==='title'){
+ const intro=name!=='cover',pan=low||!intro?0:Math.sin(t*.24)*.8
+ const shift=intro&&!portrait?-14:0
+ const vertical=portrait?14:13.7
+ place(-1547+pan,1.59+.05*pan,-203+pan,-1500+shift,vertical,-243+shift,portrait?72:53)
+ return
+ }
+ if(table){
+ const drift=low?0:Math.sin(t*.37)*.23
+ const dist=portrait?5.9/aspect:6.72, lateral=portrait?0:1.64
+ const a=.98,b=.2
+ const tx=map.places.breakfastTable[0],tz=map.places.breakfastTable[1]
+ const cx=tx-a*dist+b*lateral,cz=tz-b*dist-a*lateral
+ const dolly=phase==='ending'&&!low?T.MathUtils.smoothstep(elapsed,s.status==='failed'?.8:.6,1.92):1
+ const x=mix(-1577,cx,dolly),z=mix(-269.5,cz,dolly)
+ place(x,2.9+.38*dolly,z+drift,x+a*90,mix(17,portrait?5:12.4,dolly),z+b*90,mix(55,portrait?72:47,dolly))
+ return
+ }
+ if(phase==='dock'||name==='dock'){
+ place(-31,2.28,-9,-15,4.04,29,portrait?75:50)
+ return
+ }
+ if(name==='open1'||(opening&&elapsed<2.6)){
+ place(-31,2.6,-9,-4,5.5,38,portrait?64:50)
+ return
+ }
+ if(name==='open2'||(opening&&elapsed<5)){
+ const u=name==='open2'?.65:clamp((elapsed-2.6)/2.4,0,1)
+ place(-30,9+5*u,-12,-820,70,-90,16-4*u)
+ return
+ }
+ const a=Math.sin(yaw),b=Math.cos(yaw)
+ if(name==='hero'){
+ place(x-a*4.4+b*3.2,1.5,z-b*4.4-a*3.2,x+a*14,3.6,z+b*14,portrait?76:58)
+ return
+ }
+ if(name==='gulls'){
+ place(x-a*3.9-b*1.15,3.35,z-b*3.9+a*1.15,x+a*3.55,1.09,z+b*3.55,portrait?76:49)
+ return
+ }
+ if(name==='turn'){
+ place(-1470,2.8,-160,-1510,8,-215,portrait?78:60)
+ return
+ }
+ const intro=opening||name==='open3'
+ const heading=turn.to(turn.value+angle(yaw-turn.value),dt,snap||intro)
+ const vx=Math.sin(heading),vz=Math.cos(heading)
+ let distance=5.2
+ // Shorten the boom before the camera can enter a quay or hull.
+ if(s.along>1300||s.along<70||Math.abs(s.side)>152){
+ while(distance>1.7&&onLand(map,x-vx*distance,z-vz*distance))distance-=.4
+ }
+ for(const ship of s.ferries){
+ if(ship.active&&Math.abs(ship.lane-s.along)<12&&Math.abs(ship.side-s.side)<37)distance=Math.min(distance,2.4)
+ }
+ // Compensate constant forward velocity so the chase distance stays fixed.
+ const ahead=2/11*s.speed
+ const px=followX.to(x-vx*distance+a*ahead,dt,snap||intro)
+ const pz=followZ.to(z-vz*distance+b*ahead,dt,snap||intro)
+ const py=followY.to(2.7+.35*s.height,dt,snap||intro)
+ if(snap||intro){followX.value-=a*ahead;followZ.value-=b*ahead}
+ eye.set(snap||intro?x-vx*distance:px,py,snap||intro?z-vz*distance:pz)
+ target.set(x+vx*12,2.2,z+vz*12)
+ const speed=clamp((s.speed-10)/8,0,1)
+ let fov=portrait?91:low?60:60+speed*8
+ if(intro){
+ const u=name==='open3'?0:T.MathUtils.smoothstep(elapsed,6.65,8)
+ eye.set(mix(-14.5,eye.x,u),mix(2.4,eye.y,u),mix(14,eye.z,u))
+ target.set(mix(x,target.x,u),mix(.92,target.y,u),mix(z,target.z,u))
+ fov=mix(60,fov,u)
+ }
+ for(const event of f.events)if(event.type==='crash'||event.type==='collision')shake=.03
+ shake=Math.max(0,shake-dt*.08)
+ place(eye.x,eye.y+(low?0:shake*Math.sin(t*73)),eye.z,target.x,target.y,target.z,fov)
+ if(!low)camera.rotateZ(bank.to(-s.yawRate*.077,dt,snap))
+ }
+}

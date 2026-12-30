@@ -1,16 +1,23 @@
+import {difficulty} from './economy'
+import {dangers,position} from './dangers'
 import {angle,approach,clamp,vehicles} from '../config'
 import type {SimState,SimOptions,SimInput,SimEvent} from './types'
 import type {MapData} from '../world/mapData'
 import {currentSpeed} from '../world/route'
 export function createSim(options:SimOptions,map:MapData):SimState{
- return {map,options,events:[],x:map.route.start[0],z:map.route.start[1],time:0,heading:0,yawRate:0,speed:10,height:0,vy:0,along:0,side:0,status:'riding',simit:12,gullsOnTray:0,caught:0,immune:0,stall:0,boost:0,crashes:0,ferries:[],dives:[]}
+ const level=difficulty(options.runNumber)
+ return {level,flocks:0,meals:[],lastLand:0,missed:false,crossed:new Set(),lines:new Set(),presses:0,map,options,events:[],x:map.route.start[0],z:map.route.start[1],time:0,heading:0,yawRate:0,speed:10,height:0,vy:0,along:0,side:0,status:'riding',simit:12,gullsOnTray:0,caught:0,immune:0,stall:0,boost:0,crashes:0,ferries:options.hazards?level.crests.map(c=>({lane:c+15,side:-135,active:true,elapsed:0})):[],dives:[]}
 }
 export function stepSim(s:SimState,i:SimInput,dt:number):SimEvent[]{
  const ev=s.events;ev.length=0
  if(s.status!=='riding')return ev
  const r=s.map.route,v=vehicles[s.options.vehicle]
  s.time+=dt
- s.immune=Math.max(0,s.immune-dt);s.stall=Math.max(0,s.stall-dt);s.boost=Math.max(0,s.boost-dt);s.caught=Math.max(0,s.caught-dt)
+ s.immune=Math.max(0,s.immune-dt);s.stall=Math.max(0,s.stall-dt);s.boost=Math.max(0,s.boost-dt)
+ if(s.caught){
+ s.caught-=dt
+ if(s.caught<1e-8||(i.liftPressed&&++s.presses>=4)){s.caught=0;ev.push({type:'lineFree'})}
+ }
  s.vy+=((i.lift&&!s.stall?v.up-.35*s.gullsOnTray:-v.down)-v.damping*s.vy)*dt
  s.height+=s.vy*dt
  if(s.height<=0){s.height=0;s.vy=Math.max(0,s.vy)}
@@ -27,12 +34,14 @@ export function stepSim(s:SimState,i:SimInput,dt:number):SimEvent[]{
  const toward=Math.atan2(-s.side,clamp(s.along+80,0,1500)-s.along)
  s.heading+=clamp(angle(toward-s.heading),-.6*dt,.6*dt)
  }
- const k=currentSpeed(s.map,s.along,4+2*(Math.min(8,s.options.runNumber)-1)/7)*v.current
- const dx=k*r.currentDir[0],dz=k*r.currentDir[1]
+ const k=currentSpeed(s.map,s.along,s.level.core)*v.current
+ const old=s.along
+ const wind=s.options.hazards?s.level.wind*v.wind*.707*(.5+.5*Math.sin(.7*s.time)):0
+ const dx=k*r.currentDir[0]+wind,dz=k*r.currentDir[1]-wind
  s.along+=(s.speed*Math.cos(s.heading)+dx*r.along[0]+dz*r.along[1])*dt
  s.side+=(s.speed*Math.sin(s.heading)+dx*r.left[0]+dz*r.left[1])*dt
- s.x=r.start[0]+r.along[0]*s.along+r.left[0]*s.side
- s.z=r.start[1]+r.along[1]*s.along+r.left[1]*s.side
+ if(s.options.hazards)dangers(s,i,old,dt)
+ else position(s)
  if(s.simit<=0){s.status='failed';s.simit=0;ev.push({type:'fail'})}
  else if(Math.hypot(s.x-r.finish[0],s.z-r.finish[1])<=25){s.status='arrived';ev.push({type:'arrive'})}
  return ev

@@ -1,6 +1,6 @@
 # Build plan: one run, seven checkpoints, public today
 
-**Total budget 120 minutes.** The first public version goes live at checkpoint 2. After that the address always shows a playable game and only gets better.
+**Total budget 120 minutes.** The first public version follows the successful art revision, per the updated brief. After that the address always shows a playable game and only gets better.
 
 If a checkpoint runs over its end time by more than 5 minutes, use its **Cut** line and move on. Cuts are allowed, broken things are not.
 
@@ -24,13 +24,10 @@ If a checkpoint runs over its end time by more than 5 minutes, use its **Cut** l
 - [ ] `git init`, local no-reply identity, first commit.
 - [ ] Check and write to `.logs/progress.md`: is image generation available, is Voyager connected (`account_status`), is `gh auth status` fine, is `ffmpeg` there, is `@Sites` available.
 - [ ] Download the six extra photos listed in `refs/README.md` in the background.
-- [ ] **Target pictures.** If image generation is available, make three 16:9 pictures into `refs/targets/`. Give it the matching `layout_*.png` for composition and the photos for the look. Prompts:
-  1. "In-game screenshot of a premium 3D browser game. A barefoot surfer in a loose white shirt and coral life vest flies half a meter above deep teal water on an electric hydrofoil board, seen from behind and slightly left. On the head a round wooden tray stacked with sesame bread rings, a cheeky gull stealing one. The Bosphorus suspension bridge crosses the upper left, full of standing traffic. Ortaköy with terracotta roofs and green hills ahead. Early morning, warm low sun from behind left, thin haze, blue sky with soft white clouds. Realistic light and scale, clean simplified shapes, matte materials. No text."
-  2. "Same game, same style. The surfer passes close to the ornate pale stone Ortaköy Mosque with two slim minarets, bridge cables behind it, sunlit stone, foam trail on teal water. No text."
-  3. "Same game, same style. A long breakfast table with a white cloth on a stone quay, tulip tea glasses with steam, sesame bread rings, twelve funny friendly people looking at the camera, one gull sitting at the table like a guest. Behind them Ortaköy Mosque, the suspension bridge and the morning sun. No text."
+- [ ] Keep baseline screenshots for hero, cover, gulls, table12. Compare three directions in private hero and table concept pairs. Record the choice. Develop hero first and check it against its concept before the other scenes.
 - [ ] **Voyager jobs**, only if connected: start them now as in `docs/VOYAGER-ASSETS.md` and do not wait for them.
 
-**Cut:** target pictures. Then use `layout_*.png` and the photos as the target.
+**Cut:** target pictures. Use the design decision and the before images for comparison.
 
 ## Checkpoint 1: the ride
 
@@ -43,7 +40,7 @@ Files: `src/config.ts`, `src/core/*`, `src/sim/*`, `src/world/mapData.ts`, `src/
 - [ ] **Playable greybox.** Land, water, building boxes, bridge, mosque block, capsule rider on a board, chase camera, keyboard and touch input, visible current streaks, `R` restarts.
 - [ ] **Play it** in the browser for two full crossings, once by hand-like input and once with the expert bot. Check the four feel points in SPEC section 5 against the recorded height curve. Tune only visual reaction, camera and `yawRate` acceleration if it feels stiff.
 
-Proof: `npm test`, `npm run build`, screenshots of along 8, 300, 650, 880, 1200 and 1440 that match the positions in `refs/layout_*.png`.
+Proof: `npm test`, `npm run build`, screenshots of along 8, 300, 650, 880, 1200 and 1440 that establish the route.
 
 **Cut:** nothing. This checkpoint decides if the game is fun.
 
@@ -60,7 +57,7 @@ Proof: `npm test`, `npm run build`, screenshots of along 8, 300, 650, 880, 1200 
 - [ ] **Balance.** The last three rows of the bot table.
 - [ ] **Flow and interface**, SPEC sections 3 and 14, with the final texts, HUD, result card, pause, hints, retry in under 1.5 s. The breakfast table can still be simple shapes with 12 guests.
 - [ ] **Browser test** at 1280 × 720 and 844 × 390 touch: start, skip the opening, 5 s of play, pause, resume, bot arrival, again ×10 with arrivals and failures mixed. No console errors, memory stable. Hold Space, blur the window, focus again: the board must sink.
-- [ ] **Publish** with the steps in "Publishing" below. Write the address into `LIVE_URL.txt`.
+- [ ] Prepare publication. Hold until the visual comparison passes, then follow Publishing and record the address.
 
 **Cut:** dock and shop move to checkpoint 4.
 
@@ -79,7 +76,7 @@ SPEC sections 9 to 13. The simulation is frozen. Order inside each stream is by 
 
 ## Checkpoint 4: critic rounds, phone, speed
 
-- [ ] **Critic.** Use a fresh sub-agent that sees only pictures, not code. Without sub-agents, do it yourself with the list open. Take the scenes `title, open1, open2, open3, start, hero, gulls, band, wake, bridge, lines, turn, cover, table12, table5, table0, dock` at 1280 × 720, plus `title, hero, gulls, turn, table12, dock` at 844 × 390. Put each next to its target picture. Score 1 to 5:
+- [ ] **Critic.** Use a fresh sub-agent that sees only pictures, not code. Without sub-agents, do it yourself with the list open. Take the scenes `title, open1, open2, open3, start, hero, gulls, band, wake, bridge, lines, turn, cover, table12, table5, table0, dock` at 1280 × 720, plus `title, hero, gulls, turn, table12, dock` at 844 × 390. Put the four original views beside the new frames. Judge against the selected art direction. Score 1 to 5:
 
 | # | Question |
 |---|---|
@@ -92,7 +89,9 @@ SPEC sections 9 to 13. The simulation is frozen. Order inside each stream is by 
 | 7 | Can I see danger, current and wake without text? |
 | 8 | Does anything float, sink, flicker, intersect or repeat visibly? |
 | 9 | Is every text readable, complete and not covering the action? |
-| 10 | Does anything look like an untextured box or cheap plastic? |
+| 10 | Does every form feel intentional? |
+| 11 | Does everything look made by the same artist? |
+| 12 | Would I remember this tomorrow? |
 
   Fix the lowest scores first, repeat. **At least two rounds, at most four.** Goal: no score under 4 in `hero`, `cover`, `gulls`, `table12`, none under 3 anywhere. Keep the last set in `screenshots/`.
 - [ ] **Phone:** two touches at once, finger sliding off, rotation during a run, safe areas, no page scroll, zoom, selection or long-press menu, buttons at least 48 px, portrait still playable with the hint on top.

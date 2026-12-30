@@ -6,12 +6,20 @@ import {createSim,stepSim} from './sim'
 
 export function createBot(kind:BotKind,o:SimOptions,map:MapData):(s:SimState)=>SimInput{
  let seed=o.seed>>>0
- const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)+.5)/4294967296
+ // Mix nearby seeds before drawing the initial steering error.
+ const random=()=>{
+ let x=seed=(seed+0x6d2b79f5)>>>0
+ x=Math.imul(x^(x>>>15),x|1)
+ x^=x+Math.imul(x^(x>>>7),x|61)
+ return (((x^(x>>>14))>>>0)+.5)/4294967296
+ }
  const normal=()=>Math.sqrt(-2*Math.log(random()))*Math.cos(2*Math.PI*random())
  const novice=kind==='novice',r=map.route
  const turn=toRoute(map,r.turn[0],r.turn[1]),finish=toRoute(map,r.finish[0],r.finish[1])
  const points=novice?[]:[{along:1341,side:0},{along:1386,side:-8},{along:1411,side:-2}]
- const history=new Float64Array(Math.round((novice?.42:.22)/dt))
+ const delay=(novice?.42:.22)/dt,blend=delay%1
+ const history=new Float64Array(Math.ceil(delay))
+ let warning=0,reaction=0,freeAt=0,tapUntil=0
  let n=0,lift=false,turned=false,index=0,error=0,next=0
  const input:SimInput={steer:0,lift:false,liftPressed:false,throwPressed:false}
  return s=>{
@@ -25,13 +33,24 @@ export function createBot(kind:BotKind,o:SimOptions,map:MapData):(s:SimState)=>S
  const b=r.currentDir[0]*r.left[0]+r.currentDir[1]*r.left[1]
  const correction=novice?0:Math.asin(clamp(k*(a*Math.sin(wanted)-b*Math.cos(wanted))/s.speed,-.6,.6))
  input.steer=kind==='straight'?0:clamp(6*angle(s.heading-wanted-correction-error),-1,1)
- const prediction=history[n]+normal()*(novice?.11:.03)
+ const prediction=history[n]*blend+history[(n+1)%history.length]*(1-blend)+normal()*(novice?.11:.03)
  history[n]=s.height+.35*s.vy;n=(n+1)%history.length
  let goal=.58
+ for(const d of s.dives)if(!d.done&&d.warned){
+ if(d.at!==warning){warning=d.at;reaction=s.time+(novice?random()*.65:0)}
+ if(s.time>=reaction)goal=novice?.2:.12
+ }
+ if(o.hazards&&(!novice||o.seed%2===0))for(const c of s.level.crests)if(s.along>=c-30&&s.along<=c+44)goal=.8
+ input.throwPressed=s.simit>1&&s.gullsOnTray>0&&s.time-s.lastLand>=(novice?1.6:.5)
  const prior=lift
  if(prediction<goal-.05)lift=true
  if(prediction>goal+.05)lift=false
  if(kind==='alwaysLift'||kind==='neverLift')lift=kind==='alwaysLift'
+ if(s.caught){
+ if(!freeAt)freeAt=s.time+(novice?.75:.325)-dt
+ if(s.time+1e-8>=freeAt){tapUntil=s.time+(novice?.25:.12);freeAt+=novice?.75:.325}
+ lift=s.time<tapUntil
+ }else freeAt=0
  input.lift=lift;input.liftPressed=lift&&!prior
  return input
  }
