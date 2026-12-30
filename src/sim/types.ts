@@ -1,0 +1,14 @@
+import type {MapData} from '../world/mapData'
+export type VehicleId = 'foil' | 'jetski';
+export type BotKind = 'expert' | 'novice' | 'straight' | 'neverLift' | 'alwaysLift';
+export type Status = 'riding' | 'arrived' | 'failed';
+export interface SimInput { steer: number; lift: boolean; liftPressed: boolean; throwPressed: boolean }
+export interface SimOptions { seed: number; runNumber: number; vehicle: VehicleId; hazards: boolean }
+export interface SimState { map:MapData; options:SimOptions; events:SimEvent[]; time: number; x: number; z: number; heading: number; yawRate: number; speed: number; height: number; vy: number;
+  along: number; side: number; status: Status; simit: number; gullsOnTray: number; caught: number; immune: number; stall: number; boost: number;
+  crashes: number; ferries: { lane: number; side: number; active: boolean }[]; dives: { at: number; flock: number; done: boolean }[] }
+export type SimEvent =
+  | { type: 'gullWarn' | 'gullMiss' | 'gullLand' | 'gullEat' | 'gullsScared' | 'throw' | 'throwRefused' }
+  | { type: 'wake'; cost: 0 | 1 | 2 } | { type: 'lineCaught' | 'lineFree' }
+  | { type: 'collision'; with: 'buoy' | 'boat' | 'ferry' | 'land' } | { type: 'crash' | 'arrive' | 'fail' };
+export interface RunResult { status: Status | 'timeout'; time: number; simit: number; crashes: number; closestToFinish: number }

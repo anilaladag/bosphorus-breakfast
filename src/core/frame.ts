@@ -1,0 +1,11 @@
+import type {SimState,SimEvent} from '../sim/types'
+export type Phase='title'|'opening'|'ride'|'pause'|'countdown'|'ending'|'result'|'dock'
+export type Quality='high'|'balanced'|'smooth'
+export interface Save {
+ arrivals:number;money:number;owned:string[];vehicle:'foil'|'jetski';board:'sesame'|'tulip'|'ferry';hat:'none'|'fisherman'|'straw';hintsSeen:string[];bestSimit:number;bestTime:number;lang:'en'|'tr';muted:boolean;quality:Quality;reducedMotion:boolean
+}
+export interface Frame {
+ s:SimState;save:Save;phase:Phase;elapsed:number;time:number;dt:number;scene:string;lift:boolean;steer:number;events:SimEvent[];touch:boolean;hud:boolean;hint:string;pay:number;deposit:boolean;best:boolean;restart:number
+}
+export type Action='start'|'skip'|'pause'|'resume'|'restart'|'throw'|'dock'|'ride'|'language'|'mute'|'motion'|'quality'|'reset'|'buy'|'hints'
+export type Dispatch=(action:Action,value?:string)=>void

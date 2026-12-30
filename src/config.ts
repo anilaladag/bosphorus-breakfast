@@ -1,0 +1,8 @@
+export const dt=1/120
+export const vehicles={
+ foil:{speed:18,up:2.6,down:2,damping:1.6,current:1,wind:1},
+ jetski:{speed:21,up:3.4,down:3,damping:2.4,current:.8,wind:.6}
+}
+export const clamp=(x:number,a:number,b:number)=>Math.min(b,Math.max(a,x))
+export const angle=(x:number)=>Math.atan2(Math.sin(x),Math.cos(x))
+export const approach=(x:number,to:number,d:number)=>x+clamp(to-x,-d,d)
