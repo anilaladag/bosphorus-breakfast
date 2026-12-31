@@ -14,6 +14,7 @@ test('export has seven cuts, a complete gull visit and a full table', () => {
     expect(f.time).toBeCloseTo(i / 30)
     expect(Number.isFinite(f.s.x + f.s.z + f.s.height)).toBe(true)
     if (i === 270) expect(f.s.gullsOnTray).toBe(1)
+    if (i >= 324 && i < 360) expect(f.s.simit).toBe(10)
     if (i === 347) expect(f.s.gullsOnTray).toBe(0)
     if (i >= 630) {
       expect(f.phase).toBe('result')
@@ -21,5 +22,5 @@ test('export has seven cuts, a complete gull visit and a full table', () => {
     }
   }
   expect(cuts.size).toBe(7)
-  expect(events).toEqual(['gullLand', 'gullEat', 'throw'])
+  expect(events).toEqual(['gullLand', 'gullEat', 'shoo'])
 })

@@ -1,3 +1,5 @@
+import { submarine } from './submarine'
+import { stern, slope, wakeLength } from '../sim/water'
 import { crossingTraffic } from '../sim/course'
 import * as T from 'three'
 import { Sculpt, group, rnd, tau, matte } from './sculpt'
@@ -485,6 +487,48 @@ export function traffic(scene: T.Scene, map: MapData) {
   }
   const master = ferry(),
     ridge = crest()
+  const dive = submarine(scene, heading)
+  const pair = () =>
+    [new T.Mesh(ridge, matte), new T.Mesh(ridge, matte)].map((w) => {
+      scene.add(w)
+      return w
+    })
+  // Set the forward end of each arm at the stern. The opposite end stays
+  // behind at launch until the wake reaches its full length.
+  function spread(
+    waves: T.Mesh[],
+    visible: boolean,
+    lane: number,
+    side: number,
+    travel: number,
+    dir: number,
+    scale: number,
+    t: number,
+  ) {
+    const length = clamp(travel, 0, wakeLength)
+    for (let j = 0; j < 2; j++) {
+      const w = waves[j],
+        sign = j * 2 - 1
+      w.visible = visible && length > 1
+      if (!w.visible) continue
+      const a = lane + (sign * slope * length) / 2,
+        b = side - dir * (stern + length / 2)
+      w.position.set(
+        r.start[0] + a * r.along[0] + b * r.left[0],
+        0.028 * Math.sin(t * 4 + j),
+        r.start[1] + a * r.along[1] + b * r.left[1],
+      )
+      w.rotation.y = heading + dir * sign * Math.atan(slope)
+      w.scale.set(
+        scale,
+        scale * Math.min(length / 20, 1),
+        (length * Math.hypot(1, slope)) / 240,
+      )
+    }
+  }
+  const trafficWaves = crossingTraffic().map((b) =>
+    b.kind === 'ferry' ? pair() : null,
+  )
   const launches = [red, 0x2b7d8c, gold].map(launchBoat)
   const crossings = crossingTraffic().map((b, i) => {
     const m =
@@ -504,11 +548,7 @@ export function traffic(scene: T.Scene, map: MapData) {
     const ship = master.clone()
     ship.rotation.y = heading
     scene.add(ship)
-    const waves = [new T.Mesh(ridge, matte), new T.Mesh(ridge, matte)]
-    for (const w of waves) {
-      w.rotation.y = heading
-      scene.add(w)
-    }
+    const waves = pair()
     return { ship, waves }
   })
   const smokeMat = new T.MeshBasicMaterial({
@@ -523,6 +563,7 @@ export function traffic(scene: T.Scene, map: MapData) {
   scene.add(smoke)
   return (f: Frame) => {
     const { s, time: t } = f
+    dive(f)
     let puffs = 0
     for (let i = 0; i < crossings.length; i++) {
       const m = crossings[i],
@@ -532,6 +573,18 @@ export function traffic(scene: T.Scene, map: MapData) {
         b.lane - s.along < b.range + 150 &&
         (f.hud || !f.scene) &&
         (f.phase === 'ride' || f.phase === 'pause' || f.phase === 'countdown')
+      const pair = trafficWaves[i]
+      if (pair)
+        spread(
+          pair,
+          m.visible && Math.abs(b.lane - s.along) < 235,
+          b?.lane,
+          b?.side,
+          Math.min(125, Math.abs(b?.speed) * b?.elapsed),
+          Math.sign(b?.speed),
+          0.38,
+          t,
+        )
       if (!m.visible) continue
       m.position.set(
         r.start[0] + b.lane * r.along[0] + b.side * r.left[0],
@@ -570,20 +623,16 @@ export function traffic(scene: T.Scene, map: MapData) {
           smoke.setMatrixAt(puffs++, node.matrix)
         }
       }
-      for (let j = 0; j < 2; j++) {
-        const wave = waves[j]
-        wave.visible =
-          !!ferry && Math.abs(ferry.lane - s.along) < 225 && ferry.side > 30
-        if (!wave.visible) continue
-        const p = toWorld(map, ferry.lane - 15 + j * 30, 0)
-        const drift = 2.8 * Math.sin(t * 0.48 + i) + j * 11
-        wave.position.set(
-          p.x + r.left[0] * drift,
-          0.028 * Math.sin(t * 4 + j),
-          p.z + r.left[1] * drift,
-        )
-        wave.scale.y = clamp((ferry.side - 30) / 18, 0, 1)
-      }
+      spread(
+        waves,
+        ship.visible && Math.abs(ferry.lane - s.along) < 300,
+        ferry?.lane,
+        ferry?.side,
+        ferry?.side + 135,
+        1,
+        1,
+        t,
+      )
     }
     smoke.count = puffs
     smoke.instanceMatrix.needsUpdate = true

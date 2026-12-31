@@ -1,4 +1,13 @@
-import { angle, clamp, diveLead, diveSpacing } from '../config'
+import {
+  stern,
+  subEnd,
+  wakeRadius,
+  subLane,
+  subStart,
+  subRise,
+  subSide,
+} from './water'
+import { angle, clamp, shooDelay, diveLead, diveSpacing } from '../config'
 import { onLand } from '../world/route'
 import type { SimState, SimInput } from './types'
 
@@ -22,17 +31,19 @@ function clear(s: SimState) {
   s.gullsOnTray = 0
   s.meals.length = 0
 }
-function gulls(s: SimState, i: SimInput) {
+function gulls(s: SimState, i: SimInput, dt: number) {
   const events = s.events
   while (s.along >= s.level.flocks[s.flocks]) addFlock(s, s.flocks++)
-  if (i.throwPressed) {
-    if (s.simit < 2) events.push({ type: 'throwRefused' })
-    else {
-      s.simit--
-      clear(s)
-      for (const d of s.dives) d.done = true
-      events.push({ type: 'throw' })
-    }
+  s.shooCooldown = Math.max(0, s.shooCooldown - dt)
+  if (i.shooPressed && s.shooCooldown <= 1e-8) {
+    s.shooCooldown = shooDelay
+    clear(s)
+    for (const d of s.dives)
+      if (!d.done && d.at - s.time <= diveLead) {
+        d.done = true
+        events.push({ type: 'gullMiss' })
+      }
+    events.push({ type: 'shoo' })
   }
   for (const d of s.dives)
     if (!d.done) {
@@ -88,8 +99,30 @@ function obstacle(
   s.heading += (Math.sign(angle(normal - s.heading)) * 25 * Math.PI) / 180
   impact(s, kind)
 }
-export function dangers(s: SimState, input: SimInput, old: number, dt: number) {
-  gulls(s, input)
+export function dangers(
+  s: SimState,
+  input: SimInput,
+  old: number,
+  oldSide: number,
+  dt: number,
+) {
+  gulls(s, input, dt)
+  if (s.subTime < 0 && s.along >= subStart) {
+    s.subTime = 0
+    s.events.push({ type: 'surface' })
+  } else if (s.subTime >= 0 && s.subTime < subEnd) {
+    s.subTime += dt
+    if (subRise(s.subTime) > 0.83) {
+      const centre = subSide(s.subTime)
+      obstacle(
+        s,
+        subLane,
+        clamp(s.side, centre - 5.9, centre + 5.9),
+        2.2,
+        'boat',
+      )
+    }
+  }
   const r = s.map.route
   for (const b of s.traffic) {
     if (!b.active || (!b.elapsed && s.along < b.lane - b.range)) continue
@@ -110,35 +143,38 @@ export function dangers(s: SimState, input: SimInput, old: number, dt: number) {
   }
   for (const ferry of s.ferries) {
     if (!ferry.active) continue
+    const prior = ferry.side
     if (s.along >= ferry.lane - 530 || ferry.elapsed > 0) ferry.elapsed += dt
     ferry.side = ferrySide(ferry.elapsed)
-    if (ferry.side > 230 || s.along > ferry.lane + 120) {
+    if (ferry.side > 330 || s.along > ferry.lane + 120) {
       ferry.active = false
       continue
     }
     obstacle(
       s,
       ferry.lane,
-      clamp(s.side, ferry.side - 26, ferry.side + 26),
+      clamp(s.side, ferry.side - stern, ferry.side + stern),
       6,
       'ferry',
     )
-  }
-  for (const c of s.level.crests)
-    for (let a = c; a <= c + 30; a += 30) {
+    const before = wakeRadius(prior, oldSide),
+      after = wakeRadius(ferry.side, s.side)
+    if (before < 0 || after < 0) continue
+    for (let sign = -1; sign <= 1; sign += 2) {
+      const key = ferry.lane + sign * 15
       if (
-        old < a &&
-        s.along >= a &&
-        !s.crossed.has(a) &&
-        Math.abs(s.side) <= 120
+        old < ferry.lane + sign * before &&
+        s.along >= ferry.lane + sign * after &&
+        !s.crossed.has(key)
       ) {
-        s.crossed.add(a)
+        s.crossed.add(key)
         const cost = s.height >= 0.6 ? 0 : s.height >= 0.1 ? 1 : 2
         s.simit -= cost
         if (!cost) s.boost = 1.5
         s.events.push({ type: 'wake', cost })
       }
     }
+  }
   for (let j = 0; j < r.fishingLines.length; j++) {
     const [p, q] = r.fishingLines[j]
     if (

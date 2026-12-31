@@ -7,7 +7,7 @@ export interface SimInput {
   steer: number
   lift: boolean
   liftPressed: boolean
-  throwPressed: boolean
+  shooPressed: boolean
 }
 export interface SimOptions {
   seed: number
@@ -26,6 +26,8 @@ export interface SimState {
   flocks: number
   meals: number[]
   lastLand: number
+  shooCooldown: number
+  subTime: number
   crossed: Set<number>
   lines: Set<number>
   presses: number
@@ -63,8 +65,8 @@ export type SimEvent =
         | 'gullLand'
         | 'gullEat'
         | 'gullsScared'
-        | 'throw'
-        | 'throwRefused'
+        | 'shoo'
+        | 'surface'
     }
   | { type: 'wake'; cost: 0 | 1 | 2 }
   | { type: 'lineCaught' | 'lineFree' }

@@ -38,6 +38,8 @@ The initial instruction follows, with chat markup removed. The local project con
 
 The player asked for modern music, a unified art direction, three visual trials and a closer match to the present-day waterfront. They asked to try the third concept, keep the sky blue, lay the simit down, improve the menus, make gull attacks readable and give the rider a younger appearance. The camera, geography, logo, guest personalities, story and core rules had to survive the redesign.
 
+Later requests added twelve slalom gates, more boats, a story that waits for a tap or key, guests at the extra café tables and clearer feedback on height. The player wanted a surprise submarine, widening V-shaped ferry wakes, a fresh interface palette and a rider who balances the tray without holding it. Saving every simit became a design rule for the new hand gesture.
+
 ## Decisions during development
 
 I compared ink, folded paper and clay concepts for the rider and the breakfast table. The clay miniature made the gull's theft and the deadpan guests easiest to read. I built articulated characters, a blue procedural sky, moving reflections, contact shading and ferry-ticket controls. I kept the HUD as the authoritative simit count. The tray shows a loose stack. A short red signal warns of an incoming gull.

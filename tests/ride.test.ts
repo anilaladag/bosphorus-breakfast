@@ -12,7 +12,7 @@ import { runBot } from '../src/sim/bots'
 import { FixedClock } from '../src/core/clock'
 import { dt } from '../src/config'
 const o = { seed: 1, vehicle: 'foil', hazards: false, runNumber: 1 } as const
-const idle = { lift: false, steer: 0, liftPressed: false, throwPressed: false }
+const idle = { lift: false, steer: 0, liftPressed: false, shooPressed: false }
 function random() {
   let x = 17
   return () => (x = (Math.imul(1664525, x) + 1013904223) >>> 0) / 4294967296

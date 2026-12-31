@@ -31,6 +31,11 @@ export class Hints {
       this.missed = true
       this.show(f, 'finish', true)
     }
+    if (
+      f.hint.startsWith('hint.gull') &&
+      f.events.some((e) => e.type === 'shoo')
+    )
+      f.hint = ''
     if (s.caught) this.show(f, 'line')
     else if (
       !save.hintsSeen.includes('gull') &&

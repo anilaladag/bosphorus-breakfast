@@ -5,7 +5,7 @@ export class Controls {
   left = -1
   base = 0
   drag = 0
-  input = { lift: false, liftPressed: false, steer: 0, throwPressed: false }
+  input = { lift: false, liftPressed: false, steer: 0, shooPressed: false }
   release = () => {
     this.keys.clear()
     this.right.clear()
@@ -15,7 +15,7 @@ export class Controls {
       lift: false,
       liftPressed: false,
       steer: 0,
-      throwPressed: false,
+      shooPressed: false,
     })
   }
   read() {
@@ -37,7 +37,7 @@ export class Controls {
     return i
   }
   consume() {
-    this.input.throwPressed = this.input.liftPressed = false
+    this.input.shooPressed = this.input.liftPressed = false
   }
   constructor(
     canvas: HTMLCanvasElement,
@@ -54,7 +54,7 @@ export class Controls {
       if (e.repeat || action(e.code)) return
       if (['Space', 'KeyW', 'ArrowUp'].includes(e.code) && !this.read().lift)
         this.input.liftPressed = true
-      if (e.code === 'KeyE' || e.code === 'KeyF') this.input.throwPressed = true
+      if (e.code === 'KeyE' || e.code === 'KeyF') this.input.shooPressed = true
       this.keys.add(e.code)
     })
     window.addEventListener('keyup', (e) => this.keys.delete(e.code))

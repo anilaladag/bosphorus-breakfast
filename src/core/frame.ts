@@ -51,7 +51,7 @@ export type Action =
   | 'pause'
   | 'resume'
   | 'restart'
-  | 'throw'
+  | 'shoo'
   | 'dock'
   | 'ride'
   | 'language'

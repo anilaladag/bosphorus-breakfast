@@ -47,8 +47,9 @@ Proof: `npm test`, `npm run build`, screenshots of along 8, 300, 650, 880, 1200 
 ## Checkpoint 2: the whole game, first public version
 
 - [ ] **Dangers**, SPEC section 6. Tests:
-  - Gull: height 0.29 at the dive misses, 0.31 lands; a fourth cannot land; eats every 2.5 s; a throw costs 1 and clears tray and flock; with 1 simit a throw changes nothing; a splash costs 0 and clears the tray only.
-  - Wake: 0.60 costs 0 and gives the boost, 0.59 costs 1, 0.09 costs 2, each crest counts once.
+  - Gull: height 0.29 at the dive misses, 0.31 lands; a fourth cannot land; eats every 2.5 s; a free wave protects even the last simit, clears the tray and cancels only the active dive, with a 2.6 s recharge; a splash costs 0 and clears the tray only.
+  - Wake: 0.60 costs 0 and gives the boost, 0.59 costs 1, 0.09 costs 2, each moving arm of the V counts once. Check both sides of the stern.
+  - Submarine: one signal, no underwater collision, one exposed hull. The expert passes all gates on both boards without hitting the hull.
   - Ferry: for both vehicles with boost, the stern has cleared the route at least 3 s before a full-speed rider reaches the first crest, for c = 620, 900 and 1180.
   - Line: free after 4 presses; free after 4 s; holding counts as one press; the gap never catches.
   - Collision: a buoy costs 3; with 2 simit the run ends at exactly 0; inside the immunity nothing more is lost; the rider never stays stuck in an obstacle for more than 2 s.
@@ -110,7 +111,7 @@ SPEC sections 9 to 13. The simulation is frozen. Order inside each stream is by 
 - [ ] `PROMPTS.md`: the start message, links to `SPEC.md` and `BUILD.md`, and what you decided yourself. No private details.
 - [ ] `LICENSE` MIT for the code. `NOTICE.md`: map data © OpenStreetMap contributors (ODbL), elevation Mapzen / AWS, Poly Haven CC0, Bricolage Grotesque OFL (`public/fonts/OFL.txt`).
 - [ ] **Public code**, only if `gh auth status` is fine: privacy search from `AGENTS.md`, then create the public repository `bosphorus-breakfast` and push. Otherwise leave everything ready and say so.
-- [ ] **Trailer**, `media/trailer.mp4`, 24 s, 1920 × 1080, 30 frames per second, made frame by frame from `?scene=trailer&hud=0` with a fixed step, joined with ffmpeg (`ffmpeg-static` as a development dependency if it is missing), music rendered offline with the game's own code. Shots: 0-3 jammed bridge · 3-7 out of the boathouse, take-off · 7-12 gull lands and eats, throw · 12-15 wake jump · 15-18 under the bridge · 18-21 mosque turn · 21-24 table, 12 faces. Also a 1080 × 1920 version if time allows.
+- [ ] **Trailer**, `media/trailer.mp4`, 24 s, 1920 × 1080, 30 frames per second, made frame by frame from `?scene=trailer&hud=0` with a fixed step, joined with ffmpeg (`ffmpeg-static` as a development dependency if it is missing), music rendered offline with the game's own code. Shots: 0-3 jammed bridge · 3-7 out of the boathouse, take-off · 7-12 gull lands and eats, rider waves it off · 12-15 wake jump · 15-18 under the bridge · 18-21 mosque turn · 21-24 table, 12 faces. Also a 1080 × 1920 version if time allows.
 - [ ] `SUBMISSION.md`: title, one sentence, 80-word description, what is technically special, links to game, code and prompts, one X post in English and one in Turkish (under 260 characters, no hashtags except #12DaysOfAstra).
 - [ ] **Publish** the final version and commit.
 

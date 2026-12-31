@@ -184,8 +184,8 @@ async function launch() {
       case 'resume':
         change('countdown')
         return
-      case 'throw':
-        controls.input.throwPressed = true
+      case 'shoo':
+        controls.input.shooPressed = true
         return
       case 'dock': {
         const next = sceneFrame('dock', map, save, touch)

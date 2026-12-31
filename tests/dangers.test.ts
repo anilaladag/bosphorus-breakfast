@@ -14,7 +14,7 @@ function rider(a = 0, b = 0, h = 0.5) {
 function tick(s: SimState, i: Partial<SimInput> = {}) {
   return stepSim(
     s,
-    { lift: false, liftPressed: false, throwPressed: false, steer: 0, ...i },
+    { lift: false, liftPressed: false, shooPressed: false, steer: 0, ...i },
     dt,
   )
 }
@@ -34,7 +34,7 @@ test('warning, dive height and three seats', () => {
   expect(high.gullsOnTray).toBe(3)
   expect(high.simit).toBe(9)
 })
-test('eat period, throw, refusal and splash', () => {
+test('eat period, free shoo, cooldown, last ring and splash', () => {
   const s = rider()
   dive(s)
   for (let n = 1; n <= 600; n++) {
@@ -44,17 +44,25 @@ test('eat period, throw, refusal and splash', () => {
     expect(s.simit).toBe(11 - Math.floor(n / 300))
   }
   s.dives.push({ at: s.time + 0.6, flock: 0, done: false })
-  tick(s, { throwPressed: true })
-  expect(s.simit).toBe(8)
+  s.dives.push({ at: s.time + 2.8, flock: 0, done: false })
+  expect(tick(s, { shooPressed: true })).toContainEqual({ type: 'shoo' })
+  expect(s.simit).toBe(9)
+  expect(s.meals).toHaveLength(0)
+  expect(s.dives.at(-2)?.done).toBe(true)
+  expect(s.dives.at(-1)?.done).toBe(false)
+  expect(tick(s, { shooPressed: true })).not.toContainEqual({ type: 'shoo' })
   expect(s.gullsOnTray).toBe(0)
-  expect(s.dives.every((d) => d.done)).toBe(true)
+
   const a = rider()
   dive(a)
   a.simit = 1
-  expect(tick(a, { throwPressed: true })).toContainEqual({
-    type: 'throwRefused',
+  expect(tick(a, { shooPressed: true })).toContainEqual({
+    type: 'shoo',
   })
   expect(a.simit).toBe(1)
+  expect(a.gullsOnTray).toBe(0)
+  a.simit = 2
+  dive(a)
   expect(a.gullsOnTray).toBe(1)
   a.dives.push({ at: 2, flock: 0, done: false })
   a.height = 0
@@ -63,13 +71,47 @@ test('eat period, throw, refusal and splash', () => {
   expect(a.gullsOnTray).toBe(0)
   expect(a.dives.at(-1)?.done).toBe(false)
 })
+function wakeRider(h: number) {
+  const s = rider(619.99, 0, h)
+  const f = s.ferries[0]
+  f.side = 26 + 15 / 0.22
+  f.elapsed = (f.side + 135) / 9 + 1
+  return s
+}
+test('moving wake opens behind the ferry and cannot hit ahead of it', () => {
+  const s = wakeRider(0.41)
+  s.side = -50
+  s.along = 608.99
+  expect(tick(s)).toContainEqual({ type: 'wake', cost: 1 })
+  const t = wakeRider(0.41)
+  t.side = 110
+  expect(tick(t)).not.toContainEqual({ type: 'wake', cost: 1 })
+})
+test('the submarine signals once, surfaces, then submerges', () => {
+  const s = rider(694)
+  expect(tick(s)).toContainEqual({ type: 'surface' })
+  expect(tick(s)).not.toContainEqual({ type: 'surface' })
+  s.along = 770
+  s.side = -10
+  expect(tick(s)).not.toContainEqual({ type: 'collision', with: 'boat' })
+  s.subTime = 4
+  expect(tick(s)).toContainEqual({ type: 'collision', with: 'boat' })
+  expect(s.simit).toBe(9)
+  s.subTime = 6.99
+  for (let i = 0; i < 66; i++) tick(s)
+  expect(s.subTime).toBeGreaterThanOrEqual(7.42)
+  s.subTime = 8
+  s.along = 770
+  s.immune = 0
+  expect(tick(s)).not.toContainEqual({ type: 'collision', with: 'boat' })
+})
 test('each wake resolves once at the height boundary', () => {
   for (const [h, cost] of [
     [0.6, 0],
     [0.59, 1],
     [0.09, 2],
   ]) {
-    const s = rider(619.99, 0, h)
+    const s = wakeRider(h)
     s.vy = 0.017
     expect(tick(s)).toContainEqual({ type: 'wake', cost })
     expect(s.simit).toBe(12 - cost)
@@ -222,7 +264,7 @@ test('delivery balance across 100 seeded runs', () => {
   for (const r of results.slice(2)) expect(r.avg).toBeGreaterThanOrEqual(9)
 }, 30000)
 test('falling below the threshold between two separate crests loses a ring', () => {
-  const s = rider(619.99, 0, 0.6)
+  const s = wakeRider(0.6)
   s.vy = 0.017
   tick(s)
   s.along = 619.99
@@ -249,4 +291,21 @@ test('actual launch schedule preserves all wake clearances', () => {
           }
     }
   }
+})
+
+test('deflect only an incoming dive, recharge even with one remaining simit', () => {
+  const s = rider()
+  s.simit = 1
+  s.dives.push(
+    { at: 0.7, flock: 1, done: false },
+    { at: 2.75, flock: 1, done: false },
+  )
+  const events = tick(s, { shooPressed: true })
+  expect(events).toContainEqual({ type: 'gullMiss' })
+  expect(s.dives.map((d) => d.done)).toEqual([true, false])
+  for (let i = 0; i < 310; i++) tick(s)
+  expect(tick(s, { shooPressed: true })).not.toContainEqual({ type: 'shoo' })
+  expect(tick(s, { shooPressed: true })).toContainEqual({ type: 'shoo' })
+  expect(s.dives[1].done).toBe(true)
+  expect(s.simit).toBe(1)
 })

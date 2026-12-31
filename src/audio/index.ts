@@ -293,11 +293,13 @@ function build(ctx: AudioContext) {
         case 'gullsScared':
           voice('noise', 0, 3900, now, 0.3, 0.09, -0.34, 'bandpass', 1350)
           break
-        case 'throw':
+        case 'shoo':
           voice('noise', 0, 780, now, 0.38, 0.25, 0.63, 'bandpass', 6000, 0.039)
           break
-        case 'throwRefused':
-          voice('triangle', 196, 140, now, 0.09, 0.12)
+        case 'surface':
+          voice('sine', 870, 760, now, 0.57, 0.14)
+          voice('sine', 810, 760, now + 0.24, 0.48, 0.056)
+          voice('noise', 0, 1400, now + 0.88, 0.85, 0.25, 0, 'lowpass', 680)
           break
         case 'wake':
           if (!event.cost) {

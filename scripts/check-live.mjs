@@ -92,7 +92,9 @@ try {
   if (process.env.QUICK)
     await page.evaluate(() => window.__GAME_DEBUG__.playBot('expert', true))
   else
-    for (const distance of [220, 605, 855, 1318, 1470]) {
+    for (const distance of [
+      220, 560, 605, 639, 707, 719, 738, 759, 855, 1318, 1470,
+    ]) {
       await page.waitForFunction(
         (d) =>
           window.__GAME_DEBUG__.getState().along >= d ||

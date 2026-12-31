@@ -61,7 +61,7 @@ The hand never rests: **hold Space to rise, let go to sink.** Too low drags in t
 |---|---|---|
 | Rise / sink | Hold / release **Space** (also W, Up, left mouse button) | Hold / release anywhere on the **right half** |
 | Steer | A, D or Left, Right | Drag on the **left half**. Full lock at 60 px from the touch point. Release centers |
-| Throw a simit | E or F | Round button, 64 px, above the right thumb area |
+| Shoo gulls | E or F | Round button, 64 px, above the right thumb area |
 | Again / pause / sound | R / Esc or P / M | Buttons at the top, at least 48 px |
 
 No brake, no camera control. `event.repeat` is ignored. On blur, hidden tab, `pointercancel` and `touchcancel` every input is released. `preventDefault` on Space, arrows and touch moves over the canvas. Gamepad is not needed.
@@ -107,21 +107,23 @@ Events are emitted by the simulation and consumed by view, sound and HUD.
 
 **Slalom.** The twelve gold gates in `src/sim/course.ts` alternate across the route and end at the approach to the fishing gap. Interpolate lateral position at each forward crossing. A pass within 9 m of centre earns 100 points plus 50 for each preceding consecutive success, limited to 300 per gate. A miss breaks the chain. No second attempt at an already crossed gate. Keep the highest score across rides, independent of simit, cash and delivery time.
 
-**Additional traffic.** Two ferries and five cabin boats move across the route. The board can hit their hulls. Their decorative foam adds no extra crest penalties. The original ferry wake rules still apply.
+**Additional traffic.** Two ferries and five cabin boats move across the route. The board can hit their hulls. Their decorative foam adds no extra crest penalties. The main ferries have high wakes described below.
+
+**Submarine.** A sonar ping and bubbles at 694 m signal one crossing at 770 m between gates six and seven. A yellow submarine rises, crosses toward starboard and dives again. Only the exposed hull can cause a boat collision. Both vehicles must be able to follow the slalom past it without losing a simit.
 
 ### 6.1 Gulls
 - A flock starts when `along` passes each flock value. Four dives, 1.9 s apart, the first 1.6 s after the start.
 - **Warning 1.6 s before each dive:** a cry, and a small high-contrast alert on the approach side of the tray. The gull signals the attack with a bank, glide and wing flare.
 - **At the dive moment:** height below 0.30 m → miss, the gull skims over the tray with a disappointed cry. Otherwise it **lands on the tray**: 1 simit gone, it sits. At most 3 sit. A fourth one circles and leaves.
 - A sitting gull eats 1 more simit every 2.5 s, and makes the board heavier (lift −0.35 each).
-- **Throw a simit** (needs at least 2): costs 1, flies in an arc to the right side. All sitting gulls and the remaining dives of that flock chase it. With 1 simit left: refused, small wobble, no cost.
+- **Shoo** with E, F or the palm button. The rider waves away perched gulls and the current dive within its warning window. Later dives continue. Every gesture takes 2.6 seconds to recharge. It works even with a single simit and never costs bread.
 - **Splash:** height below 0.05 m at least 0.4 s after the last landing → sitting gulls panic and leave, dropping feathers. Costs no simit. The flock's remaining dives still come.
 - A gull still sitting at arrival joins the breakfast table.
 
 ### 6.2 Ferries and wakes
-- Each ferry has two wake crests, at `c` and `c + 30` along the route. Its lane is `c + 15`. First run: c = 620.
-- The ferry is 60 m long and 11 m wide. It idles at side −135 until the rider's `along` is `lane − 530`, then accelerates to 9 m/s in 2 s and crosses toward positive side. It is removed at side +230 or when the rider is 120 m past the lane. With these numbers its stern clears the route at least 3 s before a full-speed rider arrives. Test that for both vehicles.
-- The crests are real geometry: 0.50 m high, 4 m thick, foam on top, spanning side −120 to +120, growing in during the 2 s after the stern has passed.
+- The first ferry crosses at 635 m. Its lane is `c + 15`. Two arms start 26 m behind the centre. At a distance d behind this point their positions are lane ± 0.22d. The height gauge, foam and collision test share this geometry.
+- The ferry is 60 m long and 11 m wide. It idles at side −135 until the rider's `along` is `lane − 530`, then accelerates to 9 m/s in 2 s and crosses toward positive side. It is removed at side +330 or when the rider is 120 m past the lane. With these numbers its stern clears the route at least 3 s before a full-speed rider arrives. Test that for both vehicles.
+- The crests are real geometry: 0.50 m high, 4 m thick, foam on top, trailing from the launch point for up to 310 m. The chase camera rises to show the crossing unless reduced motion is on.
 - When `along` first passes a crest: height ≥ 0.60 → no loss, boost 1.5 s, "whoosh". 0.10 to 0.60 → 1 simit. Below 0.10 → 2 simit. Each crest counts once.
 
 ### 6.3 Fishing lines
@@ -145,7 +147,7 @@ Pushes toward (+0.707 x, −0.707 z), so against the current, to the rider's rig
 | | Runs 1-2 | Runs 3-5 | Runs 6+ |
 |---|---|---|---|
 | Flock starts, along | 180, 980 | 180, 700, 980 | 180, 400, 700, 980 |
-| First crests `c` | 620 | 620, 1180 | 620, 900, 1180 |
+| Ferry references `c` | 620 | 620, 1180 | 620, 900, 1180 |
 | Wind, m/s | 0 | 0.5 (run 5: 2.0) | 2.0 |
 
 Current core = `4 + 2 × (min(run, 8) − 1) / 7` m/s. Constant from run 8.
@@ -156,15 +158,15 @@ Test values: `payout(false, 9, 84) = 240`, `payout(false, 9, 112.5) = 210`, `pay
 
 **Shop, in the dock:** jet ski 800. Board colors "Sesame" (free), "Tulip" 150, "Ferry" 150. Hats "None" (free), "Fisherman" 150, "Straw" 150. The hat sits under the tray. Buying twice is impossible. Money never goes below 0.
 
-From run 2 on, more tables stand on the Ortaköy quay: 1 + min(4, arrivals).
+After each successful delivery, show one more occupied café table on the Ortaköy quay, up to four beside the main table. Each has two seated neighbours, tea glasses and a shared plate. Leave the twelve main faces clear.
 
 ## 8. Bots (used by tests, by `?scene=` and by the trailer)
 
 **Steering.** In a live run both expert and novice follow the remaining gates before using the final approach points. Expert: the points (1341, 0), (1386, −8), (1411, −2) in route coordinates in that order, once each is ahead, then `route.turn`, and `route.finish` when closer than 22 m to the turn. Novice: `route.turn`, then `route.finish`. Expert corrects for drift: adds `asin(clamp(k × cross / speed, −0.6, 0.6))`, where `k` is the current speed and `cross` is the part of the current across the wanted heading. Novice does not, and adds a heading error redrawn from N(0, 0.07) about every 1.2 s. Steer = clamp(6 × heading error, −1, 1).
 
-**Height.** Sees height and `vy` with a delay: expert 0.22 s, novice 0.42 s. Predicted = height + 0.35 × vy + N(0, 0.03 expert / 0.11 novice). Holds while predicted < goal ± 0.05 (hysteresis). Goal 0.58. During a dive warning: expert 0.12, novice 0.20 after an extra 0 to 0.65 s. From 30 m before the first crest to 14 m after the second: 0.80 (expert always, novice on even seeds).
+**Height.** Sees height and `vy` with a delay: expert 0.22 s, novice 0.42 s. Predicted = height + 0.35 × vy + N(0, 0.03 expert / 0.11 novice). Holds while predicted < goal ± 0.05 (hysteresis). Goal 0.58. During a dive warning: expert 0.12, novice 0.20 after an extra 0 to 0.65 s. Within 30 m before each moving crest the target is 0.80 (expert always, novice on even seeds).
 
-**Other.** Throws after a gull has been sitting 0.5 s (expert) or 1.6 s (novice). Frees a line in 1.3 s or 3 s.
+**Other.** Shoos after a gull has been sitting 0.5 s (expert) or 1.6 s (novice). Frees a line in 1.3 s or 3 s.
 
 `straight` keeps the first heading. `neverLift` never presses. `alwaysLift` always presses.
 
@@ -189,7 +191,7 @@ The exit follows a quadratic curve from (−11.9, 23.9) via (−16, −11) to (�
 
 ## 10. Characters and props
 
-Keep the adult rider, recognizable board silhouette, head tray and loosely stacked horizontal simit. The top HUD is the exact count. Gulls show intention by diving, grabbing and pecking. The boat wake, current, lines and shadows must read at speed. Show a continuous trail that follows the actual turn. Hair stays inside hats. All twelve guests need clear faces. Give the gull its own place with no face behind it.
+Keep the young adult rider, recognizable board silhouette and loosely stacked horizontal simit. The tray follows the crown. Both arms move freely to balance or shoo a gull. The top HUD is the exact count. Gulls show intention by diving, grabbing and pecking. The boat wake, current, lines and shadows must read at speed. Show a continuous trail that follows the actual turn. Hair stays inside hats. All twelve guests need clear faces. Give the gull its own place with no face behind it.
 
 | Simit | Mood |
 |---|---|
@@ -223,7 +225,7 @@ Everything is made with Web Audio at run time. One master limiter. No downloads.
 | Ferry horn | 110 + 138 Hz, 1.6 s, slow attack, echo |
 | Car horns | Short two-tone beeps, far, low-passed |
 | Splash, crash | Noise burst with falling low-pass |
-| Simit lost / thrown / counted | Soft pop / whoosh / rising notes of the scale below |
+| Simit lost / gull shooed / simit counted | Soft pop / whoosh / rising notes of the scale below |
 | Tea spoon | Two bright decaying sines around 3 kHz |
 
 **Music.** Modern urban waterfront groove. Use the updated Voyager theme with muted electric guitar, synth, warm bass and a light electronic beat. Provide an original 114 BPM fallback. Preserve the spatial effects, warning ducking, 70% volume and remembered mute.
@@ -236,7 +238,8 @@ Everything is made with Web Audio at run time. One master limiter. No downloads.
 - Top left: 12 small simit rings. Lost ones become outlines. The last 3 pulse once.
 - Top right: a tea glass whose steam and color fade from 0 to 140 s, with the time below. Under it the money.
 - The arrow shows the next gate and its distance. After the last gate it points to the pier. Display points, gates hit and the streak under the simit count. Show the final score and personal record at the table.
-- Touch only: the throw button and the pause button.
+- A vertical foil gauge tracks lift and highlights the safe height for the current hazard. Show rising, falling, release and safe cues with icons and localized text. Three small gold chevrons beyond a gate indicate the next turn.
+- Touch uses the hand and pause buttons. On desktop show the hand with E during a dive, when a bird is perched or while the gesture is recharging.
 
 **Result card**, lower left, never over the table: mood line, `9 / 12 simit`, time, money earned as one line, buttons **Again** (focused), **Share**, **Dock**.
 
@@ -266,7 +269,7 @@ Budgets on High at 1920 × 1080: at most 250 draw calls, 900,000 triangles, 220 
 
 ## 17. Test scenes
 
-`?scene=` one of: `title, open1, open2, open3, start, hero, gulls, band, wake, bridge, lines, turn, cover, table12, table9, table5, table2, table0, dock, share, trailer`. Each opens a frozen or bot-driven moment with a fixed seed and sets `window.__READY__ = true` when it can be photographed. `&hud=0` hides the HUD. `&lang=tr` forces the language. Unknown names open the title.
+`?scene=` one of: `title, open1, open2, open3, start, hero, gulls, band, wake, sub, bridge, lines, turn, cover, table12, table9, table5, table2, table0, dock, share, trailer`. Each opens a frozen or bot-driven moment with a fixed seed and sets `window.__READY__ = true` when it can be photographed. `&hud=0` hides the HUD. `&lang=tr` forces the language. Unknown names open the title.
 
 `window.__GAME_DEBUG__`: `getState()`, `loadScene(name)`, `runBot(kind, options)`, `stats()` with draw calls, triangles, geometries, textures, renderer name and 90th percentile frame time.
 
@@ -277,13 +280,13 @@ Budgets on High at 1920 × 1080: at most 250 draw calls, 900,000 triangles, 220 
 type VehicleId = 'foil' | 'jetski';
 type BotKind = 'expert' | 'novice' | 'straight' | 'neverLift' | 'alwaysLift';
 type Status = 'riding' | 'arrived' | 'failed';
-interface SimInput { steer: number; lift: boolean; liftPressed: boolean; throwPressed: boolean }
+interface SimInput { steer: number; lift: boolean; liftPressed: boolean; shooPressed: boolean }
 interface SimOptions { seed: number; runNumber: number; vehicle: VehicleId; hazards: boolean }
 interface SimState { time: number; x: number; z: number; heading: number; yawRate: number; speed: number; height: number; vy: number;
   along: number; side: number; status: Status; simit: number; gullsOnTray: number; caught: number; immune: number; stall: number; boost: number;
   crashes: number; ferries: { lane: number; side: number; active: boolean }[]; dives: { at: number; flock: number; done: boolean }[] }
 type SimEvent =
-  | { type: 'gullWarn' | 'gullMiss' | 'gullLand' | 'gullEat' | 'gullsScared' | 'throw' | 'throwRefused' }
+  | { type: 'gullWarn' | 'gullMiss' | 'gullLand' | 'gullEat' | 'gullsScared' | 'shoo' | 'surface' }
   | { type: 'wake'; cost: 0 | 1 | 2 } | { type: 'lineCaught' | 'lineFree' }
   | { type: 'collision'; with: 'buoy' | 'boat' | 'ferry' | 'land' } | { type: 'crash' | 'arrive' | 'fail' };
 interface RunResult { status: Status | 'timeout'; time: number; simit: number; crashes: number; closestToFinish: number }

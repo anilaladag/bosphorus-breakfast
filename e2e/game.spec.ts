@@ -112,16 +112,24 @@ for (const touch of [false, true]) {
           ),
         ).toBeTruthy()
         await page.setViewportSize({ width: 844, height: 390 })
-        await get('throw').tap()
+        await get('shoo').tap()
         await page.waitForFunction(
-          () => window.__GAME_DEBUG__.getState().simit < 12,
+          () => window.__GAME_DEBUG__.getState().shooCooldown > 0,
         )
+        expect(
+          await page.evaluate(() => window.__GAME_DEBUG__.getState().simit),
+        ).toBe(12)
       }
       await page.waitForFunction(
         () => window.__GAME_DEBUG__.getState().time >= 5,
       )
       if (touch) await get('pause').tap()
       else {
+        await page.keyboard.press('e')
+        await page.waitForFunction(
+          () => window.__GAME_DEBUG__.getState().shooCooldown > 0,
+        )
+        expect((await state(page)).simit).toBe(12)
         await page.keyboard.down('Space')
         await page.waitForFunction(
           () => window.__GAME_DEBUG__.getState().height > 0.18,

@@ -1,3 +1,4 @@
+import { subLane, subSide, subRise } from '../sim/water'
 import * as T from 'three'
 import type { Frame } from '../core/frame'
 import type { MapData } from '../world/mapData'
@@ -156,7 +157,25 @@ export function cameras(camera: T.PerspectiveCamera, map: MapData) {
     )
     const vx = Math.sin(heading),
       vz = Math.cos(heading)
-    let distance = 5.2
+    // Lift the chase angle as the two sides of the V open across the course.
+    let lookout = 0
+    if (!low)
+      for (const ship of s.ferries) {
+        const gap = ship.lane - s.along
+        if (ship.active)
+          lookout = Math.max(
+            lookout,
+            T.MathUtils.smoothstep(gap, -82, -34) *
+              (1 - T.MathUtils.smoothstep(gap, 55, 137)),
+          )
+      }
+    let distance = 5.2 + 1.06 * lookout
+    if (
+      subRise(s.subTime) > 0.4 &&
+      Math.abs(s.along - subLane) < 8 &&
+      Math.abs(s.side - subSide(s.subTime)) < 10
+    )
+      distance = 2.35
     // Shorten the boom before the camera can enter a quay or hull.
     if (s.along > 1300 || s.along < 70 || Math.abs(s.side) > 152) {
       while (
@@ -173,12 +192,17 @@ export function cameras(camera: T.PerspectiveCamera, map: MapData) {
       )
         distance = Math.min(distance, 2.4)
     }
+    const route = map.route
+    const boomAlong =
+      s.along - distance * (route.along[0] * vx + route.along[1] * vz)
+    const boomSide =
+      s.side - distance * (route.left[0] * vx + route.left[1] * vz)
     for (const vessel of s.traffic) {
       if (!vessel.active) continue
       const large = vessel.kind === 'ferry'
       if (
-        Math.abs(vessel.lane - s.along) < (large ? 12 : 6) &&
-        Math.abs(vessel.side - s.side) < (large ? 37 : 8)
+        Math.abs(vessel.lane - boomAlong) < (large ? 9 : 4) &&
+        Math.abs(vessel.side - boomSide) < (large ? 35 : 6)
       )
         distance = Math.min(distance, 2.4)
     }
@@ -186,7 +210,11 @@ export function cameras(camera: T.PerspectiveCamera, map: MapData) {
     const ahead = (2 / 11) * s.speed
     const px = followX.to(x - vx * distance + a * ahead, dt, snap || intro)
     const pz = followZ.to(z - vz * distance + b * ahead, dt, snap || intro)
-    const py = followY.to(2.7 + 0.35 * s.height, dt, snap || intro)
+    const py = followY.to(
+      2.7 + 2.18 * lookout + 0.35 * s.height,
+      dt,
+      snap || intro,
+    )
     if (snap || intro) {
       followX.value -= a * ahead
       followZ.value -= b * ahead
@@ -196,7 +224,7 @@ export function cameras(camera: T.PerspectiveCamera, map: MapData) {
       py,
       snap || intro ? z - vz * distance : pz,
     )
-    target.set(x + vx * 12, 2.2, z + vz * 12)
+    target.set(x + vx * 12, 2.2 - 2.63 * lookout, z + vz * 12)
     const speed = clamp((s.speed - 10) / 8, 0, 1)
     let fov = portrait ? 91 : low ? 60 : 60 + speed * 8
     if (intro) {

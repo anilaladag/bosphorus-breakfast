@@ -6,6 +6,7 @@ import { shadowBrush } from '../world/foliage'
 import { gull } from './gull'
 import { Sculpt, group, rnd, tau } from './sculpt'
 import { guest } from './guests'
+import { neighbours } from './neighbours'
 import { clamp } from '../config'
 
 const frontSeats = [8, 9, 7, 10, 6, 11]
@@ -233,20 +234,16 @@ export function breakfast(scene: T.Scene, map: MapData) {
   contact.rotation.x = -Math.PI * 0.5
   contact.position.y = 0.021
   root.add(contact)
-  const distant = new Sculpt()
-  distant.box(milk, 0, 0.68, 0, 5, 0.275, 1.19)
-  for (const x of [-2, 2])
-    for (const z of [-0.5, 0.5])
-      distant.box(0x864d29, x, 0.31, z, 0.11, 0.63, 0.11)
-  for (let i = -2; i <= 2; i++) {
-    distant.box(rose, i, 0.698, 0, 0.195, 0.276, 1.21)
-    distant.ball(milk, i, 0.847, 0.24, 0.21, 0.034, 0.21, undefined, 6)
-    distant.ball(0x90382c, i, 0.932, -0.17, 0.051, 0.095, 0.052, undefined, 6)
-  }
-  const spare = new T.Mesh(distant.geometry(), setup.material)
   const extra = Array.from({ length: 4 }, (_, i) => {
-    const model = spare.clone()
-    model.position.set(-6.3 - (i % 2) * 6.5, 0, -3.3 - Math.floor(i / 2) * 3.45)
+    const model = new T.Mesh(neighbours(i), setup.material)
+    model.position.set(
+      -5.85 - (i % 2) * 3.54,
+      0,
+      -3.35 - Math.floor(i / 2) * 3.36,
+    )
+    model.rotation.y = [0.22, -0.28, -0.37, 0.14][i]
+    model.castShadow = true
+    model.receiveShadow = true
     root.add(model)
     return model
   })

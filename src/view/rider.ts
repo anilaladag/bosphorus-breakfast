@@ -19,9 +19,9 @@ import { clamp, diveLead } from '../config'
 
 const skin = 0xc47b50,
   skinLight = 0xe69e6d,
-  tan = 0xbba275,
+  tan = 0x273952,
   dark = 0x272638,
-  pants = 0xd5bd90,
+  pants = 0x345379,
   linen = 0xfff5d9,
   coral = 0xf5472b,
   orange = 0xff7750,
@@ -72,7 +72,7 @@ function legs(root: T.Group) {
     )
     leg.rod(pants, [a - 0.06, 0.314, b + 0.042], knee, 0.086, 0.099)
     leg.rod(
-      0xeed4a2,
+      0x6386a0,
       [a - 0.045, 0.304, b + 0.039],
       [a - 0.06, 0.341, b + 0.044],
       0.091,
@@ -180,12 +180,37 @@ function torso(body: T.Group) {
   top.box(slate, 0, 0.29, 0.149, 0.017, 0.379, 0.017)
   top.ball(linen, 0, 0.534, 0, 0.149, 0.053, 0.113)
   top.rod(skin, [0, 0.495, 0], [0, 0.693, 0.025], 0.079, 0.083)
+  // A stitched sun and gull on the back of the life jacket.
+  top.ball(slate, 0, 0.406, -0.157, 0.077, 0.067, 0.014)
+  top.ball(0xffad28, 0, 0.409, -0.164, 0.064, 0.055, 0.012)
+  for (const i of [-1, 1])
+    top.stroke(
+      linen,
+      0.008,
+      [
+        [0, 0.392, -0.18],
+        [i * 0.028, 0.419, -0.18],
+        [i * 0.059, 0.413, -0.176],
+      ],
+      7,
+    )
+  for (let j = -5; j <= 5; j++)
+    top.box(
+      0xffad79,
+      j * 0.025,
+      0.114,
+      -0.146 + j * j * 0.00079,
+      0.014,
+      0.004,
+      0.004,
+    )
   top.mesh(body, true)
 }
 function hair(body: T.Group) {
   const head = group(body, 0, 0.576, 0.019)
   const face = new Sculpt(),
     curls = new Sculpt()
+  const eyes = new Sculpt()
   face.loft(
     skinLight,
     [
@@ -204,7 +229,7 @@ function hair(body: T.Group) {
   for (const i of [-1, 1]) {
     face.ball(skinLight, i * 0.124, 0.113, -0.012, 0.028, 0.044, 0.025)
     face.ball(skin, i * 0.132, 0.11, -0.001, 0.019, 0.029, 0.019)
-    face.ball(0xfffae0, i * 0.047, 0.143, 0.113, 0.036, 0.038, 0.024)
+    eyes.ball(0xfffae0, i * 0.047, 0.143, 0.113, 0.036, 0.038, 0.024)
     face.ball(
       0xf88d65,
       i * 0.079,
@@ -228,8 +253,8 @@ function hair(body: T.Group) {
         undefined,
         6,
       )
-    face.ball(0x221e23, i * 0.05, 0.143, 0.135, 0.022, 0.027, 0.014)
-    face.ball(0xffffee, i * 0.042, 0.151, 0.149, 0.006, 0.006, 0.003)
+    eyes.ball(0x221e23, i * 0.05, 0.143, 0.135, 0.022, 0.027, 0.014)
+    eyes.ball(0xffffee, i * 0.042, 0.151, 0.149, 0.006, 0.006, 0.003)
     face.ball(dark, i * 0.052, 0.198, 0.117, 0.037, 0.008, 0.011, [
       0,
       0.25 * i,
@@ -267,6 +292,9 @@ function hair(body: T.Group) {
       9,
     )
   }
+  const gaze = eyes.mesh(head)
+  gaze.geometry.translate(0, -0.143, 0)
+  gaze.position.y = 0.143
   face.mesh(head, true)
   const locks = curls.mesh(head, true)
   head.scale.set(1.35, 1.21, 1.35)
@@ -323,7 +351,7 @@ function hair(body: T.Group) {
   const hat = straw.mesh(head, true)
   hat.scale.set(1.12, 1.2, 1.14)
   hat.position.y = -0.042
-  return { head, hat, fisherman, locks }
+  return { head, hat, fisherman, locks, gaze }
 }
 function arm(body: T.Group, i: number) {
   const up = group(body, i * 0.219, 0.46, 0.004)
@@ -380,6 +408,22 @@ function arm(body: T.Group, i: number) {
       [0, 0.06 * i * (2 - k), -0.12 * i],
       8,
     )
+  if (i > 0) {
+    fore.rod(
+      0x087684,
+      [i * 0.167, -0.006, 0.007],
+      [i * 0.211, -0.008, 0.007],
+      0.046,
+      0.044,
+    )
+    fore.rod(
+      0x77efdb,
+      [i * 0.184, -0.007, 0.007],
+      [i * 0.195, -0.007, 0.007],
+      0.047,
+      0.046,
+    )
+  }
   fore.mesh(hand, true)
   return { up, hand }
 }
@@ -487,8 +531,8 @@ export function rider(scene: T.Scene) {
   const body = group(feet),
     arms = [arm(body, -1), arm(body, 1)]
   torso(body)
-  const { head, hat, fisherman, locks } = hair(body)
-  const plate = group(body, 0, 1.061, 0.019),
+  const { head, hat, fisherman, locks, gaze } = hair(body)
+  const plate = group(body),
     rings = tray(plate)
   const bite = new T.Mesh(bread(), matte)
   const birds = Array.from({ length: 5 }, () => gull(plate))
@@ -515,17 +559,19 @@ export function rider(scene: T.Scene) {
     missSide = 1,
     missSeat = 0,
     missHeight = 0.12,
+    swipeSide = 1,
+    missX = 0,
+    missZ = 0,
     peck = 0
   const flying = Array.from({ length: 4 }, () => {
     const loaf = new T.Mesh(bread(), matte)
     scene.add(loaf)
-    return { mesh: loaf, t: 3, axis: 0, x: 0, z: 0, y: 0, throw: false }
+    return { mesh: loaf, t: 3, axis: 0, x: 0, z: 0, y: 0 }
   })
-  let thrown = 0,
+  let swipe = 0,
     loss = 0,
     last = 12,
     hit = 0,
-    surprise = 0,
     sat = 0,
     flee = 0,
     miss = 0,
@@ -535,7 +581,6 @@ export function rider(scene: T.Scene) {
     delay = new Spring(0, 8),
     pitch = new Spring(0, 19),
     raise = new Spring(0),
-    liftArm = new Spring(0),
     reach = new Spring(0)
   return (f: Frame, yaw: number, snap: boolean, visible: boolean) => {
     const { s, save, time: t, dt } = f
@@ -548,7 +593,7 @@ export function rider(scene: T.Scene) {
       alt = dock ? 0.015 : s.height
     root.visible = shadow.visible = visible
     if (snap) {
-      hit = surprise = thrown = loss = flee = miss = peck = flap = 0
+      hit = swipe = loss = flee = miss = peck = flap = 0
       last = s.simit
       sat = s.gullsOnTray
       for (const obj of flying) obj.t = 3
@@ -574,17 +619,20 @@ export function rider(scene: T.Scene) {
         case 'collision':
           hit = 1
           break
-        case 'throw':
-          thrown = 1
-          break
-        case 'throwRefused':
-          surprise = 1
+        case 'shoo':
+          swipeSide = lastSide
+          swipe = 1
+          if (sat) flee = 1
           break
         case 'gullMiss':
           miss = 1
           missSide = lastSide
           missSeat = s.gullsOnTray
-          missHeight = birds[missSeat].g.position.y
+          const flyingBird =
+            birds[f.events.some((e) => e.type === 'shoo') ? sat : missSeat].g
+          missHeight = flyingBird.position.y
+          missX = flyingBird.position.x
+          missZ = flyingBird.position.z
           break
         case 'gullEat':
           peck = 1
@@ -609,7 +657,6 @@ export function rider(scene: T.Scene) {
         obj.y = alt + 1.923
         obj.axis = yaw
         obj.t = 0
-        obj.throw = thrown > 0.97
       }
     }
     last = s.simit
@@ -619,21 +666,21 @@ export function rider(scene: T.Scene) {
         u = obj.t
       m.visible = u < 1
       if (m.visible) {
-        const side = obj.throw ? -5.1 : (j % 2 ? 1 : -1) * 2.1,
-          forward = obj.throw ? s.speed + 1 : 6 + j
+        const side = (j % 2 ? 1 : -1) * 2.1,
+          forward = 6 + j
         m.position.set(
           obj.x +
             u * (Math.cos(obj.axis) * side + Math.sin(obj.axis) * forward),
-          obj.y + u * (obj.throw ? 3 : 1.3) - 5.7 * u * u,
+          obj.y + u * 1.3 - 5.7 * u * u,
           obj.z +
             u * (Math.cos(obj.axis) * forward - Math.sin(obj.axis) * side),
         )
         m.rotation.set(8 * u, 4 * u, 6 * u)
-        m.scale.setScalar(obj.throw ? 1.65 : 1.25)
+        m.scale.setScalar(1.25)
         obj.t += dt
       }
     }
-    if (s.gullsOnTray > 0) sat = s.gullsOnTray
+    if (!flee) sat = s.gullsOnTray
     if (s.status === 'failed') flee = 1 - Math.min(1, f.elapsed)
     root.position.set(x, alt + 0.068 + 0.012 * Math.sin(t * 6), z)
     root.rotation.y = yaw
@@ -652,7 +699,7 @@ export function rider(scene: T.Scene) {
           : 0x178f96,
     )
     const roll = lean.to(
-      -s.yawRate * 0.36 + Math.sin(t * 13) * surprise * 0.19,
+      -s.yawRate * 0.36 + Math.sin(t * 13) * hit * 0.13,
       dt,
       snap,
     )
@@ -679,57 +726,81 @@ export function rider(scene: T.Scene) {
     body.position.set(0.014, 0.806 - crouch, 0)
     body.rotation.set(
       0.12 + crouch * 0.51 + Math.sin(t * 3.1) * 0.019,
-      hero ? 0.39 : -0.55,
+      hero ? 0.11 : -0.55 + roll * 0.4,
       roll,
       'YXZ',
     )
     head.rotation.set(
       -0.1 - crouch * 0.34,
-      hero ? 1.29 : 0.49 + 0.33 * Math.sin(t * 1.6),
+      hero ? 1.44 : 0.49 + 0.33 * Math.sin(t * 1.6),
       -0.6 * roll,
     )
     locks.scale.set(1, save.hat === 'none' ? 1 : 0.715, 1)
     fisherman.visible = save.hat === 'fisherman'
     hat.visible = save.hat === 'straw'
+    const blink = (t + 0.64) % 3.51
+    gaze.scale.y =
+      blink < 0.14 ? 1 - 0.95 * Math.sin((Math.PI * blink) / 0.14) : 1
+    // The cushion rests on the crown even when the rider dips one shoulder.
+    plate.position
+      .set(0, save.hat === 'none' ? 0.49 : 0.535, 0)
+      .applyQuaternion(head.quaternion)
+      .add(head.position)
     plate.rotation.set(
-      -body.rotation.x + 0.024 * Math.sin(5 * t),
+      -body.rotation.x - feet.rotation.x + 0.018 * Math.sin(5 * t),
       -body.rotation.y,
-      delay.to(-roll * 0.72, dt, snap) + 0.041 * Math.sin(4 * t),
+      -roll * 0.84 + delay.to(-roll * 0.3, dt, snap) + 0.025 * Math.sin(4 * t),
+      'ZXY',
     )
     rings.count = s.simit
     rings.rotation.y = 0.18
     bite.visible = close || (s.gullsOnTray > 0 && peck > 0.11 && peck < 0.71)
     const up = raise.to(s.status === 'arrived' ? 1 : 0, dt, snap)
-    const hold = liftArm.to(jet || hit > 0.17 || up > 0.1 ? 0 : 1, dt, snap)
     const spread = reach.to(jet ? 1 : 0, dt, snap)
+    const shoo = Math.sin(swipe * Math.PI)
     for (let j = 0; j < 2; j++) {
-      const side = j ? 1 : -1
-      const arm = arms[j],
-        steady = j ? 0 : hold
-      const wave =
-        Math.sin(t * 4 + j) * 0.125 + Math.sin(t * 17 + j * 3) * hit * 0.88
+      const side = j ? 1 : -1,
+        arm = arms[j]
+      const gesture = side === swipeSide ? shoo : 0
+      const wind =
+        Math.sin(t * 3.6 + j * 2) * 0.077 +
+        Math.sin(t * 13 + j * 3) * hit * 0.75
+      const balance = clamp(
+        -side * roll * 1.25 + 0.18 * s.vy + wind,
+        -0.53,
+        0.54,
+      )
       arm.up.rotation.set(
-        0,
-        side * ((hero ? -0.47 : -0.18) - spread * 0.92),
+        side * (0.13 + gesture * 0.84),
         side *
-          mix(
-            (hero ? -0.08 : 0.04) +
-              wave +
-              up * 1.36 -
-              roll * side -
-              spread * 0.53,
-            1.09,
-            steady,
-          ),
+          ((hero ? -0.26 : -0.1) +
+            side * (hero ? -0.46 : 0.18) -
+            spread * 1.13 +
+            gesture * Math.sin(swipe * 6.28) * 0.64),
+        side *
+          (0.02 +
+            (hero ? -0.31 : 0.2) * side +
+            balance +
+            up * 1.22 -
+            spread * 0.56 +
+            gesture * 0.71),
         'YXZ',
       )
-      arm.hand.rotation.z =
-        side * mix(-0.07 + wave * 0.61 + up * 0.34, 1.419, steady)
+      arm.hand.rotation.set(
+        side * (wind - 0.12 + gesture * 0.62),
+        -side * (0.34 + 0.17 * Math.sin(t * 2.2 + j)),
+        side *
+          (0.27 -
+            0.18 * side +
+            wind +
+            up * 0.34 +
+            gesture * (0.7 + 0.5 * Math.sin(swipe * 12))),
+      )
     }
     shadow.position.set(x - 0.44, 0.082, z - 0.27)
     shadow.rotation.z = -yaw + Math.PI / 2
     const count = s.gullsOnTray
-    const departing = (flee > 0 || thrown > 0) && count === 0
+    const departing = flee > 0 && count === 0
     const perchX = (j: number) => (j === 0 ? 0.254 : j === 1 ? -0.254 : 0)
     const perchZ = (j: number) => (j === 2 ? -0.204 : 0.096)
     const top =
@@ -739,14 +810,14 @@ export function rider(scene: T.Scene) {
     for (let j = 0; j < (departing ? sat : count); j++) {
       const bird = birds[j],
         g = bird.g
-      const u = departing ? 1 - Math.max(flee, thrown) : 0
+      const u = departing ? 1 - flee : 0
       const kick = j === count - 1 ? flap : 0
       g.visible = true
       g.position.set(
-        perchX(j) + (thrown > 0 ? -6.4 : 3.8 * (j === 1 ? -1 : 1)) * u,
+        perchX(j) + 3.8 * (j === 1 ? -1 : 1) * u,
         top +
           0.008 * Math.sin(t * 5 + j) +
-          u * (thrown ? 1.6 : 3.2) +
+          u * 3.2 +
           0.61 * Math.sin(Math.PI * u),
         perchZ(j) - u * (1.2 + j),
       )
@@ -776,9 +847,9 @@ export function rider(scene: T.Scene) {
             : 0.72 * Math.max(0, Math.sin(3.3 * t + 2 * j)) ** 6,
       )
     }
-    if (danger && !departing) {
+    if (danger) {
       lastSide = side
-      const bird = birds[count],
+      const bird = birds[departing ? sat : count],
         g = bird.g
       flightPath(pose, dive, side)
       g.visible = true
@@ -806,9 +877,9 @@ export function rider(scene: T.Scene) {
       g.visible = true
       g.scale.setScalar(1.25)
       g.position.set(
-        perchX(missSeat) - missSide * 5.1 * u,
-        Math.min(0.47, missHeight) + 0.03 + u * 0.49 + u * u * 3.36,
-        perchZ(missSeat) - u * 1.1,
+        missX + missSide * (Math.abs(missX) > 0.75 ? 1 : -1) * 5.1 * u,
+        missHeight + 0.03 + u * 0.49 + u * u * 3.36,
+        missZ - u * 1.1,
       )
       g.rotation.set(
         -0.32 - 0.4 * u,
@@ -820,8 +891,7 @@ export function rider(scene: T.Scene) {
     }
     peck = Math.max(0, peck - 1.29 * dt)
     hit = Math.max(0, hit - 1.68 * dt)
-    surprise = Math.max(0, surprise - 2.2 * dt)
-    thrown = Math.max(0, thrown - dt)
+    swipe = Math.max(0, swipe - 1.6 * dt)
     miss = Math.max(0, miss - 1.67 * dt)
     flee = Math.max(0, flee - dt)
     flap = Math.max(0, flap - 2.28 * dt)

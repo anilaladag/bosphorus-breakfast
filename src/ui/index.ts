@@ -1,3 +1,5 @@
+import { shooDelay, diveLead } from '../config'
+import { gaugeUI } from './guidance'
 import { gates } from '../sim/course'
 import type { Action, Dispatch, Frame } from '../core/frame'
 import { icon, ring, swatch, tea } from './icons'
@@ -64,12 +66,15 @@ function hud(f: Frame) {
   return `<div class="cargo" role="img">${('<span>' + ring + '</span>').repeat(12)}</div>
     <div class="points"><strong></strong><small></small></div>
     <div class="gate-flash" role="status"></div>
+    <div class="foil-height${f.scene === 'gulls' ? ' side-view' : ''}" role="meter" aria-label="${t('lift.height')}" aria-valuemin="0" aria-valuemax="100">
+      <b></b><i></i><strong></strong>${icon('foam')}
+    </div>
     <div class="compass">${icon('arrow')}<span></span></div>
     <div class="clock">${tea}<span aria-label="${t('hud.time')}" class="seconds"></span>
       <span aria-label="${t('hud.money')}" class="money">₺${f.save.money}</span>
     </div>
     <div class="hint" role="status"></div>
-    ${f.touch ? button('throw', t('hud.throw'), ring + icon('arrow'), 'throw') + button('pause', t('hud.pause'), icon('pause'), 'pause-button') : ''}`
+    ${f.touch ? button('shoo', t('hud.shoo'), icon('hand'), 'shoo') + button('pause', t('hud.pause'), icon('pause'), 'pause-button') : '<div class="shoo key">' + icon('hand') + '<kbd>E</kbd></div>'}`
 }
 function result(f: Frame) {
   const t = words(f.save.lang)
@@ -178,6 +183,9 @@ export function createUI(
     redraw = true,
     visible = true,
     restart = -1
+  let gauge: ReturnType<typeof gaugeUI>
+  let shoo: HTMLElement,
+    shooProgress = -1
   let gateIndex = -1,
     points: HTMLElement,
     chain: HTMLElement,
@@ -223,7 +231,7 @@ export function createUI(
         break
       default:
         if (action === 'reset') mode = ''
-        if (action !== 'throw') {
+        if (action !== 'shoo') {
           redraw = true
           focus = id ? `[data-id="${id}"]` : `[data-action="${action}"]`
         }
@@ -326,6 +334,9 @@ export function createUI(
           : '')
       if (phase === 'ride') {
         cargo = query('.cargo')
+        shoo = query('.shoo')
+        shooProgress = -1
+        gauge = gaugeUI(query('.foil-height'), save.lang)
         gateIndex = -1
         points = query('.points strong')
         chain = query('.points small')
@@ -369,6 +380,19 @@ export function createUI(
       }
     }
     if (phase !== 'ride') return
+    gauge(s)
+    const ready = Math.floor(100 * (1 - s.shooCooldown / shooDelay))
+    if (shooProgress !== ready) {
+      shooProgress = ready
+      shoo.style.setProperty('--ready', ready + '%')
+      shoo.classList.toggle('cool', ready < 100)
+      if (f.touch) shoo.setAttribute('aria-disabled', String(ready < 100))
+    }
+    const gull =
+      s.gullsOnTray > 0 ||
+      s.dives.some((d) => !d.done && d.at - s.time <= diveLead)
+    shoo.classList.toggle('urgent', gull && ready === 100)
+    if (!f.touch) shoo.hidden = !gull && ready === 100
     if (count !== s.simit) {
       const pulse = count > s.simit && s.simit <= 3
       count = s.simit
@@ -401,6 +425,7 @@ export function createUI(
         t('slalom.gates', { n: s.gatesHit }) +
         (s.chain > 1 ? ' · ' + t('slalom.streak', { n: s.chain }) : '')
       compass.parentElement!.classList.toggle('aim', !!gate)
+      query('.foil-height').classList.toggle('final-turn', !gate)
       const hit = f.events.find(
         (e) => e.type === 'gate' || e.type === 'missGate',
       )

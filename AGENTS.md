@@ -45,3 +45,7 @@ Use the daylight miniature direction in DECISIONS.md. Keep the sky blue and the 
 
 ## Privacy
 Before anything becomes public, search files and commits for names, e-mail addresses, home folder paths, keys and tokens. Commits use a no-reply address: with GitHub signed in, `<id>+<login>@users.noreply.github.com`, otherwise `builder@example.invalid`. Set it with local `git config` before the first commit.
+
+## Delivery rules
+
+Keep both hands free and the tray balanced on the head. Shooing a gull must always preserve the bread count. Keep the ferry wake geometry and height guidance aligned with the moving crest test. Check the submarine clearance with both vehicles when changing speed or gate placement.

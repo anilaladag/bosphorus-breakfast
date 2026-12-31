@@ -1,3 +1,4 @@
+import { wakeAhead } from './water'
 import { gates } from './course'
 import { dt, angle, clamp, vehicles } from '../config'
 import { toRoute, currentSpeed } from '../world/route'
@@ -54,7 +55,7 @@ export function createBot(
     steer: 0,
     lift: false,
     liftPressed: false,
-    throwPressed: false,
+    shooPressed: false,
   }
   return (s) => {
     while (index < points.length && s.along >= points[index].along) index++
@@ -107,10 +108,9 @@ export function createBot(
         if (s.time >= reaction) goal = novice ? 0.2 : 0.12
       }
     if (o.hazards && (!novice || o.seed % 2 === 0))
-      for (const c of s.level.crests)
-        if (s.along >= c - 30 && s.along <= c + 44) goal = 0.8
-    input.throwPressed =
-      s.simit > 1 &&
+      if (wakeAhead(s, 30)) goal = 0.8
+    input.shooPressed =
+      !s.shooCooldown &&
       s.gullsOnTray > 0 &&
       s.time - s.lastLand >= (novice ? 1.6 : 0.5)
     const prior = lift

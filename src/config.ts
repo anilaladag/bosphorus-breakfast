@@ -15,5 +15,6 @@ export const clamp = (x: number, a: number, b: number) =>
 export const angle = (x: number) => Math.atan2(Math.sin(x), Math.cos(x))
 export const approach = (x: number, to: number, d: number) =>
   x + clamp(to - x, -d, d)
+export const shooDelay = 2.6
 export const diveLead = 1.6,
   diveSpacing = 1.9

@@ -17,6 +17,8 @@ export function createSim(options: SimOptions, map: MapData): SimState {
     flocks: 0,
     meals: [],
     lastLand: 0,
+    shooCooldown: 0,
+    subTime: -1,
     missed: false,
     crossed: new Set(),
     lines: new Set(),
@@ -113,7 +115,7 @@ export function stepSim(s: SimState, i: SimInput, dt: number): SimEvent[] {
     (s.speed * Math.sin(s.heading) + dx * r.left[0] + dz * r.left[1]) * dt
   if (s.options.hazards) {
     passGates(s, old, oldSide)
-    dangers(s, i, old, dt)
+    dangers(s, i, old, oldSide, dt)
   } else position(s)
   if (s.simit <= 0) {
     s.status = 'failed'

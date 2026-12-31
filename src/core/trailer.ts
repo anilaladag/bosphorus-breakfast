@@ -1,6 +1,6 @@
 import type { MapData } from '../world/mapData'
 import { angle, clamp } from '../config'
-import { position } from '../sim/dangers'
+import { position, ferrySide } from '../sim/dangers'
 import type { Save } from './frame'
 import { glide, sceneFrame } from './scenes'
 
@@ -55,12 +55,11 @@ export function trailerFrame(index: number, map: MapData, save: Save) {
     s.time = 12 + u
     s.dives = [{ at: 13.3, flock: 0, done: index >= 249, warned: true }]
     s.gullsOnTray = Number(index >= 249 && index < 333)
-    s.simit =
-      12 - Number(index >= 249) - Number(index >= 324) - Number(index >= 333)
+    s.simit = 12 - Number(index >= 249) - Number(index >= 324)
     s.lastLand = 13.3
     if (index === 249) f.events.push({ type: 'gullLand' })
     if (index === 324) f.events.push({ type: 'gullEat' })
-    if (index === 333) f.events.push({ type: 'throw' })
+    if (index === 333) f.events.push({ type: 'shoo' })
   } else if (shot === 3) {
     s.along = 586 + 19 * u
     position(s)
@@ -82,8 +81,8 @@ export function trailerFrame(index: number, map: MapData, save: Save) {
   }
   for (const ship of s.ferries) {
     ship.elapsed = clamp((s.along - ship.lane + 530) / 18.8, 0, 50)
-    ship.side = ship.elapsed ? 9 * (ship.elapsed - 1) - 135 : -135
-    ship.active = s.along < ship.lane + 120 && ship.side < 230
+    ship.side = ferrySide(ship.elapsed)
+    ship.active = s.along < ship.lane + 120 && ship.side < 330
   }
   return f
 }

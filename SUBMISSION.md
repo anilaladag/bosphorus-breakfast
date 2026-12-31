@@ -4,7 +4,7 @@ Carry twelve simit from Asia to Europe on a hydrofoil before Istanbul’s gulls 
 
 ## Description
 
-The Bosphorus Bridge is jammed, the tea is getting cold, and twelve people in Ortaköy are watching the water. Your plan is to cross from Beylerbeyi on an electric hydrofoil with breakfast balanced on your head. Skim low to dodge a diving gull. Rise over a ferry wake. Throw a simit if the birds get too comfortable. At the table, twelve faces tell you exactly how the trip went. Play in English or Turkish with a keyboard or a touchscreen.
+The Bosphorus Bridge is jammed, the tea is getting cold, and twelve people in Ortaköy are watching the water. Your plan is to cross from Beylerbeyi on an electric hydrofoil with breakfast balanced on your head. Skim low to dodge a diving gull. Rise over a ferry wake. Wave the gulls away and dodge a yellow submarine. At the table, twelve faces tell you exactly how the trip went. Play in English or Turkish with a keyboard or a touchscreen.
 
 ## Technical highlights
 

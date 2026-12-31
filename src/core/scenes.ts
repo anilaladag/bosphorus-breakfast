@@ -1,13 +1,13 @@
 import { gates } from '../sim/course'
 import { angle, clamp } from '../config'
 import { createSim } from '../sim/sim'
-import { position } from '../sim/dangers'
+import { position, ferrySide } from '../sim/dangers'
 import type { MapData } from '../world/mapData'
 import { exitPath, toRoute } from '../world/route'
 import type { Frame, Save } from './frame'
 
 export const scenes =
-  'title open1 open2 open3 start hero gulls band wake bridge lines turn cover table12 table9 table5 table2 table0 dock share trailer'.split(
+  'title open1 open2 open3 start hero gulls band wake sub bridge lines turn cover table12 table9 table5 table2 table0 dock share trailer'.split(
     ' ',
   )
 const positions: Record<string, number> = {
@@ -15,7 +15,8 @@ const positions: Record<string, number> = {
   hero: 687,
   gulls: 265,
   band: 367,
-  wake: 601,
+  wake: 583,
+  sub: 744,
   bridge: 836,
   lines: 1314,
   turn: 1454,
@@ -83,6 +84,7 @@ export function sceneFrame(
   }
   s.along = positions[name] ?? 0
   s.time = s.along / 18
+  if (name === 'sub') s.subTime = 2.65
   s.height = 0.56
   s.speed = 18
   position(s)
@@ -125,8 +127,8 @@ export function sceneFrame(
   if (name === 'wake' || name === 'hero') s.height = 0.77
   for (const ship of s.ferries) {
     ship.elapsed = clamp((s.along - ship.lane + 530) / 18.8, 0, 50)
-    ship.side = ship.elapsed ? 9 * (ship.elapsed - 1) - 135 : -135
-    ship.active = s.along < ship.lane + 120 && ship.side < 230
+    ship.side = ferrySide(ship.elapsed)
+    ship.active = s.along < ship.lane + 120 && ship.side < 330
   }
   while (s.nextGate < gates.length && gates[s.nextGate].along <= s.along)
     s.nextGate++

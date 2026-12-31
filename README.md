@@ -14,19 +14,23 @@ Read the story at your own pace. Press Space, tap the screen or use **Next** to 
 
 [![A gull dives ahead of a gold slalom gate](docs/slalom/gulls.png)](https://bosphorus-breakfast.anilaladag.chatgpt.site/)
 
-Use short bursts of lift. Hold too long and the board breaches the surface. Let go before a gull reaches you, then climb above the two ferry wakes. Follow the arrow through the fishing lines and turn right at the mosque. Each missing ring changes the reception at the table.
+**Read the water.** Three gold arrows after the flags show the outgoing line. Watch the small gauge to the rider's left. Its marker follows board height. The highlighted band moves down for a gull and up for a ferry wake. A check means the board is in the right band now. Release lift if the gauge turns red.
+
+Use short bursts of lift. Hold too long and the board breaches the surface. Let go before a gull reaches you or wave it away. A wave costs no bread and takes 2.6 seconds to recharge. Watch for the two arms of the V behind the ferry. Rise over both for a boost. Between gates six and seven listen for a sonar ping and steer around the bubbles. Follow the arrow through the fishing lines and turn right at the mosque. Each missing ring changes the reception at the table.
 
 | Action | Keyboard | Touch |
 | --- | --- | --- |
 | Start or rise | Space, W or ↑ to rise. Space starts the game | Tap to start. Hold the right half to rise |
 | Settle | Release | Lift your right thumb |
 | Steer | A / D or ← / → | Drag horizontally on the left |
-| Distract gulls | E or F costs one simit | Tap the round simit button |
+| Shoo gulls | E or F | Tap the hand |
 | Escape fishing line | Tap Space four times | Tap the right side four times |
 | Pause | P or Escape | Pause button |
 | Restart or mute | R or M | Pause menu |
 
 Switch language from the title or pause menu. Earn lira for deliveries and spend it at the dock. Purchases, records and preferences stay in this browser. The game also runs with storage blocked, but progress then lasts only for the current session.
+
+[![A yellow submarine surfacing between gates](docs/slalom/sub.png)](https://bosphorus-breakfast.anilaladag.chatgpt.site/?scene=sub)
 
 ## Inside the game
 

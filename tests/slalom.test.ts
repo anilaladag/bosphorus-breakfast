@@ -58,7 +58,7 @@ test('moving craft cross the route and can hit a board', () => {
   s.side = b.side
   const events = stepSim(
     s,
-    { lift: false, liftPressed: false, steer: 0, throwPressed: false },
+    { lift: false, liftPressed: false, steer: 0, shooPressed: false },
     dt,
   )
   expect(events).toContainEqual({ type: 'collision', with: 'boat' })
@@ -68,7 +68,21 @@ test('both vehicles can take the entire slalom on a real ride', () => {
   for (const vehicle of ['foil', 'jetski'] as const) {
     const s = createSim({ ...options, vehicle }, map)
     const steer = createBot('expert', s.options, map)
-    while (s.status === 'riding' && s.time < 140) stepSim(s, steer(s), dt)
+    let surfaces = 0,
+      crests = 0,
+      collisions = 0
+    while (s.status === 'riding' && s.time < 140) {
+      for (const e of stepSim(s, steer(s), dt)) {
+        if (e.type === 'surface') surfaces++
+        if (e.type === 'wake') crests++
+        if (e.type === 'collision') collisions++
+      }
+    }
+    expect({ surfaces, crests, collisions }).toEqual({
+      surfaces: 1,
+      crests: 2,
+      collisions: 0,
+    })
     expect(s.status).toBe('arrived')
     expect(s.gatesHit).toBe(12)
     expect(s.points).toBe(3100)

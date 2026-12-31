@@ -19,7 +19,7 @@ export function sharePicture(canvas: HTMLCanvasElement, f: Frame) {
   const w = canvas.width * ratio,
     h = canvas.height * ratio
   c.drawImage(canvas, (1200 - w) / 2, (630 - h) / 2, w, h)
-  c.strokeStyle = '#10262b'
+  c.strokeStyle = '#0a1d45'
   c.lineJoin = 'round'
   c.shadowColor = 'rgba(16,38,43,.6)'
   c.shadowBlur = 5
@@ -29,7 +29,7 @@ export function sharePicture(canvas: HTMLCanvasElement, f: Frame) {
     x: number,
     y: number,
     size: number,
-    color = '#f6f1e4',
+    color = '#f5fbff',
   ) => {
     c.font = `800 ${size}px Bricolage, sans-serif`
     c.lineWidth = size * 0.125
@@ -39,7 +39,7 @@ export function sharePicture(canvas: HTMLCanvasElement, f: Frame) {
   }
   text(t('app.name'), 36, 74, 56)
   const [left, right] = line.split('→')
-  text(left, 36, 121, 32, '#e2a545')
+  text(left, 36, 121, 32, '#73f9d2')
   const x = 36 + c.measureText(left).width + 5
   c.beginPath()
   c.moveTo(x, 110)
@@ -51,10 +51,10 @@ export function sharePicture(canvas: HTMLCanvasElement, f: Frame) {
   c.lineWidth = 8
   c.stroke()
   c.lineWidth = 4
-  c.strokeStyle = '#e2a545'
+  c.strokeStyle = '#73f9d2'
   c.stroke()
-  c.strokeStyle = '#10262b'
-  text(right, x + 27, 121, 32, '#e2a545')
+  c.strokeStyle = '#0a1d45'
+  text(right, x + 27, 121, 32, '#73f9d2')
   text(url, 36, 595, 24)
   return out
 }

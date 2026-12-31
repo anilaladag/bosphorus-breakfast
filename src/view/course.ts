@@ -75,6 +75,28 @@ export function slalom(scene: T.Scene, map: MapData) {
     scene.add(post, medal)
     return { post, medal }
   })
+  // Three floating arrows pick up the line out of a gate before the rider
+  // has to steer. The next medal stays hidden until that gate is active.
+  const arrows = new Sculpt()
+  for (const side of [-1, 1]) {
+    arrows.box(ink, side * 0.72, 0, 0, 2.15, 0.105, 0.8, [0, side * 0.74, 0])
+    arrows.box(cream, side * 0.72, 0.052, 0, 1.97, 0.103, 0.6, [
+      0,
+      side * 0.74,
+      0,
+    ])
+    arrows.box(gold, side * 0.72, 0.116, 0, 1.8, 0.069, 0.384, [
+      0,
+      side * 0.74,
+      0,
+    ])
+  }
+  const arrowGeometry = arrows.geometry()
+  const path = Array.from({ length: 3 }, () => {
+    const m = new T.Mesh(arrowGeometry, flat)
+    scene.add(m)
+    return m
+  })
   const sparks = new T.InstancedMesh(
     new T.OctahedronGeometry(0.081),
     new T.MeshBasicMaterial({ color: 0xffda50 }),
@@ -103,9 +125,35 @@ export function slalom(scene: T.Scene, map: MapData) {
           5.2 + 0.31 * Math.sin(t * 2.6) + Math.max(0, distance - 50) * 0.036
         medal.rotation.y = post.rotation.y + 0.47 * Math.sin(t * 2)
         medal.scale.setScalar(
-          0.82 + Math.min(1.26, Math.max(0, distance) * 0.015),
+          (0.82 + Math.min(1.26, Math.max(0, distance) * 0.015)) *
+            Math.min(1, 0.28 + Math.max(0, distance) * 0.1),
         )
       }
+    }
+    const start =
+      gates[s.nextGate] && gates[s.nextGate].along - s.along < 44
+        ? s.nextGate
+        : s.nextGate - 1
+    const a = stations[start]?.post.position,
+      b = stations[start + 1]?.post.position
+    for (let j = 0; j < path.length; j++) {
+      const marker = path[j]
+      marker.visible = false
+      if (!active || !a || !b) continue
+      const gap = gates[start].along - s.along
+      if (gap < -34 || gap > 44) continue
+      const u = 0.087 + 0.087 * j
+      marker.position.lerpVectors(a, b, u)
+      marker.position.y = 0.59 + 0.058 * Math.sin(t * 3 - j)
+      marker.rotation.set(-0.49, Math.atan2(b.x - a.x, b.z - a.z), 0, 'YXZ')
+      const rise = Math.min(1, (44 - gap) / 9, (gap + 34) / 6)
+      const clearance = Math.min(1, Math.max(0, (gap + 34) / 18))
+      marker.scale.setScalar(
+        clearance *
+          rise *
+          (f.save.reducedMotion ? 1 : 1 + 0.097 * Math.sin(t * 5 - 1.52 * j)),
+      )
+      marker.visible = true
     }
     if (f.events.some((e) => e.type === 'gate')) burst = t
     const age = t - burst
