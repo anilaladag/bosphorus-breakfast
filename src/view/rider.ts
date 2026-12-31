@@ -586,8 +586,9 @@ export function rider(scene: T.Scene) {
     const { s, save, time: t, dt } = f
     const jet = save.vehicle === 'jetski',
       dock = f.phase === 'dock'
-    const hero = f.scene === 'hero',
-      close = hero || (f.scene === 'gulls' && f.dt === 0)
+    const cover = f.scene === 'cover',
+      hero = f.scene === 'hero',
+      close = hero || cover || (f.scene === 'gulls' && f.dt === 0)
     const x = s.x,
       z = s.z,
       alt = dock ? 0.015 : s.height
@@ -732,7 +733,7 @@ export function rider(scene: T.Scene) {
     )
     head.rotation.set(
       -0.1 - crouch * 0.34,
-      hero ? 1.44 : 0.49 + 0.33 * Math.sin(t * 1.6),
+      cover ? 1.24 : hero ? 1.44 : 0.49 + 0.33 * Math.sin(t * 1.6),
       -0.6 * roll,
     )
     locks.scale.set(1, save.hat === 'none' ? 1 : 0.715, 1)
@@ -774,12 +775,12 @@ export function rider(scene: T.Scene) {
         side * (0.13 + gesture * 0.84),
         side *
           ((hero ? -0.26 : -0.1) +
-            side * (hero ? -0.46 : 0.18) -
+            side * (cover ? -0.34 : hero ? -0.46 : 0.18) -
             spread * 1.13 +
             gesture * Math.sin(swipe * 6.28) * 0.64),
         side *
           (0.02 +
-            (hero ? -0.31 : 0.2) * side +
+            (cover ? -0.15 : hero ? -0.31 : 0.2) * side +
             balance +
             up * 1.22 -
             spread * 0.56 +
@@ -830,6 +831,11 @@ export function rider(scene: T.Scene) {
         0.046 * Math.sin(t * 4 + j),
         'YXZ',
       )
+      if (cover) {
+        g.position.set(-0.3, 0.53, -0.36)
+        g.rotation.set(0.04, -0.21, -0.16)
+        g.scale.setScalar(1.77)
+      }
       if (hero) {
         g.position.set(-0.41, 0.31 + 0.035 * Math.cos(t * 5), -0.1)
         g.rotation.set(0.03, 1.475, -0.08)

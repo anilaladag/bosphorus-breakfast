@@ -15,7 +15,8 @@ import { onLand } from './route'
 import type { Quality } from '../core/frame'
 
 export interface Surfaces {
-  plaster: T.Texture
+  flats: T.Texture
+  bays: T.Texture
   planks: T.Texture
   tile: T.Texture
   stone: T.Texture
@@ -134,8 +135,8 @@ function landscape(
     uv: number[] = [],
     indices: number[] = [],
     colors: number[] = []
-  const brown = new T.Color(0xa2b777),
-    forest = new T.Color(0x317758)
+  const brown = new T.Color(0x998c73),
+    forest = new T.Color(0x566e61)
   const tint = new T.Color(),
     rnd = random(9861)
   const height = (
@@ -188,8 +189,8 @@ function landscape(
         Math.sin(x * 0.019 + Math.sin(z * 0.037)) * Math.sin(z * 0.021)
       tint
         .copy(forest)
-        .lerp(brown, 0.22 + hue * 0.19)
-        .multiplyScalar(1.28 + rnd() * 0.5)
+        .lerp(brown, (x < -900 ? 0.57 : 0.32) + hue * 0.2)
+        .multiplyScalar(1.01 + rnd() * 0.54)
       colors.push(tint.r, tint.g, tint.b)
       if (
         col &&
@@ -260,61 +261,34 @@ function horizon(scene: T.Scene) {
   }
 }
 
-function facade(t: T.Texture, timber: boolean) {
-  const rnd = random(791)
-  const atlas = cloth(1024, 1024, (ctx) => {
-    ctx.drawImage(t.image as CanvasImageSource, 0, 0, 1024, 1024)
-    ctx.fillStyle = timber ? 'rgba(255,243,217,.24)' : 'rgba(255,251,237,.67)'
-    ctx.fillRect(0, 0, 1024, 1024)
-    for (let y = 0; y < 1024; y += 128)
-      for (let x = 0; x < 1024; x += 128) {
-        const shutters = rnd() < 0.24
-        if (shutters) {
-          ctx.fillStyle = '#4d6764'
-          ctx.fillRect(x + 12, y + 23, 104, 80)
-        }
-        ctx.fillStyle = 'rgba(50,37,34,.42)'
-        ctx.fillRect(x + 31, y + 21, 70, 92)
-        ctx.fillStyle = '#fff7e9'
-        ctx.fillRect(x + 32, y + 18, 64, 86)
-        ctx.fillStyle =
-          rnd() < 0.06
-            ? '#ffd88a'
-            : ['#364953', '#2c424e', '#526771', '#3a4750'][
-                Math.floor(4 * rnd())
-              ]
-        ctx.fillRect(x + 36, y + 22, 56, 78)
-        ctx.fillStyle = 'rgba(232,235,222,.11)'
-        ctx.fillRect(x + 36, y + 22, 12, 78)
-        ctx.fillStyle = '#f2e9da'
-        ctx.fillRect(x + 62, y + 22, 4, 78)
-        ctx.fillRect(x + 36, y + 42, 56, 4)
-        ctx.fillStyle = '#fff9ef'
-        ctx.fillRect(x + 25, y + 101, 78, 6)
-        ctx.fillStyle = 'rgba(51,44,32,.18)'
-        ctx.fillRect(x, y + 121, 128, 7)
-      }
-  })
+// Each atlas holds two full elevations. Repeat whole bays across wide
+// walls, with a small vertical inset to prevent colour bleed at the eaves.
+function facade(atlas: T.Texture) {
   const wall = m(atlas)
   wall.onBeforeCompile = (shader) => {
     shader.vertexShader =
-      'varying float eaves;\n' +
+      'varying float wallLight;\n' +
       shader.vertexShader.replace(
         '#include <uv_vertex>',
         `
  #include <uv_vertex>
- eaves=1.-.46*pow(abs(uv.y-.5)*2.,5.);
  vec3 size=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
  float span=abs(normal.x)>.5 ? size.z : size.x;
- vec2 windows=max(vec2(1.),floor(vec2(span/2.6,(size.y-1.5)/3.1)+.5));
- vMapUv=(vec2(uv.x,1.-(1.-uv.y)*size.y/(size.y-1.5))*windows+floor(mod(instanceMatrix[3].xz,8.)))/8.;
+ float bays=max(1.,floor(span/13.+.5));
+ float row=step(.24,fract(dot(instanceMatrix[3].xz,vec2(.315,.471))));
+ vMapUv=vec2(uv.x*bays,.5*row+.008+uv.y*.484);
+ wallLight=uv.y;
  `,
       )
     shader.fragmentShader =
-      'varying float eaves;\n' +
+      'varying float wallLight;\n' +
       shader.fragmentShader.replace(
         '#include <map_fragment>',
-        '#include <map_fragment>\ndiffuseColor.rgb *= eaves;',
+        `#include <map_fragment>
+ // Blue bounce from the strait softens the ochre reflected off the quay.
+ float pigment=dot(diffuseColor.rgb,vec3(.3,.55,.15));
+ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(pigment),.38)*vec3(1.26,1.62,1.94);
+ diffuseColor.rgb *= (.53+.47*smoothstep(0.,.42,wallLight))*(1.-.53*smoothstep(.88,1.,wallLight));`,
       )
   }
   return wall
@@ -356,13 +330,13 @@ export function terrain(scene: T.Scene, map: MapData, tex: Surfaces) {
   const rnd = random(357),
     a = new Builder('Istanbul façades'),
     b = new Builder('Hill houses')
-  const wall = facade(tex.plaster, false),
-    wood = facade(tex.planks, true),
+  const wall = facade(tex.flats),
+    wood = facade(tex.bays),
     clay = m(tex.tile),
     roof = hipRoof()
   const palettes = [
-    0xefe7d6, 0xe8dcc4, 0xf3eee2, 0xecdbb8, 0xede6e0, 0xfff5ef, 0xd9b27c,
-    0xd8a48f, 0xbdb6a8, 0xbdb6a8,
+    0xeffaff, 0xfffcf0, 0xffe9c0, 0xaaaeb9, 0xccdce0, 0xfff5ef, 0xf2b779,
+    0xe79f8e, 0xbcd6e4, 0xfcfdf9,
   ]
   const occupied = new Map<number, number[][]>()
   function register(x: number, z: number, r: number) {
@@ -403,9 +377,9 @@ export function terrain(scene: T.Scene, map: MapData, tex: Surfaces) {
     )
       return
     const y = sample(x, z),
-      timber = sample(x, z, true) < 40 && rnd() < 0.35
+      timber = sample(x, z, true) < 65 && h < 14 && rnd() < 0.68
     const color = timber
-      ? 0xb35a40
+      ? 0xfff9ea
       : palettes[Math.floor(rnd() * palettes.length)]
     const depth = Math.hypot(w, d) * 0.47
     const bottom = Math.max(
@@ -430,12 +404,38 @@ export function terrain(scene: T.Scene, map: MapData, tex: Surfaces) {
       ry,
       timber ? wood : wall,
     )
-    if (h <= 18) {
+    const terrace = houses === b && h > 14.6 && !timber
+    if (terrace) {
+      houses.box(0xe7e3d9, x, y + h, z, w + 0.48, 0.5, d + 0.48, ry)
+      houses.box(0xd4cdbd, x, y + h + 1, z, 4, 2.5, 4, ry)
+    } else if (h <= 18) {
+      // Deep overhangs and chimney stacks break up the roof line.
+      if (houses === a && h > 6 && sample(x, z, true) < 180) {
+        houses.push(x, y + h, z, ry)
+        houses.box(0xc7ac91, -w * 0.24, 1.54, 0, 0.74, 3.9, 0.81)
+        houses.box(0x63585a, -w * 0.24, 3.49, 0, 0.92, 0.19, 0.95)
+        if (timber && w > 10) {
+          houses.box(
+            0xfff9eb,
+            0,
+            -h * 0.32,
+            d * 0.5,
+            w * 0.38,
+            h * 0.59,
+            2.4,
+            0,
+            wood,
+          )
+          houses.box(0x864530, 0, -0.12, d * 0.5, w * 0.42, 0.35, 2.9)
+          houses.box(0xded4bf, 0, -h * 0.615, d * 0.5, w * 0.39, 0.35, 2.53)
+        }
+        houses.pop()
+      }
       if (houses === a && sample(x, z, true) < 110) {
         houses.box(0xe7cda4, x, y + h - 0.21, z, w + 0.95, 0.42, d + 0.96, ry)
         houses.box(0xa49481, x, y + 0.28, z, w + 0.16, 1.44, d + 0.16, ry)
       }
-      const tint = [0xe2ab94, 0xcd9877, 0xf6e2d1, 0x937970][
+      const tint = [0xffddc8, 0xe4c8b6, 0xfff8ef, 0x758598][
         Math.floor(rnd() * 4)
       ]
       houses.piece(
@@ -461,39 +461,69 @@ export function terrain(scene: T.Scene, map: MapData, tex: Surfaces) {
   }
   for (const [x, z, w, d, r, h] of map.buildings) add(a, x, z, w, d, r, h)
   let count = 0
-  for (let attempt = 0; attempt < 40000 && count < 1400; attempt++) {
+  for (let attempt = 0; attempt < 40000 && count < 2320; attempt++) {
     const local = attempt % 2 === 1
     const x = local ? -2240 + 1410 * rnd() : -2900 + 3600 * rnd(),
       z = local ? -800 + 1030 * rnd() : -2100 + 3200 * rnd(),
       shore = sample(x, z, true)
     if (shore < 40 || shore > 650 || !free(x, z, 7)) continue
-    if (x > -600 && rnd() < 0.18) continue
+    // Leave open space above the palace. The European bank has denser
+    // terraces, with taller apartment houses behind the first street.
+    if (x > -600 && (rnd() < 0.32 || (z > 64 && z < 330 && shore < 210)))
+      continue
+    if (x < -1450 && x > -1670 && z > -315) continue
     const dx = sample(x + 10, z) - sample(x - 10, z),
       dz = sample(x, z + 10) - sample(x, z - 10)
-    if (Math.hypot(dx, dz) > 9) continue
+    if (Math.hypot(dx, dz) > 10.5) continue
     add(
       b,
       x,
       z,
-      9 + rnd() * 7,
-      9 + rnd() * 7,
+      10 + rnd() * 7,
+      10 + rnd() * 7,
       Math.atan2(dx, dz),
-      6 + rnd() * 10,
+      (x < -900 ? 9 : 7) + rnd() * 9,
     )
     count++
+  }
+  // Break up exposed hillside with garden walls, dark cypresses and
+  // clumps of plane trees along the switchbacks, away from the piers.
+  const scrub = random(871)
+  const grove = new Builder('Waterfront gardens')
+  const foliage = leaves()
+  for (let i = 0; i < 2400; i++) {
+    const x = -1730 + scrub() * 870,
+      z = -1110 + scrub() * 784
+    const shore = sample(x, z, true)
+    if (shore < 18 || shore > 405 || !free(x, z, 2)) continue
+    const y = sample(x, z),
+      h = 5 + scrub() * 9
+    const slim = scrub() < 0.21
+    foliage(
+      grove,
+      x,
+      y + h * 0.39,
+      z,
+      h * (slim ? 0.34 : 1.4),
+      h * (slim ? 1.48 : 0.94),
+      slim ? 0x71928a : 0xb7b98e,
+    )
+    if (i % 5) continue
+    const dx = sample(x + 5, z) - sample(x - 5, z),
+      dz = sample(x, z + 5) - sample(x, z - 5)
+    if (Math.hypot(dx, dz) < 1.45) continue
+    b.box(0xb3997c, x, y - 1.45, z, 14, 3.6, 1, Math.atan2(dx, dz))
   }
   a.finish(scene, false, true)
   const extra = b.finish(scene)
   const groves = Array.from(
-    { length: 6 },
+    { length: 3 },
     () => new Builder('Cypress, pine and broadleaf'),
   )
-  const treesAt = (x: number, z: number) =>
-    groves[(x < -1550 ? 0 : x < -700 ? 1 : 2) + (z < -160 ? 0 : 3)]
-  const foliage = leaves()
+  const treesAt = (x: number) => groves[x < -1550 ? 0 : x < -700 ? 1 : 2]
   const trunk = new T.MeshLambertMaterial()
   const greens = [
-    0x8fbc80, 0xd8e97b, 0x9dce92, 0xfbf99c, 0xbfe588, 0x5ea079, 0x9eba5b,
+    0x94ad97, 0xb8bd8f, 0xa2b59c, 0xdac594, 0x9ca988, 0x729b91, 0xafac7a,
   ]
   // Landmark plantings are kept on every quality setting.
   for (const [x, z, h] of [
@@ -525,7 +555,7 @@ export function terrain(scene: T.Scene, map: MapData, tex: Surfaces) {
   ]) {
     if ((z > -290 && x < -1480) || (x > 0 && x < 40)) continue
     const y = sample(x, z)
-    treesAt(x, z).piece(
+    treesAt(x).piece(
       slender,
       0x634935,
       x,
@@ -539,10 +569,10 @@ export function terrain(scene: T.Scene, map: MapData, tex: Surfaces) {
       0,
       trunk,
     )
-    foliage(treesAt(x, z), x, y + h * 0.67, z, h * 0.84, h * 0.96, greens[2])
+    foliage(treesAt(x), x, y + h * 0.67, z, h * 0.84, h * 0.96, greens[2])
   }
   let n = 25
-  for (let attempt = 0; attempt < 60000 && n < 3000; attempt++) {
+  for (let attempt = 0; attempt < 60000 && n < 2070; attempt++) {
     const park = attempt % 8 === 0,
       local = attempt % 3 !== 0
     const x = park
@@ -565,10 +595,10 @@ export function terrain(scene: T.Scene, map: MapData, tex: Surfaces) {
     )
       continue
     const y = sample(x, z),
-      h = 9 + rnd() * 16,
+      h = (x < -900 ? 7.5 : 9) + rnd() * 12,
       r = rnd()
     const color = greens[Math.floor(rnd() * greens.length)]
-    treesAt(x, z).piece(
+    treesAt(x).piece(
       slender,
       0x5e4232,
       x,
@@ -582,7 +612,7 @@ export function terrain(scene: T.Scene, map: MapData, tex: Surfaces) {
       0,
       trunk,
     )
-    const garden = treesAt(x, z)
+    const garden = treesAt(x)
     const w = r < 0.23 ? 0.36 : r < 0.66 ? 0.96 : 1.18
     const top = r < 0.23 ? 0.57 : r < 0.66 ? 0.69 : 0.61
     foliage(
@@ -616,7 +646,6 @@ export function terrain(scene: T.Scene, map: MapData, tex: Surfaces) {
     }
     n++
   }
-  const grove = new Builder('Waterfront gardens')
   for (let i = 0; i < 8000; i++) {
     const x = -2490 + rnd() * 3120,
       z = -1250 + rnd() * 2040,
@@ -628,7 +657,7 @@ export function terrain(scene: T.Scene, map: MapData, tex: Surfaces) {
       (x > -80 && x < 90 && z < 73)
     )
       continue
-    const h = 7 + 17 * rnd()
+    const h = 7 + (x < -900 ? 11 : 13) * rnd()
     foliage(grove, x, y + h * 0.35, z, h * 1.25, h, greens[i % 7])
   }
   grove.finish(scene)
@@ -637,17 +666,17 @@ export function terrain(scene: T.Scene, map: MapData, tex: Surfaces) {
   return (quality: Quality) => {
     if (quality === prev) return
     prev = quality
-    const size = quality === 'high' ? 3000 : quality === 'balanced' ? 2000 : 900
+    const size = quality === 'high' ? 2070 : quality === 'balanced' ? 1380 : 621
     for (const t of canopy)
-      t.count = Math.ceil((size * t.instanceMatrix.count) / 3000)
+      t.count = Math.ceil((size * t.instanceMatrix.count) / 2070)
     for (const t of extra)
       t.count = Math.ceil(
         t.instanceMatrix.count *
           (quality === 'high'
             ? 1
             : quality === 'balanced'
-              ? 1000 / 1400
-              : 500 / 1400),
+              ? 1700 / 2320
+              : 1070 / 2320),
       )
   }
 }

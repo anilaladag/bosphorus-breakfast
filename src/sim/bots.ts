@@ -1,5 +1,5 @@
 import { wakeAhead } from './water'
-import { gates } from './course'
+import { courseFor } from './course'
 import { dt, angle, clamp, vehicles } from '../config'
 import { toRoute, currentSpeed } from '../world/route'
 import type { MapData } from '../world/mapData'
@@ -64,7 +64,7 @@ export function createBot(
       s.along >= turn.along
     )
       turned = true
-    const gate = gates[s.nextGate]
+    const gate = courseFor(s.options.runNumber).gates[s.nextGate]
     const target =
       (o.hazards && kind !== 'alwaysLift' && kind !== 'neverLift' && gate) ||
       points[index] ||

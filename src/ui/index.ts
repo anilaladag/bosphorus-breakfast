@@ -1,7 +1,8 @@
 import { instructions } from './guide'
+import { RideChat, type SpeechPosition } from '../core/chatter'
 import { shooDelay, diveLead } from '../config'
 import { gaugeUI } from './guidance'
-import { gates } from '../sim/course'
+import { courseFor } from '../sim/course'
 import type { Action, Dispatch, Frame } from '../core/frame'
 import { icon, ring, swatch, tea } from './icons'
 import { clock, headingTo, mood, words, type Label } from './format'
@@ -82,10 +83,14 @@ function opening(f: Frame, shot: number) {
     ${button('next', next, (f.touch ? '' : '<kbd>SPACE</kbd>') + next + icon('play'), 'primary')}
   </div>${button('skip', t('open.skip'), t('open.skip') + (f.touch ? '' : '<kbd>↵</kbd>'), 'skip')}`
 }
+function routeName(f: Frame, run: number) {
+  const { id } = courseFor(run)
+  return '0' + id + ' · ' + words(f.save.lang)(('route.' + id) as Label)
+}
 function hud(f: Frame) {
   const t = words(f.save.lang)
   return `<div class="cargo" role="img">${('<span>' + ring + '</span>').repeat(12)}</div>
-    <div class="points"><strong></strong><small></small></div>
+    <div class="points"><div class="route-name">${routeName(f, f.s.options.runNumber)}</div><strong></strong><small></small></div>
     <div class="gate-flash" role="status"></div>
     <div class="foil-height${f.scene === 'gulls' ? ' side-view' : ''}" role="meter" aria-label="${t('lift.height')}" aria-valuemin="0" aria-valuemax="100">
       <b></b><i></i><strong></strong>${icon('foam')}
@@ -93,8 +98,9 @@ function hud(f: Frame) {
     <div class="compass">${icon('arrow')}<span></span></div>
     <div class="clock">${tea}<span aria-label="${t('hud.time')}" class="seconds"></span>
       <span aria-label="${t('hud.money')}" class="money">₺${f.save.money}</span>
-    </div>
+    <div class="speed" aria-label="${t('hud.speed')}"><svg viewBox="0 0 32 22" aria-hidden="true"><path d="M3 19a13 13 0 1 1 26 0" fill="none" stroke="currentColor" stroke-width="4"/><path d="M16 20V7" stroke="#ffbe24" stroke-linecap="round" stroke-width="3"/><circle cx="16" cy="19" r="3" fill="#ffbe24"/></svg><b></b>${t('hud.unit')}</div></div>
     <div class="hint" role="status"></div>
+    <div class="message" role="status" hidden>${tea}<span></span></div>
     ${f.touch ? button('shoo', t('hud.shoo'), icon('hand'), 'shoo') + button('pause', t('hud.pause'), icon('pause'), 'pause-button') : '<div class="shoo key">' + icon('hand') + '<kbd>E</kbd></div>'}`
 }
 function result(f: Frame) {
@@ -115,13 +121,14 @@ function result(f: Frame) {
     <span>${t('result.time', { time: clock(f.s.time) })}</span>${f.best ? '<b>' + t('result.best') + '</b>' : ''}</div>
     ${f.scene ? '' : `<div class="gate-summary"><b>${t('slalom.points', { n: f.s.points })}</b> · ${t('slalom.gates', { n: f.s.gatesHit })} · ${t('slalom.record', { n: f.save.bestPoints })}</div>`}
     <p class="earned">${pay}</p>
+    ${f.scene ? '' : `<div class="route-next">${t(f.s.status === 'arrived' ? 'route.next' : 'route.again')} <b>${routeName(f, f.save.arrivals + 1)}</b></div>`}
     <div class="actions">
       ${button('restart', t('result.again'), icon('replay') + t('result.again'), 'primary')}
       ${button('share', t('result.share'), icon('share') + t('result.share'))}
       ${button('dock', t('result.dock'), icon('dock') + t('result.dock'))}
     </div>
     <div role="status" class="saved"></div>
-  </section>`
+  </section><div class="reply" role="status" hidden></div>`
 }
 function pause(f: Frame) {
   const t = words(f.save.lang)
@@ -207,6 +214,12 @@ export function createUI(
   let gauge: ReturnType<typeof gaugeUI>
   let shoo: HTMLElement,
     shooProgress = -1
+  const chat = new RideChat()
+  let bubble: HTMLElement,
+    lastLine = ''
+  let speed = -1,
+    speedText: HTMLElement,
+    needle: SVGPathElement
   let gateIndex = -1,
     points: HTMLElement,
     chain: HTMLElement,
@@ -288,7 +301,7 @@ export function createUI(
     true,
   )
 
-  return (f: Frame) => {
+  return (f: Frame, speech?: SpeechPosition) => {
     frame = f
     const s = f.s,
       save = f.save
@@ -368,6 +381,9 @@ export function createUI(
         shooProgress = -1
         gauge = gaugeUI(query('.foil-height'), save.lang)
         gateIndex = -1
+        speed = -1
+        speedText = query('.speed b')
+        needle = root.querySelector<SVGPathElement>('.speed path:nth-child(2)')!
         points = query('.points strong')
         chain = query('.points small')
         flash = query('.gate-flash')
@@ -378,6 +394,9 @@ export function createUI(
         count = seconds = metres = -1
         lastTurn = Infinity
       }
+      if (phase === 'ride' || phase === 'result')
+        bubble = query(phase === 'ride' ? '.message' : '.reply')
+      lastLine = ''
       hint = query('.hint')
       lastHint = ''
       remain = 0
@@ -409,8 +428,30 @@ export function createUI(
         query('.count').textContent = String(n)
       }
     }
+    if (phase === 'ride' || phase === 'result') {
+      const line = phase === 'ride' ? chat.update(f) : (speech?.label ?? '')
+      if (line !== lastLine) {
+        lastLine = line
+        bubble.hidden = !line
+        const text = phase === 'ride' ? query('.message span') : bubble
+        text.textContent = line ? words(save.lang)(line) : ''
+      }
+      if (speech) {
+        bubble.style.left = (speech.x * 100).toFixed(2) + 'vw'
+        bubble.style.top = (speech.y * 100).toFixed(2) + 'vh'
+      }
+    }
     if (phase !== 'ride') return
     gauge(s)
+    const kmh = Math.round(s.speed * 3.6)
+    if (speed !== kmh) {
+      speed = kmh
+      speedText.textContent = String(kmh)
+      needle.setAttribute(
+        'transform',
+        'rotate(' + (Math.min(kmh, 90) * 2 - 90) + ' 16 19)',
+      )
+    }
     const ready = Math.floor(100 * (1 - s.shooCooldown / shooDelay))
     if (shooProgress !== ready) {
       shooProgress = ready
@@ -444,7 +485,7 @@ export function createUI(
           )
       }
     }
-    const gate = gates[s.nextGate]
+    const gate = courseFor(s.options.runNumber).gates[s.nextGate]
     const route = s.map.route
     if (gateIndex !== s.nextGate) {
       const t = words(save.lang)

@@ -19,7 +19,7 @@ export function createView(
     ride = rider(scene),
     cam = cameras(camera, map),
     props = traffic(scene, map)
-  const serve = breakfast(scene, map),
+  const serve = breakfast(scene, map, camera),
     birds = distantGulls(scene)
   const basis = Math.atan2(map.route.along[0], map.route.along[1])
   let restart = -1,
@@ -37,9 +37,10 @@ export function createView(
     ride(f, yaw, snap, visible)
     wake(f, yaw, visible, snap)
     cam(f, yaw, snap, table)
-    serve(f, table)
+    const bubble = serve(f, table)
     props(f)
     course(f, snap)
     birds(f.time)
+    return bubble
   }
 }

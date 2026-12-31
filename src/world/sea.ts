@@ -105,16 +105,17 @@ void main(){
  col=mix(col,vec3(.04,.21,.265),shade*.34);
  col=mix(col,vec3(.049,.271,.356),pier*.38);
  col=mix(col,vec3(.94,.744,.481),pier*f*smoothstep(.5,.94,ripple)*.19);
- col+=vec3(1.,.94,.79)*(smoothstep(.26,.76,light)+smoothstep(.44,.77,glint)+.27*smoothstep(.81,1.,lum))*(1.-.84*shade);
+ col+=vec3(1.,.94,.79)*(smoothstep(.26,.76,light)+smoothstep(.44,.77,glint)+.27*smoothstep(.81,1.,lum))*(1.-.84*shade)*(1.-.49*smoothstep(19.,71.,range));
  col+=.15*vec3(.75,.97,.92)*smoothstep(.18,.43,little.z)*smoothstep(.0,.34,n.z);
  vec3 ivory=vec3(1.,.954,.82);
  if(flow>0.&&range<420.){
  vec2 l=vec2(dot(p,current)-river,dot(p,vec2(current.y,-current.x)));
  l.y+=sin(l.x*.6+l.y)*(.07+.37*(1.-smoothstep(0.,.22,flow)))+sin(l.x*.13+l.y)*.13;
- float thread=texture2D(ripples,l.yx*vec2(.173,.014)).b;
+ float thread=texture2D(ripples,l.yx*vec2(.184,.031)).b;
  float breaks=smoothstep(.41,.63,texture2D(ripples,l.yx*vec2(.071,.031)).b);
- col=mix(col,vec3(.26,.78,.71),stripe*.54);
- col=mix(col,ivory,stripe*(.24+.64*breaks)*smoothstep(.689,.79,thread)*(1.-smoothstep(90.,260.,range)));
+ col=mix(col,vec3(.26,.78,.71),stripe*.61);
+ col=mix(col,vec3(.0,.32,.39),stripe*.33*smoothstep(.61,.73,thread));
+ col=mix(col,ivory,stripe*(.19+.58*breaks)*smoothstep(.665,.751,thread)*(1.-smoothstep(90.,260.,range)));
  }
  col=mix(col,vec3(.461,.706,.826),smoothstep(120.,2450.,range)*.78);
  gl_FragColor=vec4(pow(col,vec3(2.2)),1.);

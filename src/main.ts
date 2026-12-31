@@ -294,7 +294,7 @@ async function launch() {
   }
   function renderScene() {
     renderer.info.reset()
-    view(f)
+    const speech = view(f)
     world(f, camera)
     renderSet(
       scene,
@@ -307,6 +307,7 @@ async function launch() {
           : 0.86,
       save.quality,
     )
+    return speech
   }
   function draw(alpha = 1) {
     const s = f.s,
@@ -320,12 +321,12 @@ async function launch() {
       s.height = lastPos.height + (h - lastPos.height) * alpha
       s.heading = lastPos.heading + angle(a - lastPos.heading) * alpha
     }
-    renderScene()
+    const speech = renderScene()
     s.x = x
     s.z = z
     s.height = h
     s.heading = a
-    ui(f)
+    ui(f, speech)
     audio.update(f)
     f.events.length = 0
   }

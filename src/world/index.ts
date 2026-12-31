@@ -3,7 +3,7 @@ import * as T from 'three'
 import type { Frame, Quality } from '../core/frame'
 import type { MapData } from './mapData'
 import { bridge } from './bridge'
-import { cloth, random } from './build'
+import { cloth, random, texture } from './build'
 import { skyDome } from './sky'
 import { mirror } from './mirror'
 import { ocean } from './sea'
@@ -33,12 +33,19 @@ export async function createWorld(
         }
     })
   }
+  const loader = new T.TextureLoader()
+  const [flats, bays, tile, stone] = await Promise.all(
+    ['flats', 'bays', 'clay', 'limestone'].map(async (name) =>
+      texture(await loader.loadAsync('./coast/' + name + '.webp')),
+    ),
+  )
   const surfaces = {
-    plaster: swatch('#fffbf2'),
+    flats,
+    bays,
+    tile,
+    stone,
     planks: swatch('#ca6942', true),
-    tile: swatch('#f25228', true),
-    stone: swatch('#cb9974'),
-    grass: swatch('#bbcf7a'),
+    grass: swatch('#d2c8a7'),
     marble: swatch('#fff5db'),
     oak: swatch('#dc9452', true),
   }

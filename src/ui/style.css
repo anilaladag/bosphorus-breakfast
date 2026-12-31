@@ -1538,3 +1538,177 @@ body #boot {
     bottom: auto;
   }
 }
+
+/* Short notes from the table and the two speakers at the end. */
+#game-ui :is(.message, .reply) {
+  position: absolute;
+  background: #fffdf4;
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  box-shadow:
+    0 3px var(--ink),
+    0 5px 12px #0a204444;
+  font-size: clamp(14px, 2.25vmin, 24px);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  text-shadow: none;
+  text-wrap: balance;
+  pointer-events: none;
+}
+#game-ui .message:not([hidden]) {
+  display: flex;
+  gap: 0.55em;
+  align-items: center;
+  top: calc(var(--pad) + clamp(18px, 2.15vw, 40px) + 3.4em);
+  left: var(--pad);
+  max-width: min(31vw, 19em);
+  padding: 0.42em 0.85em 0.42em 0.56em;
+  border-radius: 5px 16px 16px;
+}
+#game-ui .message .tea {
+  width: 1.95em;
+  flex: none;
+  --hot: 1;
+}
+#game-ui .reply {
+  position: fixed;
+  width: max-content;
+  max-width: min(37vw, 19em);
+  padding: 0.58em 0.9em;
+  border-radius: 1.25em;
+  text-align: center;
+  transform: translate(-50%, calc(-100% - 13px));
+  transform-origin: center bottom;
+}
+#game-ui .reply:after {
+  content: '';
+  position: absolute;
+  bottom: -0.45em;
+  left: calc(50% - 0.45em);
+  width: 0.8em;
+  height: 0.8em;
+  border: solid var(--ink);
+  border-width: 0 2px 2px 0;
+  background: #fffdf4;
+  transform: rotate(45deg);
+  box-shadow: 2px 2px var(--ink);
+}
+#game-ui:not(.calm) :is(.message, .reply):not([hidden]) {
+  animation: say 0.22s ease-out both;
+}
+@keyframes say {
+  from {
+    opacity: 0;
+    translate: 0 5px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@media (orientation: portrait) {
+  #game-ui .reply {
+    max-width: 58vw;
+  }
+  #game-ui .message:not([hidden]) {
+    top: calc(var(--pad) + 10em);
+    max-width: 56vw;
+  }
+}
+@media (max-width: 680px) and (orientation: landscape) {
+  #game-ui .message:not([hidden]) {
+    top: calc(var(--pad) + 105px);
+    max-width: 29vw;
+    font-size: 13px;
+  }
+}
+
+@media (orientation: landscape) and (max-width: 819px) {
+  #game-ui .panel.result {
+    width: 40vw;
+    max-width: 40vw;
+    padding: 12px 10px;
+  }
+  #game-ui .result .actions {
+    gap: 4px;
+  }
+  #game-ui .result .actions button {
+    font-size: 13px;
+    padding-inline: 3px;
+  }
+  #game-ui .reply {
+    max-width: 30vw;
+  }
+}
+@media (orientation: landscape) and (max-width: 710px) {
+  #game-ui .result .actions button .icon {
+    display: none;
+  }
+  #game-ui .result .actions button {
+    font-size: 12px;
+  }
+  #game-ui .result .score {
+    gap: 0.26em 0.6em;
+  }
+  #game-ui .result h2 {
+    font-size: 1.13em;
+  }
+}
+#game-ui .points {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 0.17em 0.55em;
+}
+#game-ui .route-name {
+  grid-column: 1/-1;
+  font-weight: 800;
+  color: #ffda70;
+}
+#game-ui .speed {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.4em);
+  white-space: nowrap;
+  color: var(--paper);
+  display: flex;
+  align-items: baseline;
+  padding: 0.31em 0.59em;
+  gap: 0.27em;
+  border-radius: 8px;
+  background: var(--print);
+  border: 1px solid var(--paper);
+  font-size: var(--small);
+  text-shadow: none;
+  line-height: 1;
+}
+#game-ui .speed svg {
+  width: 1.32em;
+  color: var(--mint);
+}
+#game-ui .speed b {
+  font-size: 1.29em;
+  font-variant-numeric: tabular-nums;
+}
+#game-ui .route-next {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55em;
+  font-size: 0.86em;
+  background: #e1f1fc;
+  border-radius: 0.4em;
+  padding: 0.34em 0.55em;
+  margin: 0 0 0.62em;
+}
+@media (max-width: 680px) {
+  #game-ui .points {
+    display: flex;
+  }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  #game-ui .route-next {
+    margin: 0 0 0.25em;
+    padding: 0.14em 0.34em;
+  }
+}

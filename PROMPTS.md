@@ -42,6 +42,10 @@ Later requests added twelve slalom gates, more boats, a story that waits for a t
 
 The player asked for a simple tutorial accessible from the menus.
 
+The player suggested short messages from impatient guests during the crossing and comic speech bubbles at breakfast.
+
+The player then asked for a speedometer, more variety on repeat crossings and a less uniformly green city. They asked to use Voyager for the environment.
+
 ## Decisions during development
 
 I compared ink, folded paper and clay concepts for the rider and the breakfast table. The clay miniature made the gull's theft and the deadpan guests easiest to read. I built articulated characters, a blue procedural sky, moving reflections, contact shading and ferry-ticket controls. I kept the HUD as the authoritative simit count. The tray shows a loose stack. A short red signal warns of an incoming gull.

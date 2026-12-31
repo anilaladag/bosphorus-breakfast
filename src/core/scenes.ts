@@ -1,4 +1,4 @@
-import { gates } from '../sim/course'
+import { courseFor } from '../sim/course'
 import { angle, clamp } from '../config'
 import { createSim } from '../sim/sim'
 import { position, ferrySide } from '../sim/dangers'
@@ -89,7 +89,12 @@ export function sceneFrame(
   s.speed = 18
   position(s)
   if (name === 'cover' || name === 'title') {
-    place(-1541, -209.5, -1.65)
+    if (name === 'cover') {
+      place(-1543.46, -208.84, -1.65)
+      s.gullsOnTray = 1
+      s.simit = 11
+      s.lastLand = s.time - 0.77
+    } else place(-1541, -209.5, -1.65)
     frame.phase = 'title'
     frame.hud = name === 'title'
   } else if (name === 'dock') {
@@ -130,6 +135,7 @@ export function sceneFrame(
     ship.side = ferrySide(ship.elapsed)
     ship.active = s.along < ship.lane + 120 && ship.side < 330
   }
+  const { gates } = courseFor(s.options.runNumber)
   while (s.nextGate < gates.length && gates[s.nextGate].along <= s.along)
     s.nextGate++
   for (const b of s.traffic) {

@@ -549,7 +549,7 @@ export function guest(parent: T.Object3D, i: number, x: number, z: number) {
     return arm
   })
   pivot.scale.set(width[i], tall[i], 1)
-  return (time: number, mood: number) => {
+  return (time: number, mood: number, speaking = 0) => {
     const a = time * 2.99 + i * 1.83
     const dance = mood === 4,
       alive = mood > 1
@@ -576,6 +576,16 @@ export function guest(parent: T.Object3D, i: number, x: number, z: number) {
     )
     brows.position.y =
       mood === 0 ? 0 : mood === 1 ? 0.019 : wave * 0.018 + 0.018
+    if (speaking > 0) {
+      const syllable =
+        Math.sin(speaking * 15) ** 2 *
+        (0.54 + 0.46 * Math.cos(speaking * 5.3) ** 2)
+      mouth.scale.y = 0.23 + syllable * 0.95
+      mouth.scale.z = 1
+      brows.position.y += 0.013 * syllable
+      head.rotation.x -= 0.055 * syllable
+      head.rotation.y += i === 1 ? 0.18 : -0.18
+    }
     for (let j = 0; j < 2; j++) {
       const lift = alive ? 0.18 + 0.18 * Math.cos(a + j) : 0
       const raised = dance && (i + j) % 3 !== 0
@@ -594,5 +604,6 @@ export function guest(parent: T.Object3D, i: number, x: number, z: number) {
         'ZXY',
       )
     }
+    return head
   }
 }

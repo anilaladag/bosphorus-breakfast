@@ -330,7 +330,7 @@ function crest() {
   const water = new Sculpt()
   // Continuous swell under irregular clusters of breaking foam.
   const crestHeight = (z: number) =>
-    0.515 +
+    0.575 +
     0.127 * Math.sin(z * 0.47) +
     0.073 * Math.sin(z * 1.23) +
     0.062 * Math.cos(z * 0.18)
@@ -343,11 +343,11 @@ function crest() {
     const h = crestHeight(z)
     const offset = crestX(z)
     water.ball(
-      0x99dacc,
+      0x80fbea,
       offset,
       h - 0.04,
       z,
-      0.39 + 0.36 * rnd(j * 3),
+      0.51 + 0.46 * rnd(j * 3),
       0.124,
       0.94 + 0.78 * rnd(9 * j),
       [0, 0.12 * Math.sin(z * 0.411), 0],
@@ -382,7 +382,7 @@ function crest() {
       p.getZ(i),
     )
   g.computeVertexNormals()
-  water.add(g, 0x21767d)
+  water.add(g, 0x0a5b71)
   return water.geometry()
 }
 // Small cabin launches cross at right angles to the delivery route.
@@ -418,24 +418,30 @@ function launchBoat(color: number) {
   b.box(red, 0, 2.74, -0.32, 0.04, 0.33, 0.66)
   b.ring(red, 0, 1.21, -1.92, 0.33, 0.11, [0, 0, 0])
   for (const side of [-1, 1]) {
-    b.stroke(foam, 0.084, [
+    b.stroke(0x9ae9e6, 0.058, [
       [0, 0.12, 3.55],
       [1.25 * side, 0.21, 0.52],
       [1.84 * side, 0.15, -2.63],
       [3 * side, 0.045, -8],
     ])
-    for (let j = 0; j < 18; j++)
+    for (let j = 0; j < 65; j++) {
+      const k = j + side * 77,
+        u = rnd(k + 218)
+      const spray = j % 3 === 0
+      const size =
+        (spray ? 0.028 : 0.08) + rnd(k + 68) * (spray ? 0.037 : 0.088)
       b.ball(
-        foam,
-        side * (0.71 + j * 0.154 + rnd(j) * 0.41),
-        0.08,
-        1 - j * 0.62,
-        0.18 + rnd(j) * 0.15,
-        0.085,
-        0.54,
-        undefined,
-        5,
+        j % 5 ? foam : 0xb5f7ee,
+        side * (1.12 + 2.9 * u + (0.35 + u) * (rnd(k + 225) - 0.5)),
+        0.058 + (spray ? 0.31 : 0.075) * rnd(k + 125) * (1 - u),
+        1.23 - u * 12,
+        size,
+        0.8 * size,
+        size * (spray ? 1 : 1.74),
+        [0, -side * 0.25, 0],
+        spray ? 5 : 8,
       )
+    }
   }
   return b.geometry()
 }
@@ -533,7 +539,6 @@ export function traffic(scene: T.Scene, map: MapData) {
   const crossings = crossingTraffic().map((b, i) => {
     const m =
       b.kind === 'ferry' ? master.clone() : new T.Mesh(launches[i % 3], matte)
-    m.rotation.y = heading + (b.speed > 0 ? 0 : Math.PI)
     scene.add(m)
     return m
   })
@@ -586,6 +591,7 @@ export function traffic(scene: T.Scene, map: MapData) {
           t,
         )
       if (!m.visible) continue
+      m.rotation.y = heading + (b.speed > 0 ? 0 : Math.PI)
       m.position.set(
         r.start[0] + b.lane * r.along[0] + b.side * r.left[0],
         0.075 * Math.sin(2.6 * t + i),

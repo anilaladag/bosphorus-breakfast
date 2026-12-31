@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { tableLine, type SpeechPosition } from '../core/chatter'
 import type { MapData } from '../world/mapData'
 import type { Frame } from '../core/frame'
 import { loaves, place, bread as ringGeometry } from './bakery'
@@ -225,7 +226,13 @@ function tableware() {
   return setup
 }
 
-export function breakfast(scene: T.Scene, map: MapData) {
+export function breakfast(
+  scene: T.Scene,
+  map: MapData,
+  camera: T.PerspectiveCamera,
+) {
+  const crown = new T.Vector3()
+  const bubble: SpeechPosition = { x: 0, y: 0, label: 'chat.full1' }
   const [x, z] = map.places.breakfastTable
   const root = group(scene, x, 1.21, z)
   root.rotation.y = -Math.PI / 2 - 0.201
@@ -326,7 +333,23 @@ export function breakfast(scene: T.Scene, map: MapData) {
     const mood = full ? 4 : n >= 8 ? 3 : n >= 4 ? 2 : n ? 1 : 0
     const start = s.status === 'failed' ? 0.8 : 0.6
     const duration = phase === 'ending' ? elapsed - start : 5
-    for (const update of people) update(t, active ? mood : 0)
+    const speech = active ? tableLine(f) : undefined
+    for (let i = 0; i < people.length; i++) {
+      const talking = speech?.seat === i
+      const head = people[i](
+        t,
+        active ? mood : 0,
+        talking && !save.reducedMotion ? elapsed : 0,
+      )
+      if (talking) {
+        // Project the speaking guest after the camera has framed the table.
+        camera.updateMatrixWorld()
+        head.localToWorld(crown.set(0, 0.5, 0)).project(camera)
+        bubble.x = (1 + crown.x) * 0.5
+        bubble.y = (1 - crown.y) * 0.5
+        bubble.label = speech.label
+      }
+    }
     for (let i = 0; i < extra.length; i++) extra[i].visible = i < save.arrivals
     uninvited.g.visible = active && (s.gullsOnTray > 0 || f.scene === 'table12')
     uninvited.g.rotation.y = -0.52 + 0.22 * Math.cos(t)
@@ -366,5 +389,6 @@ export function breakfast(scene: T.Scene, map: MapData) {
       }
       flutter.instanceMatrix.needsUpdate = true
     }
+    return speech ? bubble : undefined
   }
 }

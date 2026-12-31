@@ -45,7 +45,7 @@ export function cameras(camera: T.PerspectiveCamera, map: MapData) {
       const vertical = portrait ? 14 : intro ? 17.4 : 16.6
       place(
         -1547 + pan,
-        1.59 + 0.05 * pan,
+        (intro ? 1.59 : 1.19) + 0.05 * pan,
         -203 + pan,
         -1500 + shift,
         vertical,
@@ -57,12 +57,16 @@ export function cameras(camera: T.PerspectiveCamera, map: MapData) {
     if (table) {
       const drift = low ? 0 : Math.sin(t * 0.37) * 0.068
       const card = f.hud && name !== 'share'
+      // On small landscape screens reserve the left side for the result ticket.
+      const compact =
+        card && !portrait && (window.innerWidth < 820 || aspect < 1.6)
       const dist = portrait
         ? 5.6 / aspect
         : card
-          ? Math.max(6.76, 13.06 / aspect)
+          ? Math.max(7.13, (compact ? 15 : 13.06) / aspect)
           : 5.22
-      const lateral = portrait || !card ? 0 : aspect > 2 ? 2.18 : 1.69
+      const lateral =
+        portrait || !card ? 0 : compact ? 3.03 : aspect > 2 ? 2.18 : 1.69
       const a = 0.98,
         b = 0.2
       const tx = map.places.breakfastTable[0],
@@ -91,14 +95,15 @@ export function cameras(camera: T.PerspectiveCamera, map: MapData) {
       return
     }
     if (phase === 'dock' || name === 'dock') {
+      const wide = aspect > 1.88
       place(
-        -31,
-        2.24,
-        -9,
-        portrait ? 16 : 41,
-        portrait ? -24 : 4.48,
+        wide ? -30.17 : -31,
+        wide ? 1.98 : 2.24,
+        wide ? -8.21 : -9,
+        portrait ? 16 : wide ? 53 : 41,
+        portrait ? -24 : wide ? 1.42 : 4.48,
         29,
-        portrait ? 75 : 50,
+        portrait ? 75 : wide ? 45 : 50,
       )
       return
     }

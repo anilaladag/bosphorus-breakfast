@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { gates, gateRadius } from '../sim/course'
+import { courseFor, gateRadius } from '../sim/course'
 import type { Frame } from '../core/frame'
 import type { MapData } from '../world/mapData'
 import { toWorld } from '../world/route'
@@ -65,6 +65,7 @@ function emblem() {
 export function slalom(scene: T.Scene, map: MapData) {
   const flagGeometry = flags(),
     coin = emblem()
+  let gates = courseFor(1).gates
   const stations = gates.map((g) => {
     const post = new T.Mesh(flagGeometry, matte),
       medal = new T.Mesh(coin, flat)
@@ -108,6 +109,16 @@ export function slalom(scene: T.Scene, map: MapData) {
   let burst = -1
   return (f: Frame, snap: boolean) => {
     const { s, time: t } = f
+    const layout = courseFor(s.options.runNumber).gates
+    if (layout !== gates) {
+      gates = layout
+      gates.forEach((g, i) => {
+        const { post, medal } = stations[i],
+          p = toWorld(map, g.along, g.side)
+        post.position.set(p.x, 0, p.z)
+        medal.position.copy(post.position)
+      })
+    }
     const active =
       (f.phase === 'ride' || f.phase === 'pause' || f.phase === 'countdown') &&
       (f.hud || !f.scene)

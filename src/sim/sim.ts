@@ -13,7 +13,7 @@ export function createSim(options: SimOptions, map: MapData): SimState {
     chain: 0,
     gatesHit: 0,
     points: 0,
-    traffic: options.hazards ? crossingTraffic() : [],
+    traffic: options.hazards ? crossingTraffic(options.runNumber) : [],
     flocks: 0,
     meals: [],
     lastLand: 0,

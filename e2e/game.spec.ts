@@ -249,6 +249,7 @@ for (const touch of [false, true]) {
         await phase(page, 'result')
         const s = await state(page)
         expect(s.status).toBe(i % 2 ? 'failed' : 'arrived')
+        if (i % 2 === 0) expect(s.points).toBe(3100)
         expect(s.save.arrivals).toBe(1 + Math.floor(i / 2))
         if (i === 1) baseline = await stats(page)
         if (i === 9) {
@@ -257,6 +258,10 @@ for (const touch of [false, true]) {
           expect(final.geometries).toBeLessThanOrEqual(baseline!.geometries)
           expect(final.textures).toBeLessThanOrEqual(baseline!.textures)
         }
+        const number = 1 + (s.save.arrivals % 4)
+        await expect(page.locator('.route-next')).toContainText(
+          '0' + number + ' ·',
+        )
         const start = Date.now()
         if (touch) await get('restart').tap()
         else await page.keyboard.press(i % 2 ? 'r' : 'Space')
@@ -265,6 +270,12 @@ for (const touch of [false, true]) {
           () => window.__GAME_DEBUG__.getState().along > 0,
         )
         expect(Date.now() - start).toBeLessThan(1500)
+        await expect(page.locator('.route-name')).toContainText(
+          '0' + number + ' ·',
+        )
+        await expect(page.locator('.speed')).toContainText(
+          touch ? '36km/sa' : '36km/h',
+        )
       }
       await verifyRequests()
     })
@@ -295,4 +306,35 @@ test('story waits at each beat and advances once per press or tap', async ({
   await page.reload()
   await page.waitForFunction(() => window.__READY__)
   expect((await state(page)).save.bestPoints).toBe(3100)
+})
+
+test('breakfast messages stay out of the way and guests take turns', async ({
+  page,
+  baseURL,
+}) => {
+  const verify = observe(page, baseURL!)
+  await page.goto('./?lang=tr')
+  await page.waitForFunction(() => window.__READY__)
+  await page.keyboard.press('Space')
+  await page.keyboard.press('Enter')
+  await phase(page, 'ride')
+  await page.evaluate(() => window.__GAME_DEBUG__.playBot('expert', false))
+  const note = page.locator('.message')
+  await expect(note).toContainText('Simitler nerede?', { timeout: 22000 })
+  await expect(note).toBeVisible()
+  await bot(page, 'expert')
+  await phase(page, 'result')
+  await expect(note).toHaveCount(0)
+  const reply = page.locator('.reply')
+  await expect(reply).toHaveText('Herkese birer tane!')
+  const first = await reply.boundingBox()
+  await expect(reply).toHaveText('Ben iki demiştim.')
+  const second = await reply.boundingBox()
+  expect(second!.x).toBeGreaterThan(first!.x)
+  await expect(reply).toBeHidden()
+  await page.keyboard.press('r')
+  await phase(page, 'ride')
+  await expect(reply).toHaveCount(0)
+  await expect(note).toBeHidden()
+  await verify()
 })

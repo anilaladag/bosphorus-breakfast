@@ -54,6 +54,8 @@ The hand never rests: **hold Space to rise, let go to sink.** Too low drags in t
 - **Again** (R, Space or Enter) starts a new run in under 1.5 s from the click to moving. No scene rebuild: reset state and reuse objects.
 - **dock.** Camera A with the vehicle in front of the boathouse. Three rows of choices as small picture buttons: vehicle, board color, hat. "Ride" starts.
 
+**Breakfast messages.** The table sends up to three brief messages below the score on quiet stretches. Hints and hazards take priority. The messages change on alternate deliveries. At the result, two guests take turns reacting to the remaining bread or to the uninvited gull. Their speech bubbles follow the speakers. Never delay replay, the dock or sharing. Keep the clean photograph free of overlays.
+
 **Hints.** Each hint appears once ever (saved), at most 2.5 s, one line, at the lower third. Order: `rise`, `release` (first time above 0.7 m), `steer` (2 s later), `simit` (at along 90), `gull` (first warning), `current` (20 m before band 1), `wake` (at along 520), `line` (when caught), `finish` (at along 1380). If two are due, the danger wins.
 
 ## 4. Controls
@@ -106,7 +108,7 @@ These numbers were checked in an independent simulation: expert 81 s without dan
 
 Events are emitted by the simulation and consumed by view, sound and HUD.
 
-**Slalom.** The twelve gold gates in `src/sim/course.ts` alternate across the route and end at the approach to the fishing gap. Interpolate lateral position at each forward crossing. A pass within 9 m of centre earns 100 points plus 50 for each preceding consecutive success, limited to 300 per gate. A miss breaks the chain. No second attempt at an already crossed gate. Keep the highest score across rides, independent of simit, cash and delivery time.
+**Slalom.** Select the course by completed deliveries modulo four. First Ferry alternates sides, Grand Sweep arcs up to 86 m from centre, Undertow crosses from port to starboard and back, and Knot Rush alternates sharply. Each course in `src/sim/course.ts` places twelve gold gates and its own traffic on the real crossing. All end at the approach to the fishing gap. A failed attempt or a restart keeps the current course. Interpolate lateral position at each forward crossing. A pass within 9 m of centre earns 100 points plus 50 for each preceding consecutive success, limited to 300 per gate. A miss breaks the chain. No second attempt at an already crossed gate. Keep the highest score across rides, independent of simit, cash and delivery time.
 
 **Additional traffic.** Two ferries and five cabin boats move across the route. The board can hit their hulls. Their decorative foam adds no extra crest penalties. The main ferries have high wakes described below.
 
@@ -186,7 +188,7 @@ If a range fails after two honest attempts, change danger numbers by at most 25 
 
 ## 9. World
 
-Follow the supplied coastline, terrain, buildings and route coordinates. Land includes the quay at y = 1.2 and the hill grid. Seat houses on their foundations. Keep foliage dense on the hills and clear of all playable sight lines. Preserve Ortaköy Mosque, Beylerbeyi Palace and its sea pavilions, the mansion and its arch, and the suspension bridge. Traffic should read as a jam from the opening shot. Keep bridge supports free of buildings.
+Follow the supplied coastline, terrain, buildings and route coordinates. Land includes the quay at y = 1.2 and the hill grid. Seat houses on their foundations. Keep the palace gardens wooded. Mix terraces and open courtyards into the denser urban hills of Ortaköy. Keep foliage clear of playable sight lines. Preserve Ortaköy Mosque, Beylerbeyi Palace and its sea pavilions, the mansion and its arch, and the suspension bridge. Traffic should read as a jam from the opening shot. Keep bridge supports free of buildings.
 
 The exit follows a quadratic curve from (−11.9, 23.9) via (−16, −11) to (−30, −12). Put breakfast at places.breakfastTable.
 
@@ -238,7 +240,7 @@ Everything is made with Web Audio at run time. One master limiter. No downloads.
 **HUD** (nothing else during the ride):
 - Top left: 12 small simit rings. Lost ones become outlines. The last 3 pulse once.
 - Top right: a tea glass whose steam and color fade from 0 to 140 s, with the time below. Under it the money.
-- The arrow shows the next gate and its distance. After the last gate it points to the pier. Display points, gates hit and the streak under the simit count. Show the final score and personal record at the table.
+- The arrow shows the next gate and its distance. After the last gate it points to the pier. Display the course, points, gates hit and the streak under the simit count. Show speed through the water below the clock, rounded to the nearest km/h. Show the next course or retry at breakfast. Show the final score and personal record at the table.
 - A vertical foil gauge tracks lift and highlights the safe height for the current hazard. Show rising, falling, release and safe cues with icons and localized text. Three small gold chevrons beyond a gate indicate the next turn.
 - Touch uses the hand and pause buttons. On desktop show the hand with E during a dive, when a bird is perched or while the gesture is recharging.
 
@@ -260,7 +262,7 @@ The arrow "→" is not in the font: draw it as a small line icon in the same wei
 |---|---|---|---|
 | Pixel ratio, max | 2 | 1.5 | 1 |
 | Shadows | 2048 | 1024 | off, blob shadow |
-| Trees / fill-in houses | 3000 / 1400 | 2000 / 1000 | 900 / 500 |
+| Trees / fill-in houses | 2070 / 2320 | 1380 / 1700 | 621 / 1070 |
 | Sea detail | Full | Full | Reduced |
 | Highlights | Full | Simplified | Simplified |
 
