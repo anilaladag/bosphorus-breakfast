@@ -1,60 +1,131 @@
-import {angle,clamp} from '../config'
-import {createSim} from '../sim/sim'
-import {position} from '../sim/dangers'
-import type {MapData} from '../world/mapData'
-import {exitPath,toRoute} from '../world/route'
-import type {Frame,Save} from './frame'
+import { angle, clamp } from '../config'
+import { createSim } from '../sim/sim'
+import { position } from '../sim/dangers'
+import type { MapData } from '../world/mapData'
+import { exitPath, toRoute } from '../world/route'
+import type { Frame, Save } from './frame'
 
-export const scenes='title open1 open2 open3 start hero gulls band wake bridge lines turn cover table12 table9 table5 table2 table0 dock share trailer'.split(' ')
-const positions:Record<string,number>={start:8,hero:687,gulls:265,band:367,wake:601,bridge:836,lines:1314,turn:1454}
-
-export function glide(f:Frame){
- const u=clamp((f.elapsed-5)/3,0,1)
- const s=f.s,r=s.map.route
- const p=exitPath(u)
- s.x=p.x;s.z=p.z
- const yaw=Math.atan2(-4.1-9.9*u,-34.9+33.9*u)
- const rel=angle(yaw-Math.atan2(r.along[0],r.along[1]))
- s.heading=rel*(1-u**8)
- s.speed=10*u;s.height=0
+export const scenes =
+  'title open1 open2 open3 start hero gulls band wake bridge lines turn cover table12 table9 table5 table2 table0 dock share trailer'.split(
+    ' ',
+  )
+const positions: Record<string, number> = {
+  start: 8,
+  hero: 687,
+  gulls: 265,
+  band: 367,
+  wake: 601,
+  bridge: 836,
+  lines: 1314,
+  turn: 1454,
 }
-export function sceneFrame(name:string,map:MapData,save:Save,touch:boolean):Frame{
- if(!scenes.includes(name))name='title'
- const s=createSim({seed:41,vehicle:save.vehicle,hazards:true,runNumber:1+save.arrivals},map)
- const frame:Frame={s,save,phase:'ride',elapsed:0,time:3.1,dt:0,scene:name,lift:false,steer:0,events:[],touch,hud:true,hint:'',pay:0,deposit:false,best:false,restart:0}
- const route=map.route
- function place(x:number,z:number,yaw:number){
- Object.assign(s,{x,z,heading:angle(yaw-Math.atan2(route.along[0],route.along[1]))},toRoute(map,x,z))
- }
- s.along=positions[name]??0
- s.time=s.along/18;s.height=.56;s.speed=18
- position(s)
- if(name==='cover'||name==='title'){
- place(-1541,-209.5,-1.65);frame.phase='title';frame.hud=name==='title'
- }else if(name==='dock'){
- place(-25.4,-4.6,.5+Math.atan2(route.along[0],route.along[1]));s.speed=s.height=0;frame.phase='dock'
- }else if(name.startsWith('open')){
- frame.phase='opening';frame.elapsed=name==='open1'?1.7:name==='open2'?3.8:6.65;glide(frame)
- if(name==='open3')frame.hint=touch?'hint.riseTouch':'hint.rise'
- }else if(name.startsWith('table')||name==='share'){
- s.simit=name==='share'?12:Number(name.slice(5))
- s.gullsOnTray=s.simit===12?1:0;s.status=s.simit?'arrived':'failed'
- s.time=s.simit?84:69;frame.pay=s.simit?60+20*s.simit:0
- frame.phase='result';frame.elapsed=4;frame.hud=name!=='share'
- place(-1560,-230,-1)
- }else if(name==='turn'){
- place(-1477,-172,-2.38)
- }else if(name==='start'){s.speed=10;s.height=.07}
- if(name==='gulls'||name==='hero'){
- s.gullsOnTray=name==='hero'?1:2;s.simit=12-s.gullsOnTray
- s.lastLand=s.time-.77
- if(name==='gulls')s.dives.push({at:s.time+.74,flock:0,done:false,warned:true})
- }
- if(name==='wake'||name==='hero')s.height=.77
- for(const ship of s.ferries){
- ship.elapsed=clamp((s.along-ship.lane+530)/18.8,0,50)
- ship.side=ship.elapsed?9*(ship.elapsed-1)-135:-135
- ship.active=s.along<ship.lane+120&&ship.side<230
- }
- return frame
+
+export function glide(f: Frame) {
+  const u = clamp((f.elapsed - 5) / 3, 0, 1)
+  const s = f.s,
+    r = s.map.route
+  const p = exitPath(u)
+  s.x = p.x
+  s.z = p.z
+  const yaw = Math.atan2(-4.1 - 9.9 * u, -34.9 + 33.9 * u)
+  const rel = angle(yaw - Math.atan2(r.along[0], r.along[1]))
+  s.heading = rel * (1 - u ** 8)
+  s.speed = 10 * u
+  s.height = 0
+}
+export function sceneFrame(
+  name: string,
+  map: MapData,
+  save: Save,
+  touch: boolean,
+): Frame {
+  if (!scenes.includes(name)) name = 'title'
+  const s = createSim(
+    {
+      seed: 41,
+      vehicle: save.vehicle,
+      hazards: true,
+      runNumber: 1 + save.arrivals,
+    },
+    map,
+  )
+  const frame: Frame = {
+    s,
+    save,
+    phase: 'ride',
+    elapsed: 0,
+    time: 3.1,
+    dt: 0,
+    scene: name,
+    lift: false,
+    steer: 0,
+    events: [],
+    touch,
+    hud: true,
+    hint: '',
+    pay: 0,
+    deposit: false,
+    best: false,
+    restart: 0,
+  }
+  const route = map.route
+  function place(x: number, z: number, yaw: number) {
+    Object.assign(
+      s,
+      {
+        x,
+        z,
+        heading: angle(yaw - Math.atan2(route.along[0], route.along[1])),
+      },
+      toRoute(map, x, z),
+    )
+  }
+  s.along = positions[name] ?? 0
+  s.time = s.along / 18
+  s.height = 0.56
+  s.speed = 18
+  position(s)
+  if (name === 'cover' || name === 'title') {
+    place(-1541, -209.5, -1.65)
+    frame.phase = 'title'
+    frame.hud = name === 'title'
+  } else if (name === 'dock') {
+    place(-25.4, -4.6, 0.5 + Math.atan2(route.along[0], route.along[1]))
+    s.speed = s.height = 0
+    frame.phase = 'dock'
+  } else if (name.startsWith('open')) {
+    frame.phase = 'opening'
+    frame.elapsed = name === 'open1' ? 1.7 : name === 'open2' ? 3.8 : 6.65
+    glide(frame)
+    if (name === 'open3') frame.hint = touch ? 'hint.riseTouch' : 'hint.rise'
+  } else if (name.startsWith('table') || name === 'share') {
+    s.simit = name === 'share' ? 12 : Number(name.slice(5))
+    s.gullsOnTray = s.simit === 12 ? 1 : 0
+    s.status = s.simit ? 'arrived' : 'failed'
+    s.time = s.simit ? 84 : 69
+    frame.pay = s.simit ? 60 + 20 * s.simit : 0
+    frame.phase = 'result'
+    frame.elapsed = 4
+    frame.hud = name !== 'share'
+    place(-1560, -230, -1)
+  } else if (name === 'turn') {
+    place(-1477, -172, -2.38)
+  } else if (name === 'start') {
+    s.speed = 10
+    s.height = 0.07
+  }
+  if (name === 'gulls' || name === 'hero') {
+    s.gullsOnTray = name === 'hero' ? 1 : 2
+    s.simit = 12 - s.gullsOnTray
+    s.lastLand = s.time - 0.77
+    if (name === 'gulls')
+      s.dives.push({ at: s.time + 0.74, flock: 0, done: false, warned: true })
+  }
+  if (name === 'wake' || name === 'hero') s.height = 0.77
+  for (const ship of s.ferries) {
+    ship.elapsed = clamp((s.along - ship.lane + 530) / 18.8, 0, 50)
+    ship.side = ship.elapsed ? 9 * (ship.elapsed - 1) - 135 : -135
+    ship.active = s.along < ship.lane + 120 && ship.side < 230
+  }
+  return frame
 }

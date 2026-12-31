@@ -110,7 +110,7 @@ Events are emitted by the simulation and consumed by view, sound and HUD.
 
 ### 6.1 Gulls
 - A flock starts when `along` passes each flock value. Four dives, 1.9 s apart, the first 1.6 s after the start.
-- **Warning 1.6 s before each dive:** a cry, and a dark round shadow on the water under the rider that shrinks from 3.0 m to 0.6 m radius.
+- **Warning 1.6 s before each dive:** a cry, and a small high-contrast alert on the approach side of the tray. The gull signals the attack with a bank, glide and wing flare.
 - **At the dive moment:** height below 0.30 m → miss, the gull skims over the tray with a disappointed cry. Otherwise it **lands on the tray**: 1 simit gone, it sits. At most 3 sit. A fourth one circles and leaves.
 - A sitting gull eats 1 more simit every 2.5 s, and makes the board heavier (lift −0.35 each).
 - **Throw a simit** (needs at least 2): costs 1, flies in an arc to the right side. All sitting gulls and the remaining dives of that flock chase it. With 1 simit left: refused, small wobble, no cost.
@@ -188,7 +188,7 @@ The exit follows a quadratic curve from (−11.9, 23.9) via (−16, −11) to (�
 
 ## 10. Characters and props
 
-Keep the adult rider, recognizable board silhouette, head tray and individually countable bread rings. Gulls show intention by diving, grabbing and pecking. The boat wake, current, lines and shadows must read at speed. Show a continuous trail that follows the actual turn. Hair stays inside hats. All twelve guests need clear faces. Give the gull its own place with no face behind it.
+Keep the adult rider, recognizable board silhouette, head tray and loosely stacked horizontal simit. The top HUD is the exact count. Gulls show intention by diving, grabbing and pecking. The boat wake, current, lines and shadows must read at speed. Show a continuous trail that follows the actual turn. Hair stays inside hats. All twelve guests need clear faces. Give the gull its own place with no face behind it.
 
 | Simit | Mood |
 |---|---|
@@ -229,7 +229,7 @@ Everything is made with Web Audio at run time. One master limiter. No downloads.
 
 ## 14. Interface
 
-**Look.** Like a good ferry timetable: calm, sharp, confident. Font: Bricolage Grotesque from `public/fonts/` for everything, numbers tabular. Colors: deep water #10262B, ferry white #F6F1E4, sesame #E2A545, tea #B3401E, sea #8CC7BD. Text straight on the scene with a soft dark shadow. Panels only on result, dock and pause: solid deep water at 88 %, radius 6 px, no blur effects, no gradients, no emoji, no pill-shaped badges.
+**Look.** Vintage ferry tickets in the same sunlight as the little waterfront. Preserve the simit logo. Use Bricolage Grotesque with tabular figures, deep petrol ink, cream paper, tea red and golden sesame. A two-deck ferry stamp, perforations and narrow striped edges tie the menus together. Selection uses a check and text. Keep the HUD light and clear of the action.
 
 **HUD** (nothing else during the ride):
 - Top left: 12 small simit rings. Lost ones become outlines. The last 3 pulse once.

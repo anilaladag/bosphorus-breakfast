@@ -1,12 +1,19 @@
 import copy from '../i18n/copy.json'
 
 export type Label = keyof typeof copy.en
-export const words = (lang: keyof typeof copy) =>
-  (key: Label, values?: Record<string,string | number>) =>
-    values ? copy[lang][key].replace(/\{(\w+)\}/g, (_, k) => String(values[k])) : copy[lang][key]
+export const words =
+  (lang: keyof typeof copy) =>
+  (key: Label, values?: Record<string, string | number>) =>
+    values
+      ? copy[lang][key].replace(/\{(\w+)\}/g, (_, k) => String(values[k]))
+      : copy[lang][key]
 
 export function clock(seconds: number) {
-  return Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0')
+  return (
+    Math.floor(seconds / 60) +
+    ':' +
+    String(Math.floor(seconds % 60)).padStart(2, '0')
+  )
 }
 
 export function mood(n: number): Label {

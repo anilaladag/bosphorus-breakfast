@@ -3,7 +3,8 @@ const paths = {
   play: '<path d="M6 3 21 12 6 21Z" fill="currentColor"/>',
   replay: '<path d="M4 10a8 8 0 1 1 1 6M4 4v6h6"/>',
   pause: '<path d="M8 5v14M16 5v14" stroke-width="4"/>',
-  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3q-8 9 0 18 8-9 0-18Z"/>',
+  globe:
+    '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3q-8 9 0 18 8-9 0-18Z"/>',
   on: '<path d="M3 9h4l5-5v16l-5-5H3Zm13 0q3 3 0 6m3-9q6 6 0 12"/>',
   off: '<path d="M3 9h4l5-5v16l-5-5H3Zm13 1 5 5m0-5-5 5"/>',
   close: '<path d="M5 5l14 14M19 5 5 19"/>',
@@ -22,10 +23,10 @@ export function icon(name: keyof typeof paths) {
 function bake() {
   let spiral = ''
   for (let i = 0; i < 12; i++) {
-    spiral += `<g transform="rotate(${30*i} 32 32)">
+    spiral += `<g transform="rotate(${30 * i} 32 32)">
       <path d="M25 4q11 2 12 13" fill="none" stroke="#984420" stroke-width="3"/>
       <path d="M27 4q10 1 11 11" fill="none" stroke="#f7ad49" stroke-width="2"/>
-      <g fill="#ffe2a1" transform="translate(${i%2} 0)">
+      <g fill="#ffe2a1" transform="translate(${i % 2} 0)">
         <ellipse cx="31" cy="10" rx="2.3" ry="1" transform="rotate(30 31 10)"/>
         <ellipse cx="35" cy="5.5" rx="1" ry="1.8" transform="rotate(-20 35 5.5)"/>
         <ellipse cx="30" cy="14" rx="2.1" ry="1" transform="rotate(-28 30 14)"/>
@@ -59,14 +60,20 @@ export const tea = `<svg class="tea" viewBox="0 0 64 80" aria-hidden="true">
 
 const options = {
   foil: '<path d="M29 17v12m-9 0h18" stroke="#8cc7bd" stroke-width="3"/><path fill="#f6f1e4" d="M3 13q32 3 54-6l-7 9q-17 5-44 1Z"/><path fill="#e2a545" d="M3 13q32 3 54-6l-7 4Q30 18 3 15Z"/>',
-  jetski: '<path fill="#8cc7bd" d="M2 18q11-4 19-1l11-9q14 1 24 9l-7 9H12Z"/><path fill="#f6f1e4" d="m3 20 44-2 9-3-7 9H10Z"/><path stroke="#f6f1e4" stroke-width="3" fill="none" d="m33 14-3-9h-6"/>',
-  fisherman: '<path fill="#b3401e" d="M12 20Q16 2 30 6Q46 2 48 20Z"/><rect x="9" y="17" width="42" height="10" rx="4" fill="#e76a45"/><path stroke="#f6f1e4" stroke-width="2" d="M9 21h42"/>',
-  straw: '<ellipse cx="30" cy="23" rx="28" ry="6" fill="#e2a545"/><path fill="#f8d07a" d="M14 22 18 6q12-5 24 0l4 16Z"/><path stroke="#b3401e" stroke-width="5" d="M15 18h30"/>',
+  jetski:
+    '<path fill="#8cc7bd" d="M2 18q11-4 19-1l11-9q14 1 24 9l-7 9H12Z"/><path fill="#f6f1e4" d="m3 20 44-2 9-3-7 9H10Z"/><path stroke="#f6f1e4" stroke-width="3" fill="none" d="m33 14-3-9h-6"/>',
+  fisherman:
+    '<path fill="#b3401e" d="M12 20Q16 2 30 6Q46 2 48 20Z"/><rect x="9" y="17" width="42" height="10" rx="4" fill="#e76a45"/><path stroke="#f6f1e4" stroke-width="2" d="M9 21h42"/>',
+  straw:
+    '<ellipse cx="30" cy="23" rx="28" ry="6" fill="#e2a545"/><path fill="#f8d07a" d="M14 22 18 6q12-5 24 0l4 16Z"/><path stroke="#b3401e" stroke-width="5" d="M15 18h30"/>',
   none: '<path fill="#543932" d="M10 24Q5 13 14 12q0-7 8-6Q31 1 37 6q8-1 9 7 8 5 1 12l-4-8q-11 5-25 0l-5 8Z"/><path stroke="#8cc7bd" stroke-width="3" d="M13 29 46 3"/>',
 }
 export function swatch(id: string) {
-  const color = id==='sesame' ? '#e2a545' : id==='tulip' ? '#dd5845' : '#8cc7bd'
-  const art = id in options ? options[id as keyof typeof options] :
-    `<path d="M3 10Q35 0 56 15q-13 14-53 8Z" fill="${color}" stroke="#f6f1e4" stroke-width="2"/><path d="M32 7v17m6-16v15" stroke="#f6f1e4" stroke-width="3"/>`
+  const color =
+    id === 'sesame' ? '#e2a545' : id === 'tulip' ? '#dd5845' : '#8cc7bd'
+  const art =
+    id in options
+      ? options[id as keyof typeof options]
+      : `<path d="M3 10Q35 0 56 15q-13 14-53 8Z" fill="${color}" stroke="#f6f1e4" stroke-width="2"/><path d="M32 7v17m6-16v15" stroke="#f6f1e4" stroke-width="3"/>`
   return `<svg aria-hidden="true" class="swatch" viewBox="0 0 60 32">${art}</svg>`
 }

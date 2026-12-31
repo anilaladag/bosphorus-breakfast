@@ -85,7 +85,7 @@ SPEC sections 9 to 13. The simulation is frozen. Order inside each stream is by 
 | 3 | Does the water look like water: color, glitter, foam, no tiling? |
 | 4 | Is the light warm and readable, with no black areas or washed-out sky? |
 | 5 | Does the rider look like a person, from this angle, with nothing clipping? |
-| 6 | Can I count the simit and read the gull's intention? |
+| 6 | Does the simit sit naturally, does the HUD show the count, and can I read the gull's intention? |
 | 7 | Can I see danger, current and wake without text? |
 | 8 | Does anything float, sink, flicker, intersect or repeat visibly? |
 | 9 | Is every text readable, complete and not covering the action? |
