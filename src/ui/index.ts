@@ -1,3 +1,4 @@
+import { gates } from '../sim/course'
 import type { Action, Dispatch, Frame } from '../core/frame'
 import { icon, ring, swatch, tea } from './icons'
 import { clock, headingTo, mood, words, type Label } from './format'
@@ -50,12 +51,19 @@ function opening(f: Frame, shot: number) {
   if (shot === 1)
     content = `<div class="phone">${tea}<div><strong>${t('phone.name')}</strong><br/>${t('phone.text')}</div></div>`
   if (shot === 2) content = `<h2 class="caption">${t('open.bridge')}</h2>`
-  if (shot === 3) content = '<div class="hint" role="status"></div>'
-  return `${content}${button('skip', t('open.skip'), t('open.skip'), 'skip')}`
+  if (shot === 4) return ''
+  if (shot === 3)
+    content = '<div class="route-tip">' + t('open.gates') + '</div>'
+  const next = t(shot === 3 ? 'open.launch' : 'open.next')
+  return `${content}<div class="story-actions"><span class="steps" aria-hidden="true">${[1, 2, 3].map((i) => '<i class="' + (shot === i ? 'here' : '') + '"></i>').join('')}</span>
+    ${button('next', next, (f.touch ? '' : '<kbd>SPACE</kbd>') + next + icon('play'), 'primary')}
+  </div>${button('skip', t('open.skip'), t('open.skip') + (f.touch ? '' : '<kbd>↵</kbd>'), 'skip')}`
 }
 function hud(f: Frame) {
   const t = words(f.save.lang)
   return `<div class="cargo" role="img">${('<span>' + ring + '</span>').repeat(12)}</div>
+    <div class="points"><strong></strong><small></small></div>
+    <div class="gate-flash" role="status"></div>
     <div class="compass">${icon('arrow')}<span></span></div>
     <div class="clock">${tea}<span aria-label="${t('hud.time')}" class="seconds"></span>
       <span aria-label="${t('hud.money')}" class="money">₺${f.save.money}</span>
@@ -79,6 +87,7 @@ function result(f: Frame) {
     ${n && f.s.gullsOnTray ? '<p>' + t('mood.gull') + '</p>' : ''}
     <div class="score"><strong>${ring}${t('result.simit', { n })}</strong>
     <span>${t('result.time', { time: clock(f.s.time) })}</span>${f.best ? '<b>' + t('result.best') + '</b>' : ''}</div>
+    ${f.scene ? '' : `<div class="gate-summary"><b>${t('slalom.points', { n: f.s.points })}</b> · ${t('slalom.gates', { n: f.s.gatesHit })} · ${t('slalom.record', { n: f.save.bestPoints })}</div>`}
     <p class="earned">${pay}</p>
     <div class="actions">
       ${button('restart', t('result.again'), icon('replay') + t('result.again'), 'primary')}
@@ -169,6 +178,11 @@ export function createUI(
     redraw = true,
     visible = true,
     restart = -1
+  let gateIndex = -1,
+    points: HTMLElement,
+    chain: HTMLElement,
+    flash: HTMLElement,
+    flashUntil = 0
   let count = -1,
     seconds = -1,
     metres = -1,
@@ -248,7 +262,15 @@ export function createUI(
     }
     if (!visible) return
     const shot =
-      f.phase === 'opening' ? (f.elapsed < 2.6 ? 1 : f.elapsed < 5 ? 2 : 3) : 0
+      f.phase === 'opening'
+        ? f.elapsed < 2.6
+          ? 1
+          : f.elapsed < 5
+            ? 2
+            : f.elapsed <= 6.65
+              ? 3
+              : 4
+        : 0
     if (phase !== f.phase || restart !== f.restart) {
       mode = ''
       redraw = true
@@ -304,6 +326,10 @@ export function createUI(
           : '')
       if (phase === 'ride') {
         cargo = query('.cargo')
+        gateIndex = -1
+        points = query('.points strong')
+        chain = query('.points small')
+        flash = query('.gate-flash')
         compass = query('.compass span')
         pointer = query('.compass svg')
         clockFace = query('.clock')
@@ -364,13 +390,54 @@ export function createUI(
           )
       }
     }
-    const route = s.map.route,
-      dx = route.finish[0] - s.x,
-      dz = route.finish[1] - s.z
+    const gate = gates[s.nextGate]
+    const route = s.map.route
+    if (gateIndex !== s.nextGate) {
+      const t = words(save.lang)
+      gateIndex = s.nextGate
+      metres = -1
+      points.textContent = t('slalom.points', { n: s.points })
+      chain.textContent =
+        t('slalom.gates', { n: s.gatesHit }) +
+        (s.chain > 1 ? ' · ' + t('slalom.streak', { n: s.chain }) : '')
+      compass.parentElement!.classList.toggle('aim', !!gate)
+      const hit = f.events.find(
+        (e) => e.type === 'gate' || e.type === 'missGate',
+      )
+      if (hit) {
+        flash.textContent =
+          hit.type === 'gate' ? '+' + hit.points : t('slalom.miss')
+        flash.classList.toggle('miss', hit.type === 'missGate')
+        flashUntil = f.time + 1.05
+        if (!save.reducedMotion)
+          flash.animate(
+            [
+              { opacity: 0, scale: 0.62 },
+              { opacity: 1, scale: 1.12, offset: 0.2 },
+              { opacity: 1, scale: 1, offset: 0.78 },
+              { opacity: 0, translate: '0 -12px' },
+            ],
+            { duration: 1050 },
+          )
+      }
+    }
+    if (f.time > flashUntil && flash.textContent) flash.textContent = ''
+    const dx = gate
+      ? (gate.along - s.along) * route.along[0] +
+        (gate.side - s.side) * route.left[0]
+      : route.finish[0] - s.x
+    const dz = gate
+      ? (gate.along - s.along) * route.along[1] +
+        (gate.side - s.side) * route.left[1]
+      : route.finish[1] - s.z
     const distance = Math.round(Math.hypot(dx, dz))
     if (metres !== distance) {
       metres = distance
-      compass.textContent = metres + ' m'
+      compass.textContent =
+        words(save.lang)(gate ? 'slalom.target' : 'slalom.finish') +
+        ' · ' +
+        metres +
+        ' m'
     }
     const turn = headingTo(
       dx,

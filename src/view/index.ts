@@ -1,3 +1,4 @@
+import { slalom } from './course'
 import { spray } from './spray'
 import type * as T from 'three'
 import { rider } from './rider'
@@ -13,6 +14,7 @@ export function createView(
   map: MapData,
   camera: T.PerspectiveCamera,
 ) {
+  const course = slalom(scene, map)
   const wake = spray(scene),
     ride = rider(scene),
     cam = cameras(camera, map),
@@ -37,6 +39,7 @@ export function createView(
     cam(f, yaw, snap, table)
     serve(f, table)
     props(f)
+    course(f, snap)
     birds(f.time)
   }
 }

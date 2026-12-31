@@ -85,7 +85,17 @@
     "credits.made": "Made with GPT-6.3 Astra in Codex for the 12 Days of Astra.",
     "rotate.hint": "Turn your phone sideways for the best view",
     "error.webgl": "This game needs WebGL 2. Please try a current browser.",
-    "error.load": "Something did not load. Reload the page to try again."
+    "error.load": "Something did not load. Reload the page to try again.",
+    "open.next": "Next",
+    "open.launch": "Ride",
+    "open.gates": "Ride between gold flags. Chain gates for more points!",
+    "slalom.points": "{n} pts",
+    "slalom.gates": "{n}/12 gates",
+    "slalom.record": "Best {n}",
+    "slalom.miss": "Missed gate",
+    "slalom.streak": "Streak ×{n}",
+    "slalom.target": "Gate",
+    "slalom.finish": "Pier"
   },
   "tr": {
     "app.name": "Bosphorus Breakfast",
@@ -95,7 +105,7 @@
     "phone.name": "Ortaköy kahvaltı",
     "phone.text": "Çay hazır, simitler nerede?",
     "open.bridge": "Köprü kilit.",
-    "open.skip": "Geç",
+    "open.skip": "Atla",
     "hint.rise": "Yükselmek için BOŞLUK'u basılı tut",
     "hint.riseTouch": "Yükselmek için sağ tarafı basılı tut",
     "hint.release": "Alçalmak için bırak",
@@ -173,6 +183,16 @@
     "credits.made": "12 Days of Astra için Codex'te GPT-6.3 Astra ile yapıldı.",
     "rotate.hint": "En iyi görüntü için telefonu yan çevir",
     "error.webgl": "Bu oyun WebGL 2 ister. Güncel bir tarayıcı dene.",
-    "error.load": "Bir şey yüklenemedi. Sayfayı yenileyip tekrar dene."
+    "error.load": "Bir şey yüklenemedi. Sayfayı yenileyip tekrar dene.",
+    "open.next": "Devam",
+    "open.launch": "Yola çık",
+    "open.gates": "Altın bayrakların arasından geç. Seri yap, daha çok puan kazan!",
+    "slalom.points": "{n} puan",
+    "slalom.gates": "{n}/12 kapı",
+    "slalom.record": "Rekor {n}",
+    "slalom.miss": "Kapı kaçtı",
+    "slalom.streak": "Seri ×{n}",
+    "slalom.target": "Kapı",
+    "slalom.finish": "İskele"
   }
 }

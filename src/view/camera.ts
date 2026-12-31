@@ -173,6 +173,15 @@ export function cameras(camera: T.PerspectiveCamera, map: MapData) {
       )
         distance = Math.min(distance, 2.4)
     }
+    for (const vessel of s.traffic) {
+      if (!vessel.active) continue
+      const large = vessel.kind === 'ferry'
+      if (
+        Math.abs(vessel.lane - s.along) < (large ? 12 : 6) &&
+        Math.abs(vessel.side - s.side) < (large ? 37 : 8)
+      )
+        distance = Math.min(distance, 2.4)
+    }
     // Compensate constant forward velocity so the chase distance stays fixed.
     const ahead = (2 / 11) * s.speed
     const px = followX.to(x - vx * distance + a * ahead, dt, snap || intro)

@@ -17,10 +17,6 @@ export class Hints {
   update(f: Frame) {
     const { s, save } = f
     if (f.time >= this.until) f.hint = ''
-    if (f.phase === 'opening') {
-      if (f.elapsed >= 5.5) this.show(f, 'rise')
-      return
-    }
     if (f.phase !== 'ride') return
     if (s.height > 0.7 && this.release < 0) {
       this.release = s.time

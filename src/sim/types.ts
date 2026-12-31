@@ -17,6 +17,11 @@ export interface SimOptions {
 }
 export interface SimState {
   level: ReturnType<typeof import('./economy').difficulty>
+  nextGate: number
+  chain: number
+  gatesHit: number
+  points: number
+  traffic: ReturnType<typeof import('./course').crossingTraffic>
   missed: boolean
   flocks: number
   meals: number[]
@@ -49,6 +54,8 @@ export interface SimState {
   dives: { at: number; flock: number; warned?: boolean; done: boolean }[]
 }
 export type SimEvent =
+  | { type: 'gate'; points: number }
+  | { type: 'missGate' }
   | {
       type:
         | 'gullWarn'

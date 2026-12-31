@@ -17,6 +17,7 @@ export interface Save {
   board: 'sesame' | 'tulip' | 'ferry'
   hat: 'none' | 'fisherman' | 'straw'
   hintsSeen: string[]
+  bestPoints: number
   bestSimit: number
   bestTime: number
   lang: 'en' | 'tr'
@@ -46,6 +47,7 @@ export interface Frame {
 export type Action =
   | 'start'
   | 'skip'
+  | 'next'
   | 'pause'
   | 'resume'
   | 'restart'

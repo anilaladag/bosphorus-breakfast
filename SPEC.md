@@ -47,10 +47,7 @@ The hand never rests: **hold Space to rise, let go to sink.** Too low drags in t
 
 - **boot.** Loads in the background behind a plain deep-teal screen with the name and a thin progress line. Playable in 10 s on 20 Mbit. If WebGL2 is missing, show `error.webgl` with no crash.
 - **title.** The live scene, camera slowly orbiting the cover position. Name, tagline, "Press SPACE or tap to start". Small: language, sound, credits. First input starts audio.
-- **opening.** 8.0 s, any key or tap skips it. Plays on the first run after loading the page, then never again in that session.
-  - 0.0 to 2.6 s, camera A: mansion dock against the sun. A phone card slides in at the bottom: `phone.text`, with a buzz sound.
-  - 2.6 to 5.0 s, camera B: telephoto on the bridge. Cars stand still, brake lights glow, horns. Caption `open.bridge`.
-  - 5.0 to 8.0 s, camera C: the rider glides out of the boathouse on the path in section 9.12 and turns west. The camera blends into the chase camera. `hint.rise` appears. The player takes over at 8.0 s with speed 10 m/s and height 0.
+- **opening.** Show the phone call, then the bridge jam, then the boathouse with the gate instructions. Wait on each view until the player presses Space, taps or uses Next. Keep ambient movement and sounds. Launch into the chase camera on the third advance. Enter, Escape and Skip bypass the entire opening. Retries go straight into play.
 - **ride.** Section 5 and 6. HUD visible. Pause with Esc, or automatically when the tab is hidden or the window loses focus. Resuming shows a 3-2-1 count of 0.5 s each.
 - **result.** On arrival the camera cuts to the table (camera G) in 0.6 s. The simit fly from the tray to the table one by one, 0.12 s apart, with a rising note each. Guests react by mood (section 10.6). Then the result card. On failure: 0.8 s of the empty tray and gulls flying off, then the same table with mood 0.
 - **Again** (R, Space or Enter) starts a new run in under 1.5 s from the click to moving. No scene rebuild: reset state and reuse objects.
@@ -108,6 +105,10 @@ These numbers were checked in an independent simulation: expert 81 s without dan
 
 Events are emitted by the simulation and consumed by view, sound and HUD.
 
+**Slalom.** The twelve gold gates in `src/sim/course.ts` alternate across the route and end at the approach to the fishing gap. Interpolate lateral position at each forward crossing. A pass within 9 m of centre earns 100 points plus 50 for each preceding consecutive success, limited to 300 per gate. A miss breaks the chain. No second attempt at an already crossed gate. Keep the highest score across rides, independent of simit, cash and delivery time.
+
+**Additional traffic.** Two ferries and five cabin boats move across the route. The board can hit their hulls. Their decorative foam adds no extra crest penalties. The original ferry wake rules still apply.
+
 ### 6.1 Gulls
 - A flock starts when `along` passes each flock value. Four dives, 1.9 s apart, the first 1.6 s after the start.
 - **Warning 1.6 s before each dive:** a cry, and a small high-contrast alert on the approach side of the tray. The gull signals the attack with a bank, glide and wing flare.
@@ -159,7 +160,7 @@ From run 2 on, more tables stand on the Ortaköy quay: 1 + min(4, arrivals).
 
 ## 8. Bots (used by tests, by `?scene=` and by the trailer)
 
-**Steering.** Aim at a target point. Expert: the points (1341, 0), (1386, −8), (1411, −2) in route coordinates in that order, once each is ahead, then `route.turn`, and `route.finish` when closer than 22 m to the turn. Novice: `route.turn`, then `route.finish`. Expert corrects for drift: adds `asin(clamp(k × cross / speed, −0.6, 0.6))`, where `k` is the current speed and `cross` is the part of the current across the wanted heading. Novice does not, and adds a heading error redrawn from N(0, 0.07) about every 1.2 s. Steer = clamp(6 × heading error, −1, 1).
+**Steering.** In a live run both expert and novice follow the remaining gates before using the final approach points. Expert: the points (1341, 0), (1386, −8), (1411, −2) in route coordinates in that order, once each is ahead, then `route.turn`, and `route.finish` when closer than 22 m to the turn. Novice: `route.turn`, then `route.finish`. Expert corrects for drift: adds `asin(clamp(k × cross / speed, −0.6, 0.6))`, where `k` is the current speed and `cross` is the part of the current across the wanted heading. Novice does not, and adds a heading error redrawn from N(0, 0.07) about every 1.2 s. Steer = clamp(6 × heading error, −1, 1).
 
 **Height.** Sees height and `vy` with a delay: expert 0.22 s, novice 0.42 s. Predicted = height + 0.35 × vy + N(0, 0.03 expert / 0.11 novice). Holds while predicted < goal ± 0.05 (hysteresis). Goal 0.58. During a dive warning: expert 0.12, novice 0.20 after an extra 0 to 0.65 s. From 30 m before the first crest to 14 m after the second: 0.80 (expert always, novice on even seeds).
 
@@ -234,7 +235,7 @@ Everything is made with Web Audio at run time. One master limiter. No downloads.
 **HUD** (nothing else during the ride):
 - Top left: 12 small simit rings. Lost ones become outlines. The last 3 pulse once.
 - Top right: a tea glass whose steam and color fade from 0 to 140 s, with the time below. Under it the money.
-- Finish: a small arrow at the top center pointing to the pier, with meters.
+- The arrow shows the next gate and its distance. After the last gate it points to the pier. Display points, gates hit and the streak under the simit count. Show the final score and personal record at the table.
 - Touch only: the throw button and the pause button.
 
 **Result card**, lower left, never over the table: mood line, `9 / 12 simit`, time, money earned as one line, buttons **Again** (focused), **Share**, **Dock**.
@@ -247,7 +248,7 @@ The arrow "→" is not in the font: draw it as a small line icon in the same wei
 
 ## 15. Saving
 
-`localStorage` key `bosphorus-breakfast-v1`: `{ arrivals, money, owned[], vehicle, board, hat, hintsSeen[], bestSimit, bestTime, lang, muted, quality, reducedMotion }`. Validate on load: wrong types fall back per field, money clamped to 0 to 999,999. If storage is blocked, keep it in memory. "Reset progress" in the pause menu asks once inside the game.
+`localStorage` key `bosphorus-breakfast-v1`: `{ arrivals, money, owned[], vehicle, board, hat, hintsSeen[], bestSimit, bestTime, bestPoints, lang, muted, quality, reducedMotion }`. Validate on load: wrong types fall back per field, money clamped to 0 to 999,999. If storage is blocked, keep it in memory. "Reset progress" in the pause menu asks once inside the game.
 
 ## 16. Performance
 

@@ -91,6 +91,23 @@ function obstacle(
 export function dangers(s: SimState, input: SimInput, old: number, dt: number) {
   gulls(s, input)
   const r = s.map.route
+  for (const b of s.traffic) {
+    if (!b.active || (!b.elapsed && s.along < b.lane - b.range)) continue
+    b.elapsed += dt
+    b.side += b.speed * dt
+    if (Math.abs(b.side) > 210 || s.along > b.lane + 55) {
+      b.active = false
+      continue
+    }
+    const half = b.kind === 'ferry' ? 26 : 2
+    obstacle(
+      s,
+      b.lane,
+      clamp(s.side, b.side - half, b.side + half),
+      b.kind === 'ferry' ? 6 : 1.55,
+      b.kind,
+    )
+  }
   for (const ferry of s.ferries) {
     if (!ferry.active) continue
     if (s.along >= ferry.lane - 530 || ferry.elapsed > 0) ferry.elapsed += dt

@@ -8,7 +8,12 @@ export function sharePicture(canvas: HTMLCanvasElement, f: Frame) {
   out.height = 630
   const c = out.getContext('2d')!
   const t = words(f.save.lang)
-  const line = t('share.line', { n: f.s.simit, time: clock(f.s.time) })
+  const line =
+    t('share.line', { n: f.s.simit, time: clock(f.s.time) }) +
+    ' · ' +
+    t('slalom.points', { n: f.s.points }) +
+    ' · ' +
+    t('slalom.gates', { n: f.s.gatesHit })
   const url = location.origin + location.pathname
   const ratio = Math.max(out.width / canvas.width, out.height / canvas.height)
   const w = canvas.width * ratio,
@@ -57,7 +62,12 @@ export function sharePicture(canvas: HTMLCanvasElement, f: Frame) {
 export async function share(canvas: HTMLCanvasElement, f: Frame) {
   const t = words(f.save.lang)
   const title = t('app.name')
-  const text = t('share.text', { n: f.s.simit, time: clock(f.s.time) })
+  const text =
+    t('share.text', { n: f.s.simit, time: clock(f.s.time) }) +
+    ' · ' +
+    t('slalom.points', { n: f.s.points }) +
+    ' · ' +
+    t('slalom.gates', { n: f.s.gatesHit })
   const url = location.origin + location.pathname
   const picture = sharePicture(canvas, f)
   const blob = await new Promise<Blob | null>((r) =>

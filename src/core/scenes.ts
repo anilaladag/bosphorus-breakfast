@@ -1,3 +1,4 @@
+import { gates } from '../sim/course'
 import { angle, clamp } from '../config'
 import { createSim } from '../sim/sim'
 import { position } from '../sim/dangers'
@@ -126,6 +127,13 @@ export function sceneFrame(
     ship.elapsed = clamp((s.along - ship.lane + 530) / 18.8, 0, 50)
     ship.side = ship.elapsed ? 9 * (ship.elapsed - 1) - 135 : -135
     ship.active = s.along < ship.lane + 120 && ship.side < 230
+  }
+  while (s.nextGate < gates.length && gates[s.nextGate].along <= s.along)
+    s.nextGate++
+  for (const b of s.traffic) {
+    b.elapsed = Math.max(0, (s.along - b.lane + b.range) / 18)
+    b.side += b.elapsed * b.speed
+    b.active = Math.abs(b.side) < 210 && s.along < b.lane + 55
   }
   return frame
 }

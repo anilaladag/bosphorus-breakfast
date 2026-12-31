@@ -166,3 +166,29 @@ for (const touch of [false, true]) {
     })
   })
 }
+
+test('story waits at each beat and advances once per press or tap', async ({
+  page,
+}) => {
+  await page.goto('./?lang=tr')
+  await page.waitForFunction(() => window.__READY__)
+  await page.keyboard.press('Space')
+  const next = page.locator('[data-action="next"]')
+  await expect(next).toBeVisible({ timeout: 2200 })
+  await page.waitForTimeout(2900)
+  await expect(page.locator('.phone')).toBeVisible()
+  await page.keyboard.press('Space')
+  await page.waitForTimeout(2700)
+  await expect(page.locator('.caption')).toBeVisible()
+  await next.click()
+  await page.waitForTimeout(3200)
+  expect((await state(page)).phase).toBe('opening')
+  await next.click()
+  await phase(page, 'ride')
+  await bot(page, 'expert')
+  await phase(page, 'result')
+  await expect(page.locator('.gate-summary')).toContainText('3100')
+  await page.reload()
+  await page.waitForFunction(() => window.__READY__)
+  expect((await state(page)).save.bestPoints).toBe(3100)
+})

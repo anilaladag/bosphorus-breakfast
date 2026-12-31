@@ -39,7 +39,7 @@ try {
             () => window.__GAME_DEBUG__.getState().phase === 'opening',
           )
         )
-          await page.keyboard.press('Space')
+          await page.keyboard.press('Enter')
         await page.keyboard.press('p')
         await page.waitForSelector('[data-action="resume"]')
       } else

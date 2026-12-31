@@ -19,3 +19,6 @@
 - Capture seven separate vignettes at 30 fps. The board and camera stay together through the launch orbit. Exclude the hero still's extra background ferry from the moving shot so the camera never intersects its hull. Export the music through the same offline Web Audio mix in both orientations.
 - The fourth image review follows adjustments to crest geometry, the incoming bird's clearance and the dock icons. The two underlying wave paths stay straight to match the simulation.
 - Sites is the primary and passed an anonymous playthrough. GitHub hosts the source. Pages is the fallback if Sites fails twice.
+- Play revision. A centre-line run used to require few turns. Twelve gold gates now lead toward the fishing gap. Consecutive gates award 100, 150, 200, 250, then 300 each. Missing one costs the streak only. Scoring stays separate from breakfast, cash and the existing shop balance. A personal best persists even after a lost delivery.
+- Two extra passenger ferries and five motorboats move across the player's line with physical hulls. No new wake penalties. Both automated pilots aim for the gates in hazard runs.
+- The three story shots wait for input. Space or touch advances one shot. Enter, Escape and Skip preserve the original shortcut. The game still goes directly to the water on retry.

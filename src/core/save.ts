@@ -45,6 +45,7 @@ export function readSave(
     money: Math.floor(clamp(num(o.money), 0, 999999)),
     arrivals: Math.floor(num(o.arrivals)),
     owned,
+    bestPoints: Math.floor(clamp(num(o.bestPoints), 0, 3100)),
     bestSimit: Math.min(12, Math.floor(num(o.bestSimit))),
     bestTime: num(o.bestTime),
     vehicle:
@@ -98,6 +99,7 @@ export function buy(save: Save, id: string) {
   Object.assign(save, { [slot]: id })
 }
 export function finishRun(save: Save, s: SimState) {
+  save.bestPoints = Math.max(save.bestPoints, s.points)
   const deposit = !save.arrivals && s.status === 'arrived'
   const pay = s.status === 'arrived' ? payout(deposit, s.simit, s.time) : 0
   const best =

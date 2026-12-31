@@ -69,10 +69,19 @@ try {
   assert.equal((await state()).save.lang, 'tr')
   await btn('start').tap()
   await phase('opening')
+  await page.waitForTimeout(3000)
+  await shot('story')
+  await btn('next').tap()
   await page.waitForFunction(
     () => window.__GAME_DEBUG__.getState().elapsed > 2.85,
   )
   await shot('jam')
+  await btn('next').tap()
+  await page.waitForFunction(
+    () => window.__GAME_DEBUG__.getState().elapsed >= 6.65,
+  )
+  await shot('launch')
+  await btn('next').tap()
   await phase('ride')
   await page.evaluate(
     (skip) => window.__GAME_DEBUG__.playBot('expert', skip),
@@ -104,6 +113,9 @@ try {
   const s = await state()
   console.log('Arrival', s.status, s.time, s.simit, s.save.money)
   assert.equal(s.status, 'arrived')
+  console.log('Slalom', s.points, s.gatesHit)
+  assert.equal(s.gatesHit, 12)
+  assert.equal(s.points, 3100)
   assert.equal(s.save.money, 100)
   await btn('restart').tap()
   await phase('ride')

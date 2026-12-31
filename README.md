@@ -8,6 +8,12 @@ The bridge is jammed. Twelve people in Ortaköy have poured their tea. You're on
 
 ## Deliver breakfast
 
+Read the story at your own pace. Press Space, tap the screen or use **Next** to advance one scene. Enter, Escape and **Skip** take you straight to the board.
+
+**Go for the slalom record.** Follow the gold arrow through twelve pairs of flags. The first gate earns 100 points. Each consecutive gate adds 50 to the next reward, up to 300 points per gate. All twelve in a row earn 3,100. A miss resets the streak and costs no simit. Only the first forward crossing counts. The last gate lines you up with a gap in the fishing lines. Watch for two extra passenger ferries and five crossing motorboats. The arrow switches to the pier after the last gate.
+
+[![A gull dives ahead of a gold slalom gate](docs/slalom/gulls.png)](https://bosphorus-breakfast.anilaladag.chatgpt.site/)
+
 Use short bursts of lift. Hold too long and the board breaches the surface. Let go before a gull reaches you, then climb above the two ferry wakes. Follow the arrow through the fishing lines and turn right at the mosque. Each missing ring changes the reception at the table.
 
 | Action | Keyboard | Touch |

@@ -165,6 +165,14 @@ async function launch() {
           glide(f)
         }
         return
+      case 'next':
+        if (f.phase !== 'opening') return
+        if (f.elapsed < 5) {
+          f.elapsed = f.elapsed < 2.6 ? 2.6 : 5
+          glide(f)
+        } else if (f.elapsed <= 6.65 && !save.reducedMotion) f.elapsed = 6.66
+        else ride()
+        return
       case 'ride':
       case 'skip':
       case 'restart':
@@ -224,7 +232,9 @@ async function launch() {
         return true
       }
       if (f.phase === 'opening') {
-        if (code !== 'Tab') dispatch('skip')
+        if (code === 'Space' || code === 'tap' || code === 'ArrowRight')
+          dispatch('next')
+        else if (code === 'Enter' || code === 'Escape') dispatch('skip')
         return true
       }
       if (
@@ -323,11 +333,21 @@ async function launch() {
     let alpha = 1
     f.dt = f.phase === 'pause' ? 0 : delta
     f.time += f.dt
-    f.elapsed += f.dt
     if (f.phase === 'opening') {
+      // Let the setting animate while the story waits on its reader.
+      const stop =
+        f.elapsed < 2.6
+          ? 2.55
+          : f.elapsed < 5
+            ? 4.95
+            : f.elapsed <= 6.65
+              ? 6.65
+              : 8
+      f.elapsed = Math.min(stop, f.elapsed + f.dt)
       glide(f)
       if (f.elapsed >= 8) ride()
-    } else if (f.phase === 'ride') {
+    } else f.elapsed += f.dt
+    if (f.phase === 'ride') {
       f.lift = controls.read().lift
       f.steer = controls.input.steer
       alpha = clock.tick(delta, advance)

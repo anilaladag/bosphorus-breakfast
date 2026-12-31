@@ -1,3 +1,4 @@
+import { crossingTraffic } from '../sim/course'
 import * as T from 'three'
 import { Sculpt, group, rnd, tau, matte } from './sculpt'
 import type { MapData } from '../world/mapData'
@@ -382,6 +383,61 @@ function crest() {
   water.add(g, 0x21767d)
   return water.geometry()
 }
+// Small cabin launches cross at right angles to the delivery route.
+function launchBoat(color: number) {
+  const b = new Sculpt()
+  b.loft(
+    color,
+    [
+      [-0.4, 0.71, 2.35],
+      [0.59, 1.25, 3.5],
+      [0.79, 1.2, 3.46],
+    ],
+    14,
+    0.79,
+  )
+  b.loft(
+    white,
+    [
+      [0.52, 1.26, 3.5],
+      [0.78, 1.23, 3.52],
+      [0.82, 1.1, 3.3],
+    ],
+    14,
+    0.79,
+  )
+  b.box(white, 0, 1.09, -0.33, 1.82, 0.66, 3.13)
+  b.box(glass, 0, 1.63, -0.31, 1.74, 0.64, 2.99)
+  b.box(white, 0, 2.01, -0.31, 2.12, 0.17, 3.46)
+  for (const x of [-0.88, 0.88])
+    for (const z of [-1.76, -0.74, 0.33, 1.15])
+      b.box(white, x, 1.64, z, 0.074, 0.67, 0.085)
+  b.rod(navy, [0, 2, 0], [0, 3, 0], 0.04)
+  b.box(red, 0, 2.74, -0.32, 0.04, 0.33, 0.66)
+  b.ring(red, 0, 1.21, -1.92, 0.33, 0.11, [0, 0, 0])
+  for (const side of [-1, 1]) {
+    b.stroke(foam, 0.084, [
+      [0, 0.12, 3.55],
+      [1.25 * side, 0.21, 0.52],
+      [1.84 * side, 0.15, -2.63],
+      [3 * side, 0.045, -8],
+    ])
+    for (let j = 0; j < 18; j++)
+      b.ball(
+        foam,
+        side * (0.71 + j * 0.154 + rnd(j) * 0.41),
+        0.08,
+        1 - j * 0.62,
+        0.18 + rnd(j) * 0.15,
+        0.085,
+        0.54,
+        undefined,
+        5,
+      )
+  }
+  return b.geometry()
+}
+
 export function traffic(scene: T.Scene, map: MapData) {
   const r = map.route,
     heading = Math.atan2(r.left[0], r.left[1])
@@ -429,6 +485,14 @@ export function traffic(scene: T.Scene, map: MapData) {
   }
   const master = ferry(),
     ridge = crest()
+  const launches = [red, 0x2b7d8c, gold].map(launchBoat)
+  const crossings = crossingTraffic().map((b, i) => {
+    const m =
+      b.kind === 'ferry' ? master.clone() : new T.Mesh(launches[i % 3], matte)
+    m.rotation.y = heading + (b.speed > 0 ? 0 : Math.PI)
+    scene.add(m)
+    return m
+  })
   const postcard = master.clone()
   postcard.rotation.y = -0.23
   scene.add(postcard)
@@ -460,6 +524,22 @@ export function traffic(scene: T.Scene, map: MapData) {
   return (f: Frame) => {
     const { s, time: t } = f
     let puffs = 0
+    for (let i = 0; i < crossings.length; i++) {
+      const m = crossings[i],
+        b = s.traffic[i]
+      m.visible =
+        !!b?.active &&
+        b.lane - s.along < b.range + 150 &&
+        (f.hud || !f.scene) &&
+        (f.phase === 'ride' || f.phase === 'pause' || f.phase === 'countdown')
+      if (!m.visible) continue
+      m.position.set(
+        r.start[0] + b.lane * r.along[0] + b.side * r.left[0],
+        0.075 * Math.sin(2.6 * t + i),
+        r.start[1] + b.lane * r.along[1] + b.side * r.left[1],
+      )
+      m.rotation.z = 0.024 * Math.cos(t * 2 + i)
+    }
     postcard.visible = f.scene === 'hero' && s.along < 760
     if (postcard.visible) postcard.position.set(-890, 0.24, -110 + t * 1.3)
     for (let i = 0; i < floats.length; i++) {

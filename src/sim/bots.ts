@@ -1,3 +1,4 @@
+import { gates } from './course'
 import { dt, angle, clamp, vehicles } from '../config'
 import { toRoute, currentSpeed } from '../world/route'
 import type { MapData } from '../world/mapData'
@@ -62,7 +63,11 @@ export function createBot(
       s.along >= turn.along
     )
       turned = true
-    const target = points[index] ?? (turned ? finish : turn)
+    const gate = gates[s.nextGate]
+    const target =
+      (o.hazards && kind !== 'alwaysLift' && kind !== 'neverLift' && gate) ||
+      points[index] ||
+      (turned ? finish : turn)
     const wanted = Math.atan2(target.side - s.side, target.along - s.along)
     if (s.time >= next) {
       error = novice ? 0.07 * normal() : 0

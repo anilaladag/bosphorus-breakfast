@@ -1,3 +1,4 @@
+import { crossingTraffic, passGates } from './course'
 import { difficulty } from './economy'
 import { dangers, position } from './dangers'
 import { angle, approach, clamp, vehicles } from '../config'
@@ -8,6 +9,11 @@ export function createSim(options: SimOptions, map: MapData): SimState {
   const level = difficulty(options.runNumber)
   return {
     level,
+    nextGate: 0,
+    chain: 0,
+    gatesHit: 0,
+    points: 0,
+    traffic: options.hazards ? crossingTraffic() : [],
     flocks: 0,
     meals: [],
     lastLand: 0,
@@ -94,7 +100,8 @@ export function stepSim(s: SimState, i: SimInput, dt: number): SimEvent[] {
     s.heading += clamp(angle(toward - s.heading), -0.6 * dt, 0.6 * dt)
   }
   const k = currentSpeed(s.map, s.along, s.level.core) * v.current
-  const old = s.along
+  const old = s.along,
+    oldSide = s.side
   const wind = s.options.hazards
     ? s.level.wind * v.wind * 0.707 * (0.5 + 0.5 * Math.sin(0.7 * s.time))
     : 0
@@ -104,8 +111,10 @@ export function stepSim(s: SimState, i: SimInput, dt: number): SimEvent[] {
     (s.speed * Math.cos(s.heading) + dx * r.along[0] + dz * r.along[1]) * dt
   s.side +=
     (s.speed * Math.sin(s.heading) + dx * r.left[0] + dz * r.left[1]) * dt
-  if (s.options.hazards) dangers(s, i, old, dt)
-  else position(s)
+  if (s.options.hazards) {
+    passGates(s, old, oldSide)
+    dangers(s, i, old, dt)
+  } else position(s)
   if (s.simit <= 0) {
     s.status = 'failed'
     s.simit = 0
