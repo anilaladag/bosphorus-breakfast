@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test'
+import { test, expect, type Page, type Request } from '@playwright/test'
 import type { SimState, BotKind } from '../src/sim/types'
 import type { Save } from '../src/core/frame'
 declare global {
@@ -29,6 +29,8 @@ const bot = (page: Page, kind: BotKind) =>
 const stats = (page: Page) => page.evaluate(() => window.__GAME_DEBUG__.stats())
 function observe(page: Page, base: string) {
   const errors: string[] = []
+  const redirects: Request[] = []
+  const origin = new URL(base).origin
   page.on('console', (m) => {
     if (
       m.type() === 'error' ||
@@ -45,10 +47,29 @@ function observe(page: Page, base: string) {
       errors.push(r.url())
   })
   page.on('response', (r) => {
+    // Sites routes its own browser check to a versioned script.
+    // All game assets and all local requests still require 200 or 304.
+    if (
+      origin === 'https://bosphorus-breakfast.anilaladag.chatgpt.site' &&
+      r.status() === 302 &&
+      new URL(r.url()).pathname ===
+        '/cdn-cgi/challenge-platform/scripts/jsd/main.js'
+    ) {
+      redirects.push(r.request())
+      return
+    }
     if (![200, 304].includes(r.status()) && r.url().startsWith('http'))
       errors.push(r.status() + ' ' + r.url())
   })
-  return errors
+  return async () => {
+    for (const request of redirects) {
+      const next = request.redirectedTo()
+      expect(next).toBeTruthy()
+      expect(new URL(next!.url()).origin).toBe(origin)
+      expect((await next!.response())?.status()).toBe(200)
+    }
+    expect(errors).toEqual([])
+  }
 }
 for (const touch of [false, true]) {
   test.describe(touch ? 'Turkish touch' : 'English keyboard', () => {
@@ -63,7 +84,7 @@ for (const touch of [false, true]) {
       page,
       baseURL,
     }) => {
-      const errors = observe(page, baseURL!)
+      const verifyRequests = observe(page, baseURL!)
       await page.goto('./')
       await page.waitForFunction(() => window.__READY__)
       const get = (action: string) =>
@@ -132,13 +153,13 @@ for (const touch of [false, true]) {
         (t) => window.__GAME_DEBUG__.getState().time > t,
         paused.time,
       )
-      expect(errors).toEqual([])
+      await verifyRequests()
     })
     test('opening, ride, blur, resume and ten mixed retries', async ({
       page,
       baseURL,
     }) => {
-      const errors = observe(page, baseURL!)
+      const verifyRequests = observe(page, baseURL!)
       await page.goto('./')
       await page.waitForFunction(() => window.__READY__)
       const get = (act: string) => page.locator('[data-action="' + act + '"]')
@@ -245,7 +266,7 @@ for (const touch of [false, true]) {
         )
         expect(Date.now() - start).toBeLessThan(1500)
       }
-      expect(errors).toEqual([])
+      await verifyRequests()
     })
   })
 }
