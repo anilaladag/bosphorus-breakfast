@@ -985,3 +985,10 @@ body #boot {
     top: max(88px, 13%);
   }
 }
+
+#game-ui .shop-row button:not(.equipped) .swatch {
+  filter: drop-shadow(0 1px 0 #123b43);
+}
+#game-ui .shop-row button:not(.equipped) .swatch [fill='#8cc7bd'] {
+  fill: #176668;
+}

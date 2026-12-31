@@ -325,33 +325,48 @@ function line(parent: T.Object3D, a: number, b: number) {
 }
 function crest() {
   const water = new Sculpt()
+  // Continuous swell under irregular clusters of breaking foam.
+  const crestHeight = (z: number) =>
+    0.515 +
+    0.127 * Math.sin(z * 0.47) +
+    0.073 * Math.sin(z * 1.23) +
+    0.062 * Math.cos(z * 0.18)
+  const crestX = (z: number) =>
+    0.43 * Math.sin(z * 0.411) +
+    0.28 * Math.sin(z * 0.19) +
+    0.18 * Math.cos(z * 0.91)
   for (let j = 0; j < 120; j++) {
-    const z = j * 2 - 120,
-      h = 0.5 + 0.11 * Math.sin(z * 0.79) + 0.123 * rnd(j),
-      offset = 0.53 * Math.sin(z * 0.411)
+    const z = j * 2 - 120 + 0.95 * (rnd(53 * j) - 0.5)
+    const h = crestHeight(z)
+    const offset = crestX(z)
     water.ball(
-      0xbde9dc,
-      offset + rnd(j * 8) * 0.4,
-      h,
+      0x99dacc,
+      offset,
+      h - 0.04,
       z,
-      0.47 + 0.46 * rnd(j * 3),
-      0.158,
-      1.468,
-      [0, 0.07, 0],
+      0.39 + 0.36 * rnd(j * 3),
+      0.124,
+      0.94 + 0.78 * rnd(9 * j),
+      [0, 0.12 * Math.sin(z * 0.411), 0],
       6,
     )
-    for (let i = 0; i < 3; i++)
+    const density = 1 + Math.floor(5 * rnd(j * 13 + 11))
+    for (let i = 0; i < density; i++) {
+      const k = j * 17 + i
+      const u = z + 2.6 * rnd(k + 5) - 1.3
+      const width = 0.11 + 0.31 * rnd(5 * k)
       water.ball(
         foam,
-        offset + 0.7 - 1.5 * rnd(j + i),
-        h + 0.056 + 0.21 * rnd(i - j),
-        z + rnd(j + i * 5),
-        0.21,
-        0.1,
-        0.58,
+        crestX(u) + 0.53 - 1.13 * rnd(k + 3),
+        crestHeight(u) + 0.043 + 0.13 * rnd(k),
+        u,
+        width,
+        0.082 + 0.083 * rnd(k * 7),
+        width * (1.18 + 1.8 * rnd(11 * k)),
         undefined,
         5,
       )
+    }
   }
   const g = new T.PlaneGeometry(4, 240, 10, 120)
   g.rotateX(-Math.PI / 2)
@@ -359,9 +374,8 @@ function crest() {
   for (let i = 0; i < p.count; i++)
     p.setXYZ(
       i,
-      p.getX(i) + 0.53 * Math.sin(p.getZ(i) * 0.411),
-      (0.546 + 0.11 * Math.sin(p.getZ(i) * 0.79)) *
-        Math.cos((p.getX(i) * Math.PI) / 4) ** 2,
+      p.getX(i) + crestX(p.getZ(i)),
+      crestHeight(p.getZ(i)) * Math.cos((p.getX(i) * Math.PI) / 4) ** 2,
       p.getZ(i),
     )
   g.computeVertexNormals()
@@ -446,7 +460,7 @@ export function traffic(scene: T.Scene, map: MapData) {
   return (f: Frame) => {
     const { s, time: t } = f
     let puffs = 0
-    postcard.visible = f.scene === 'hero'
+    postcard.visible = f.scene === 'hero' && s.along < 760
     if (postcard.visible) postcard.position.set(-890, 0.24, -110 + t * 1.3)
     for (let i = 0; i < floats.length; i++) {
       const m = floats[i]
@@ -482,7 +496,12 @@ export function traffic(scene: T.Scene, map: MapData) {
           !!ferry && Math.abs(ferry.lane - s.along) < 225 && ferry.side > 30
         if (!wave.visible) continue
         const p = toWorld(map, ferry.lane - 15 + j * 30, 0)
-        wave.position.set(p.x, 0.028 * Math.sin(t * 4), p.z)
+        const drift = 2.8 * Math.sin(t * 0.48 + i) + j * 11
+        wave.position.set(
+          p.x + r.left[0] * drift,
+          0.028 * Math.sin(t * 4 + j),
+          p.z + r.left[1] * drift,
+        )
         wave.scale.y = clamp((ferry.side - 30) / 18, 0, 1)
       }
     }

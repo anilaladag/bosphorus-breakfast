@@ -542,7 +542,7 @@ export function rider(scene: T.Scene) {
     const jet = save.vehicle === 'jetski',
       dock = f.phase === 'dock'
     const hero = f.scene === 'hero',
-      close = hero || f.scene === 'gulls'
+      close = hero || (f.scene === 'gulls' && f.dt === 0)
     const x = s.x,
       z = s.z,
       alt = dock ? 0.015 : s.height

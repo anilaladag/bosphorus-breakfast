@@ -26,10 +26,10 @@ export function warning(parent: T.Group) {
     ctx.closePath()
   }
   bang()
-  ctx.lineWidth = 22
+  ctx.lineWidth = 26
   ctx.strokeStyle = '#20283f'
   ctx.stroke()
-  ctx.lineWidth = 12
+  ctx.lineWidth = 14
   ctx.strokeStyle = '#fff6dc'
   ctx.stroke()
   ctx.fillStyle = '#ff3918'

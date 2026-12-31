@@ -138,7 +138,7 @@ export function cameras(camera: T.PerspectiveCamera, map: MapData) {
         3.27,
         z - b * 3.9 + a * 1.15,
         x + a * 3.55,
-        0.89,
+        1.39,
         z + b * 3.55,
         portrait ? 76 : 56,
       )
@@ -198,10 +198,13 @@ export function cameras(camera: T.PerspectiveCamera, map: MapData) {
         mix(1.39, eye.y, u),
         mix(z - 11 + slide * 7.8, eye.z, u) - Math.sin(Math.PI * u) * 3.9,
       )
+      // Aim through the rider for the entire orbit. Blending two look-at
+      // points directly would sweep the board out of frame mid-turn.
+      const lookAhead = (12 * u) / distance
       target.set(
-        mix(x, target.x, u),
-        mix(1.23, target.y, u),
-        mix(z, target.z, u),
+        x + (x - eye.x) * lookAhead,
+        mix(1.23, target.y, u) - 1.35 * Math.sin(Math.PI * u),
+        z + (z - eye.z) * lookAhead,
       )
       fov = mix(53, fov, u)
     }

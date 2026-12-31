@@ -15,7 +15,8 @@ import { loadMap } from './world/mapData'
 import { createWorld } from './world'
 import { createView } from './view'
 import { createUI } from './ui'
-import { createSound } from './audio'
+import { trailerFrame } from './core/trailer'
+import { createSound, renderMusic } from './audio'
 import copy from './i18n/copy.json'
 
 const params = new URLSearchParams(location.search)
@@ -376,7 +377,13 @@ async function launch() {
     draw()
     ready(true)
   }
+  const exportMode = sceneName === 'trailer'
+  function setFrame(index: number) {
+    Object.assign(f, trailerFrame(index, map, save))
+    draw()
+  }
   const debug = {
+    ...(exportMode ? { setFrame, renderMusic } : {}),
     getState: () => {
       const { map: _, ...state } = f.s
       return {
@@ -430,11 +437,12 @@ async function launch() {
   hidden.forEach((o) => (o.visible = false))
   culled.forEach((o) => (o.frustumCulled = true))
   document.body.prepend(canvas)
-  draw()
+  if (exportMode) setFrame(0)
+  else draw()
   await document.fonts.ready
   boot.remove()
   ready(true)
-  requestAnimationFrame(animate)
+  if (!exportMode) requestAnimationFrame(animate)
 }
 launch().catch((e) => {
   boot.textContent = copy[save.lang]['error.load']

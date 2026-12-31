@@ -1,0 +1,70 @@
+# Bosphorus Breakfast
+
+[![A tray of simit passes Ortaköy Mosque](public/cover.jpg)](https://bosphorus-breakfast.anilaladag.chatgpt.site/)
+
+[Play in English or Turkish](https://bosphorus-breakfast.anilaladag.chatgpt.site/) · [Watch the trailer](media/trailer.mp4) · [Vertical trailer](media/trailer-vertical.mp4)
+
+The bridge is jammed. Twelve people in Ortaköy have poured their tea. You're on the Asian shore with a tray of sesame bread, an electric hydrofoil and a very bad idea.
+
+## Deliver breakfast
+
+Use short bursts of lift. Hold too long and the board breaches the surface. Let go before a gull reaches you, then climb above the two ferry wakes. Follow the arrow through the fishing lines and turn right at the mosque. Each missing ring changes the reception at the table.
+
+| Action | Keyboard | Touch |
+| --- | --- | --- |
+| Start or rise | Space, W or ↑ to rise. Space starts the game | Tap to start. Hold the right half to rise |
+| Settle | Release | Lift your right thumb |
+| Steer | A / D or ← / → | Drag horizontally on the left |
+| Distract gulls | E or F costs one simit | Tap the round simit button |
+| Escape fishing line | Tap Space four times | Tap the right side four times |
+| Pause | P or Escape | Pause button |
+| Restart or mute | R or M | Pause menu |
+
+Switch language from the title or pause menu. Earn lira for deliveries and spend it at the dock. Purchases, records and preferences stay in this browser. The game also runs with storage blocked, but progress then lasts only for the current session.
+
+## Inside the game
+
+- Real coastline, hills, bridge and 1,161 buildings from OpenStreetMap. Elevation comes from Mapzen. Building heights, benches and shop details are estimates. The mansion and its breakfast party are fictional.
+- Deterministic 120 Hz simulation, balanced by bots. A fixed seed and the same inputs give the same crossing across rendering speeds.
+- Three.js draws the miniature waterfront. Reflections, shoreline foliage and traffic share a small rendering budget. The sea trail samples the board's actual turns. A gesture unlocks locally served music and synthesized sound effects.
+- [Rendering research](docs/RENDERING.md) · [Decisions](DECISIONS.md) · [Performance](docs/PERFORMANCE.md) · [Visual review](docs/CRITIQUE.md) · [Screenshots](screenshots/)
+
+## Run locally
+
+Use Node.js 22.12 or newer and npm. Development and tests used Node.js 26.
+
+```sh
+npm ci
+npx playwright install chromium
+npm run dev
+```
+
+For the production version run the following from the project root. The browser tests start a preview server if needed.
+
+```sh
+npm test
+npm run build
+npm run e2e
+npm run preview -- --port 4173
+```
+
+With that preview running, open `http://localhost:4173/?scene=hero&lang=tr`. Other useful scene names are `gulls`, `turn`, `cover` and `table12`. In a second terminal, run these checks or render both videos. The exporter uses the bundled FFmpeg binary and the game's offline audio renderer.
+
+```sh
+node scripts/capture.mjs screenshots
+node scripts/layout.mjs
+node scripts/measure.mjs
+node scripts/trailer.mjs
+node scripts/trailer.mjs --vertical
+```
+
+The built site is static. Serve the contents of `dist/` over HTTP or HTTPS. The production game loads its assets from its own origin. WebGL 2 is required.
+
+## Credits
+
+Map data © OpenStreetMap contributors<br>
+Elevation: Mapzen Terrain Tiles / AWS Open Data<br>
+Procedural clay set. Music by Voyager. Font: Bricolage Grotesque (OFL).<br>
+Made with GPT-6.3 Astra in Codex for the 12 Days of Astra.
+
+[Code license](LICENSE) · [Asset notices](NOTICE.md) · [Build prompt](PROMPTS.md)

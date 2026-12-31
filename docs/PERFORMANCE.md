@@ -4,13 +4,13 @@ Tested with Chromium on ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecifie
 
 | Mode | Scene | Calls | Triangles | MiB | FPS | p90 ms |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| high 1920×1080 | hero | 124 | 605141 | 165 | 60.0 | 16.7 |
+| high 1920×1080 | hero | 124 | 605621 | 165 | 60.0 | 16.7 |
 | high 1920×1080 | bridge | 108 | 527581 | 165 | 60.0 | 16.7 |
 | high 1920×1080 | turn | 214 | 730461 | 165 | 60.0 | 16.7 |
 | high 1920×1080 | table12 | 238 | 768023 | 165 | 60.0 | 16.7 |
-| smooth 844×390 | hero | 112 | 539669 | 41 | 60.0 | 16.7 |
+| smooth 844×390 | hero | 112 | 540149 | 41 | 60.0 | 16.7 |
 | smooth 844×390 | bridge | 96 | 475999 | 41 | 60.0 | 16.7 |
 | smooth 844×390 | turn | 186 | 617729 | 41 | 60.0 | 16.7 |
 | smooth 844×390 | table12 | 221 | 628371 | 41 | 60.0 | 16.7 |
 
-With 35 ms latency and a 20 Mbit/s limit the high-quality title was ready in 762 ms. Music loads separately on interaction. Run `node scripts/measure.mjs` against the preview server to reproduce.
+With 35 ms latency and a 20 Mbit/s limit the high-quality title was ready in 785 ms. Music loads separately on interaction. Run `node scripts/measure.mjs` against the preview server to reproduce.

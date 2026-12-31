@@ -15,3 +15,7 @@
 - Daylight revision. Keep the third concept's miniature proportions and replace the yellow cast with a blue sky, a limited reflection of the city and a warm rim on the characters. Flat overlapping simit keep the rider's silhouette clear. The HUD is the count.
 - A young adult rider with freckles, a smaller nose and an open smile carries the tray. A banking gull brakes toward the tray. A red exclamation mark on its approach side replaces the oversized warning shadow. Keep the simulation and the timing unchanged.
 - Model all menu controls on cream ferry tickets with a custom two-deck ferry stamp. Give equipped items a check, affordable items an amber border and unaffordable items a dashed edge with the amount missing. Retain all existing text, actions and the logo.
+- The usage interruption paused the work. The later request to continue resumes the remaining active time. All project records stay inside this folder.
+- Capture seven separate vignettes at 30 fps. The board and camera stay together through the launch orbit. Exclude the hero still's extra background ferry from the moving shot so the camera never intersects its hull. Export the music through the same offline Web Audio mix in both orientations.
+- The fourth image review follows adjustments to crest geometry, the incoming bird's clearance and the dock icons. The two underlying wave paths stay straight to match the simulation.
+- Sites is the primary and passed an anonymous playthrough. GitHub hosts the source. Pages is the fallback if Sites fails twice.
