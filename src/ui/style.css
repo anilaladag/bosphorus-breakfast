@@ -1304,3 +1304,237 @@ body #boot {
     right: 14px;
   }
 }
+
+/* The pocket guide shares the ferry ticket's paper, ink and perforations. */
+#game-ui .title-actions {
+  display: grid;
+  width: max-content;
+  gap: max(12px, 0.17em);
+}
+#game-ui .title-actions .start {
+  justify-content: space-between;
+}
+#game-ui .guide-link {
+  font-weight: 800;
+  white-space: nowrap;
+}
+#game-ui .intro .guide-link {
+  background: var(--print);
+  color: var(--paper);
+  border: 2px solid var(--paper);
+  border-radius: 10px;
+  font-size: max(var(--small), 0.211em);
+  box-shadow:
+    0 3px var(--ink),
+    0 5px 12px #0a1d4540;
+  text-shadow: none;
+}
+#game-ui .intro .guide-link .icon {
+  color: var(--mint);
+}
+#game-ui .intro .guide-link:hover {
+  background: #18549f;
+}
+#game-ui .pause .guide-link {
+  font-size: var(--small);
+  padding-inline: 0.56em;
+}
+#game-ui .guide-backdrop {
+  position: absolute;
+  inset: 0;
+  background: #05193877;
+  pointer-events: auto;
+}
+#game-ui .panel.guide {
+  width: min(46em, 96vw);
+  padding: 1.15em 1.45em 1.25em;
+  font-size: clamp(16px, 2.1vmin, 22px);
+}
+#game-ui .guide h2,
+#game-ui #guide-goal,
+#game-ui .guide-footer span {
+  display: flex;
+  align-items: center;
+  gap: 0.52em;
+}
+#game-ui .guide h2 .icon {
+  color: var(--coral);
+  width: 1em;
+  height: 1em;
+}
+#game-ui .guide [data-action='dismiss'] {
+  padding: 0;
+  border-radius: 50%;
+}
+#game-ui #guide-goal {
+  font-size: 1.08em;
+  font-weight: 800;
+  margin: 0.34em 0 0.85em;
+  color: var(--accent);
+}
+#game-ui #guide-goal .simit {
+  width: 1.46em;
+  height: 1.46em;
+}
+#game-ui .lesson {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.3em;
+  padding: 0.9em 0;
+  border-block: 2px dashed var(--rule);
+  line-height: 1.26;
+}
+#game-ui .lesson ul {
+  list-style: none;
+  display: grid;
+  margin: 0;
+  padding: 0;
+  gap: 0.75em;
+  align-content: space-evenly;
+}
+#game-ui .lesson li {
+  display: flex;
+  gap: 0.72em;
+  align-items: center;
+}
+#game-ui .lesson b {
+  flex: none;
+  width: 4.9em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3em;
+}
+#game-ui .lesson kbd,
+#game-ui .guide-footer kbd {
+  border: 0;
+  box-shadow: 0 2px var(--ink);
+  background: var(--print);
+  font-weight: 800;
+  color: white;
+  min-width: 1.98em;
+  text-align: center;
+  padding: 0.32em 0.46em;
+}
+#game-ui .lesson b svg {
+  width: 3.3em;
+}
+#game-ui .lesson b .icon {
+  background: var(--coral);
+  color: white;
+  padding: 0.32em;
+  transform: rotate(-12deg);
+  border-radius: 50%;
+  width: 2.3em;
+  height: 2.3em;
+}
+#game-ui .lesson .tips {
+  padding: 0.84em 0.75em;
+  border-radius: 12px;
+  background: #e1f2ff;
+}
+#game-ui .tips svg {
+  width: 3.4em;
+  flex: none;
+}
+#game-ui .guide-footer {
+  margin-top: 0.9em;
+}
+#game-ui .guide-footer span {
+  font-size: 0.91em;
+}
+#game-ui .guide-footer .primary {
+  min-width: 9em;
+}
+@media (max-height: 540px), (max-width: 740px) {
+  #game-ui .panel.guide {
+    padding: 10px 16px 13px;
+    font-size: 14px;
+    width: min(53em, 96vw);
+  }
+  #game-ui .lesson {
+    padding: 0.6em 0;
+    gap: 0.68em;
+  }
+  #game-ui .lesson ul {
+    gap: 0.48em;
+  }
+  #game-ui .lesson b {
+    width: 4.5em;
+  }
+  #game-ui .lesson b svg {
+    width: 2.85em;
+  }
+  #game-ui .lesson .tips {
+    padding: 0.55em;
+  }
+  #game-ui .lesson li {
+    gap: 0.53em;
+  }
+  #game-ui .tips svg {
+    width: 2.86em;
+  }
+  #game-ui #guide-goal {
+    margin: 0 0 0.5em;
+  }
+  #game-ui .guide-footer {
+    margin-top: 0.5em;
+  }
+}
+@media (max-width: 550px) {
+  #game-ui .lesson {
+    grid-template-columns: 1fr;
+    gap: 1em;
+  }
+  #game-ui .lesson ul {
+    gap: 0.72em;
+  }
+  #game-ui .guide h2,
+  #game-ui .pause h2 {
+    font-size: 1.38em;
+  }
+  #game-ui .guide-footer .primary {
+    min-width: 7.4em;
+  }
+}
+@media (max-height: 355px) and (orientation: landscape) {
+  #game-ui .panel.guide {
+    font-size: 13px;
+    padding: 7px 12px 9px;
+  }
+  #game-ui .guide h2 {
+    font-size: 1.25em;
+  }
+  #game-ui .lesson {
+    padding: 0.36em 0;
+    line-height: 1.13;
+  }
+  #game-ui .lesson ul {
+    gap: 0.23em;
+  }
+  #game-ui .guide-footer {
+    margin-top: 0.3em;
+  }
+  #game-ui .lesson b svg {
+    width: 2.35em;
+  }
+}
+@media (orientation: portrait) and (max-height: 700px) {
+  #game-ui .intro {
+    top: 78px;
+    font-size: min(12vw, 7.1vh);
+  }
+  #game-ui .intro p {
+    margin: 0.8em 0;
+    font-size: 13px;
+  }
+  #game-ui .title-actions {
+    gap: 9px;
+  }
+}
+@media (max-height: 350px) and (orientation: landscape) {
+  #game-ui.touch .tools {
+    top: 7px;
+    bottom: auto;
+  }
+}

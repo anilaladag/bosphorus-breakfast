@@ -59,6 +59,81 @@ for (const touch of [false, true]) {
       hasTouch: touch,
       locale: touch ? 'tr-TR' : 'en-US',
     })
+    test('how to play uses the right controls and preserves a paused ride', async ({
+      page,
+      baseURL,
+    }) => {
+      const errors = observe(page, baseURL!)
+      await page.goto('./')
+      await page.waitForFunction(() => window.__READY__)
+      const get = (action: string) =>
+        page.locator('[data-action="' + action + '"]')
+      const dialog = page.getByRole('dialog')
+      const choose = async (action: string) =>
+        touch ? get(action).tap() : get(action).click()
+      await expect(get('guide')).toHaveText(
+        touch ? 'Nasıl oynanır?' : 'How to play',
+        { timeout: 2500 },
+      )
+      if (touch) await choose('guide')
+      else {
+        await get('guide').focus()
+        await page.keyboard.press('Enter')
+      }
+      await expect(dialog).toBeVisible()
+      await expect(dialog).toContainText(touch ? 'Sağ tarafta' : 'SPACE')
+      await expect(dialog).toContainText('Ortaköy')
+      await expect(dialog).toContainText('4')
+      expect((await state(page)).phase).toBe('title')
+      if (touch) {
+        for (const [width, height] of [
+          [320, 568],
+          [568, 320],
+          [844, 390],
+        ]) {
+          await page.setViewportSize({ width, height })
+          expect(
+            await dialog.evaluate(
+              (el) =>
+                el.scrollHeight <= el.clientHeight + 1 &&
+                el.scrollWidth <= el.clientWidth + 1,
+            ),
+          ).toBe(true)
+        }
+        await choose('dismiss')
+      } else {
+        await page.keyboard.press('Tab')
+        await expect(get('dismiss')).toBeFocused()
+        await page.keyboard.press('Escape')
+      }
+      await expect(dialog).not.toBeVisible()
+      await expect(get('guide')).toBeFocused()
+      await choose('guide')
+      await choose('start')
+      await phase(page, 'opening')
+      await choose('skip')
+      await phase(page, 'ride')
+      if (touch) await choose('pause')
+      else await page.keyboard.press('p')
+      await phase(page, 'pause')
+      const paused = await state(page)
+      await choose('guide')
+      await expect(dialog).toBeVisible()
+      await page.keyboard.press('r')
+      await page.keyboard.press('p')
+      await expect(dialog).toBeVisible()
+      await choose('dismiss')
+      await expect(get('guide')).toBeVisible()
+      expect((await state(page)).time).toBe(paused.time)
+      await choose('guide')
+      await choose('resume')
+      await phase(page, 'ride')
+      await page.waitForFunction(
+        (t) => window.__GAME_DEBUG__.getState().time > t,
+        paused.time,
+      )
+      expect(errors).toEqual([])
+    })
     test('opening, ride, blur, resume and ten mixed retries', async ({
       page,
       baseURL,

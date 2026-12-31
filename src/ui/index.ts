@@ -1,3 +1,4 @@
+import { instructions } from './guide'
 import { shooDelay, diveLead } from '../config'
 import { gaugeUI } from './guidance'
 import { gates } from '../sim/course'
@@ -8,8 +9,8 @@ import { share } from './share'
 import './style.css'
 import { stamp } from './ticket'
 
-type Click = Action | 'share' | 'credits' | 'dismiss' | 'confirm'
-type Overlay = 'credits' | 'confirm' | ''
+type Click = Action | 'guide' | 'share' | 'credits' | 'dismiss' | 'confirm'
+type Overlay = 'guide' | 'credits' | 'confirm' | ''
 function button(
   action: Click,
   label: string,
@@ -19,6 +20,16 @@ function button(
 ) {
   return `<button type="button" class="${css}" aria-label="${label}" data-action="${action}" ${extra}>${content}</button>`
 }
+function guideButton(f: Frame) {
+  const label = words(f.save.lang)('guide.title')
+  return button(
+    'guide',
+    label,
+    icon('book') + label,
+    'guide-link',
+    'aria-haspopup="dialog"',
+  )
+}
 function title(f: Frame) {
   const t = words(f.save.lang)
   const start = t(f.touch ? 'title.startTouch' : 'title.start')
@@ -27,7 +38,7 @@ function title(f: Frame) {
   return `<main class="intro">
     <h1>${word}<br/><span class="gold">${last}</span></h1>
     <p>${t('title.tagline')}</p>
-    ${button('start', start, '<span class="stub">' + icon('play') + '</span>' + start + stamp, 'primary start')}
+    <div class="title-actions">${button('start', start, '<span class="stub">' + icon('play') + '</span>' + start + stamp, 'primary start')}${guideButton(f)}</div>
   </main>
   <nav class="tools">
     ${button('language', t('pause.language'), icon('globe') + t('pause.language'))}
@@ -37,6 +48,16 @@ function title(f: Frame) {
 }
 function overlay(f: Frame, mode: Overlay) {
   const t = words(f.save.lang)
+  if (mode === 'guide') {
+    const paused = f.phase === 'pause'
+    const play = t(paused ? 'pause.resume' : 'guide.start')
+    return `<div class="guide-backdrop"><section role="dialog" aria-modal="true" aria-labelledby="guide-title" aria-describedby="guide-goal" class="panel center guide">
+      <div class="pair"><h2 id="guide-title">${icon('book')}${t('guide.title')}</h2>${button('dismiss', t('guide.close'), icon('close'))}</div>
+      <div id="guide-goal">${ring}${t('guide.goal')}</div>
+      ${instructions(f.save.lang, f.touch)}
+      <div class="pair guide-footer"><span>${f.touch ? icon('pause') : '<kbd>Esc</kbd>'}${t('guide.pause')}</span>${button(paused ? 'resume' : 'start', play, icon('play') + play, 'primary')}</div>
+    </section></div>`
+  }
   if (mode === 'credits')
     return `<section role="dialog" aria-modal="true" aria-labelledby="credits-title" class="panel center credits">
     <div class="pair"><h2 id="credits-title">${t('credits.title')}</h2>${button('dismiss', t('credits.title'), icon('close'))}</div>
@@ -106,7 +127,7 @@ function pause(f: Frame) {
   const t = words(f.save.lang)
   const s = f.save
   return `<section class="panel center pause">
-    <div class="pair"><h2>${t('pause.title')}</h2>${stamp}</div>
+    <div class="pair"><h2>${t('pause.title')}</h2>${guideButton(f)}</div>
     <div class="actions">
       ${button('resume', t('pause.resume'), icon('play') + t('pause.resume'), 'primary')}
       ${button('restart', t('pause.restart'), icon('replay') + t('pause.restart'))}
@@ -209,12 +230,14 @@ export function createUI(
   function activate(action: Click, id?: string) {
     focus = ''
     switch (action) {
+      case 'guide':
       case 'credits':
       case 'confirm':
         mode = action
         redraw = true
         break
       case 'dismiss':
+        if (mode === 'guide') focus = '[data-action="guide"]'
         mode = ''
         redraw = true
         break
@@ -250,6 +273,13 @@ export function createUI(
     (e) => {
       if (!mode) return
       e.stopImmediatePropagation()
+      if (mode === 'guide' && e.code === 'Tab') {
+        e.preventDefault()
+        const close = query('[data-action="dismiss"]')
+        const next =
+          document.activeElement === close ? query('.primary') : close
+        next.focus()
+      }
       if (e.code === 'Escape') {
         e.preventDefault()
         activate('dismiss')

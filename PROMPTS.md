@@ -40,6 +40,8 @@ The player asked for modern music, a unified art direction, three visual trials 
 
 Later requests added twelve slalom gates, more boats, a story that waits for a tap or key, guests at the extra café tables and clearer feedback on height. The player wanted a surprise submarine, widening V-shaped ferry wakes, a fresh interface palette and a rider who balances the tray without holding it. Saving every simit became a design rule for the new hand gesture.
 
+The player asked for a simple tutorial accessible from the menus.
+
 ## Decisions during development
 
 I compared ink, folded paper and clay concepts for the rider and the breakfast table. The clay miniature made the gull's theft and the deadpan guests easiest to read. I built articulated characters, a blue procedural sky, moving reflections, contact shading and ferry-ticket controls. I kept the HUD as the authoritative simit count. The tray shows a loose stack. A short red signal warns of an incoming gull.

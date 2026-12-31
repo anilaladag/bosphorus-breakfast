@@ -8,6 +8,8 @@ The bridge is jammed. Twelve people in Ortaköy have poured their tea. You're on
 
 ## Deliver breakfast
 
+Open **How to play** from the title screen or pause menu. See the [keyboard guide](docs/controls/keyboard-en.png) or [touch guide](docs/controls/touch-tr.png). The guide stays open until you close it, start or resume. Press Esc to return to the menu.
+
 Read the story at your own pace. Press Space, tap the screen or use **Next** to advance one scene. Enter, Escape and **Skip** take you straight to the board.
 
 **Go for the slalom record.** Follow the gold arrow through twelve pairs of flags. The first gate earns 100 points. Each consecutive gate adds 50 to the next reward, up to 300 points per gate. All twelve in a row earn 3,100. A miss resets the streak and costs no simit. Only the first forward crossing counts. The last gate lines you up with a gap in the fishing lines. Watch for two extra passenger ferries and five crossing motorboats. The arrow switches to the pier after the last gate.
