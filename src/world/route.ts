@@ -22,21 +22,46 @@ export function currentSpeed({ route: r }: MapData, a: number, core: number) {
   }
   return 1
 }
-export function onLand(map: MapData, x: number, z: number) {
-  for (const poly of Object.values(map.land)) {
-    let hit = false
+// The map is immutable. Index edge numbers by 64-metre strips once so
+// both the height grid and the 120 Hz simulation test only nearby edges.
+const strips = new WeakMap<number[][], Map<number, number[]>>()
+const empty: readonly number[] = []
+export function shoreEdges(poly: number[][], z: number): readonly number[] {
+  let rows = strips.get(poly)
+  if (!rows) {
+    rows = new Map<number, number[]>()
     for (let i = 1; i < poly.length; i++) {
-      const a = poly[i - 1],
-        b = poly[i]
-      if (
-        a[1] > z !== b[1] > z &&
-        x < ((b[0] - a[0]) * (z - a[1])) / (b[1] - a[1]) + a[0]
-      )
-        hit = !hit
+      const a = poly[i - 1][1],
+        b = poly[i][1]
+      if (a === b) continue
+      const end = Math.floor(Math.max(a, b) / 64)
+      for (let row = Math.floor(Math.min(a, b) / 64); row <= end; row++) {
+        let list = rows.get(row)
+        if (!list) rows.set(row, (list = []))
+        list.push(i)
+      }
     }
-    if (hit) return true
+    strips.set(poly, rows)
   }
-  return false
+  return rows.get(Math.floor(z / 64)) ?? empty
+}
+export function onLand(map: MapData, x: number, z: number) {
+  return inside(map.land.asia, x, z) || inside(map.land.europe, x, z)
+}
+function inside(poly: number[][], x: number, z: number) {
+  let hit = false
+  const edges = shoreEdges(poly, z)
+  for (let j = 0; j < edges.length; j++) {
+    const i = edges[j]
+    const a = poly[i - 1],
+      b = poly[i]
+    if (
+      a[1] > z !== b[1] > z &&
+      x < ((b[0] - a[0]) * (z - a[1])) / (b[1] - a[1]) + a[0]
+    )
+      hit = !hit
+  }
+  return hit
 }
 export function exitPath(t: number) {
   const u = 1 - t

@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { estimateMiB } from './core/memory'
 import { studio } from './core/studio'
+import { FrameBudget, renderScale } from './core/performance'
 import { FixedClock } from './core/clock'
 import { Controls } from './core/controls'
 import { Hints } from './core/hints'
@@ -65,17 +66,30 @@ async function launch() {
   const renderSet = studio(renderer)
   const audio = createSound()
   const cycle: Quality[] = ['high', 'balanced', 'smooth']
+  const budget = new FrameBudget()
+  let manualQuality =
+    quality === 'high' || quality === 'balanced' || quality === 'smooth'
+  let pausedFrame = false
+  let cssWidth = 0,
+    cssHeight = 0
   const resize = () => {
+    pausedFrame = false
+    budget.reset()
     camera.aspect = innerWidth / innerHeight
     camera.updateProjectionMatrix()
-    renderer.setPixelRatio(
-      Math.min(
-        devicePixelRatio,
-        Math.sqrt(3200000 / (innerWidth * innerHeight)),
-        { high: 2, balanced: 1.5, smooth: 1 }[save.quality],
-      ),
+    const ratio = renderScale(
+      innerWidth,
+      innerHeight,
+      devicePixelRatio,
+      save.quality,
     )
-    renderer.setSize(innerWidth, innerHeight)
+    if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio)
+    // setPixelRatio already resizes the backing buffer at the current CSS size.
+    if (cssWidth !== innerWidth || cssHeight !== innerHeight) {
+      cssWidth = innerWidth
+      cssHeight = innerHeight
+      renderer.setSize(cssWidth, cssHeight)
+    }
   }
   resize()
   const clock = new FixedClock()
@@ -85,9 +99,7 @@ async function launch() {
     started = false,
     autopilot: ((s: SimState) => SimInput) | null = null
   let hints = new Hints(),
-    last = 0,
-    rideMeasured = false,
-    titleMeasured = false
+    last = 0
   const lastPos = { x: 0, z: 0, height: 0, heading: 0 }
   const frames = new Float32Array(180)
   let samples = 0
@@ -116,6 +128,8 @@ async function launch() {
     }
   }
   function change(next: Phase) {
+    budget.reset()
+    pausedFrame = false
     f.phase = next
     f.elapsed = 0
     f.scene = ''
@@ -209,10 +223,12 @@ async function launch() {
         save.reducedMotion = !save.reducedMotion
         break
       case 'quality':
+        manualQuality = true
         save.quality = cycle[(cycle.indexOf(save.quality) + 1) % cycle.length]
         resize()
         break
       case 'reset':
+        manualQuality = false
         Object.assign(save, readSave(null, save.lang, touch, reduced))
         resize()
         ride()
@@ -276,6 +292,7 @@ async function launch() {
       image.getContext('2d')!.drawImage(canvas, 0, 0)
     } finally {
       f.hud = hud
+      cssWidth = cssHeight = 0
       resize()
       renderScene()
     }
@@ -368,17 +385,23 @@ async function launch() {
     last = now
     if (ms > 0 && ms < 1000) frames[samples++ % frames.length] = ms
     if (live) {
-      update(Math.min(0.05, Math.max(0, ms / 1000)))
-      const first =
-        (f.phase === 'title' && !titleMeasured) ||
-        (f.phase === 'ride' && !rideMeasured)
-      if (first && f.elapsed >= 2 && samples >= 10 && !quality) {
-        if (f.phase === 'title') titleMeasured = true
-        else rideMeasured = true
-        if (stats().p90 > 19 && save.quality !== 'smooth') {
-          save.quality = cycle[cycle.indexOf(save.quality) + 1]
-          resize()
-        }
+      if (
+        !manualQuality &&
+        save.quality !== 'smooth' &&
+        (f.phase === 'ride' || f.phase === 'title') &&
+        budget.observe(ms)
+      ) {
+        save.quality = save.quality === 'high' ? 'balanced' : 'smooth'
+        resize()
+      }
+      // Reuse the preserved canvas while paused. Guide, mute and language
+      // controls still update. Resizes and quality changes invalidate it.
+      if (f.phase === 'pause' && pausedFrame) {
+        ui(f)
+        audio.update(f)
+      } else {
+        update(Math.min(0.05, Math.max(0, ms / 1000)))
+        pausedFrame = f.phase === 'pause'
       }
     } else draw()
     requestAnimationFrame(animate)
@@ -390,6 +413,7 @@ async function launch() {
   function loadScene(name: string) {
     ready(false)
     controls.release()
+    budget.reset()
     autopilot = null
     const restart = f.restart + 1
     Object.assign(f, sceneFrame(name, map, save, touch), { restart })

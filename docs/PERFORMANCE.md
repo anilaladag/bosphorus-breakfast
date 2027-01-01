@@ -1,5 +1,18 @@
 # Browser measurements
 
+## Crossing with adaptive quality
+
+The full ride test uses Chromium on Apple M2 Metal, a 1440 × 900 viewport and a device pixel ratio of 2. The pilot drives in real time and collects browser frame intervals in five-second segments. Each pass includes 12 simit and 3,100 points. These are individual runs. Other applications and system load can change the results.
+
+| Build | Frames | Over 25 ms | Over 50 ms | p90 ms | p99 ms | Worst ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Previous | 4825 | 729 (15.1%) | 19 | 33.3 | 33.4 | 1400 |
+| Optimised | 5312 | 68 (1.3%) | 9 | 16.7 | 33.3 | 166.7 |
+
+Run `node scripts/ride-profile.mjs` against the production preview server. For a clean measurement, run the interactive browser tests separately. The adaptive renderer caps the size of the backing buffer and reduces the number of samples in the lens on Balanced and Smooth. A slow period in both halves of a two-second window triggers a single step down. Manual quality changes hold for the rest of the session.
+
+## Previous release, fixed scenes
+
 Tested with Chromium on ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version). The small viewport emulates touch on this same machine. It does not establish performance on a mid-range phone. Memory includes estimated render targets and buffers.
 
 | Mode | Scene | Calls | Triangles | MiB | FPS | p90 ms |

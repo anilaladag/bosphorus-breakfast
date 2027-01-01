@@ -45,3 +45,9 @@
 
 - On the first pass the 1920 × 1080 scene with four occupied café tables used 923,985 triangles. The bridge now uses one distant silhouette per vehicle and only the flyover uses detailed lamps and windows. The neighbouring tables share one indexed mesh with a draw range tied to deliveries.
 - The three moving boats share the existing collision envelope and a red stern flag. Amber fenders keep the darkest hull legible beneath the bridge. The two finish flags point out the landing after the last gate.
+
+## 2027-01-01 · Frame pacing
+
+- A full high-DPI ride showed slow frames well past the old two-second check. Sample every two seconds and require sustained slow frames across both halves. Honour deliberate quality changes and stop redrawing the paused 3D scene.
+- Limit render pixels by quality and draw the sky after opaque geometry at far depth. Skip invisible distant reflections, reuse a rotation in the lens shader and scale the sample count with quality. Leave the UI at native resolution.
+- Index shoreline edges in 64-metre rows. Check against the original polygon test at vertices, just to either side and across the map. Keep the simulation step, timing, collision equations and route data unchanged.

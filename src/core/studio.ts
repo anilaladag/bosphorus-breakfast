@@ -14,6 +14,7 @@ export function studio(renderer: T.WebGLRenderer) {
     picture: { value: target.texture },
     depth: { value: target.depthTexture },
     px: { value: px },
+    taps: { value: 10 },
     focus: { value: 5 },
     amount: { value: 1 },
   }
@@ -28,6 +29,7 @@ export function studio(renderer: T.WebGLRenderer) {
  uniform sampler2D picture,depth;
  uniform vec2 px;
  uniform float focus,amount;
+ uniform int taps;
  float hash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
  float invZ(vec2 o){return (1.-texture2D(depth,st+o*px).x)*19.23+.000133;}
  vec3 paint(vec2 o){return texture2D(picture,st+o*px).rgb;}
@@ -38,21 +40,27 @@ export function studio(renderer: T.WebGLRenderer) {
  vec3 c=paint(vec2(0.))*(1.1-.78*blur);
  float weight=1.1-.78*blur;
  float ao=0.;vec3 glow=vec3(0.);
+ // Rotate the sample pattern with a constant matrix instead of evaluating
+ // two trigonometric functions per sample. Preserve highlight energy.
+ float angle=1.2+grain*.65;
+ vec2 axis=vec2(cos(angle),sin(angle));
+ float norm=10./float(taps);
  for(int i=0;i<10;i++){
+ if(i>=taps)break;
  float u=float(i)+.5;
- float a=u*2.4+grain*.65;
- vec2 off=vec2(cos(a),sin(a))*sqrt(u*.10);
+ vec2 off=axis*sqrt(u*.10*norm);
+ axis=mat2(-.7373937,.6754632,-.6754632,-.7373937)*axis;
  float d=invZ(off*8.);
  float delta=(d-z)/max(.0001,z);
  ao+=smoothstep(.002,.032,delta)*(1.-smoothstep(.1,.36,delta));
  vec3 spot=paint(off*11.);
  glow+=spot*smoothstep(.71,1.,dot(spot,vec3(.24,.66,.1)));
- float b=blur*.46;
+ float b=blur*.46*norm;
  c+=paint(off*blur*1.62)*b;weight+=b;
  }
  c/=weight;
- c*=1.-.083*ao;
- c+=glow*.019*vec3(1.,.943,.845);
+ c*=1.-.083*ao*norm;
+ c+=glow*.019*norm*vec3(1.,.943,.845);
  c=pow(c,vec3(.46));
  c=mix(vec3(.039,.068,.102),c,smoothstep(.0,.33,dot(c,vec3(.3,.56,.14))));
  c=clamp(c*vec3(1.038,1.038,1.04)-.026,0.,1.);
@@ -71,6 +79,8 @@ export function studio(renderer: T.WebGLRenderer) {
     amount = 1,
     quality = 'high',
   ) => {
+    uniforms.taps.value =
+      quality === 'high' ? 10 : quality === 'balanced' ? 6 : 4
     uniforms.focus.value = focus
     uniforms.amount.value = amount
     renderer.getDrawingBufferSize(size)

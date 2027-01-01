@@ -28,7 +28,14 @@ export function mirror(scene: T.Scene, renderer: T.WebGLRenderer) {
     eye.matrix.copy(flip).multiply(camera.matrixWorld).multiply(flip)
     eye.matrixWorldNeedsUpdate = true
     eye.projectionMatrix.copy(camera.projectionMatrix)
-    eye.projectionMatrixInverse.copy(camera.projectionMatrixInverse)
+    // Reflected colour has faded completely by 970 m in the sea shader.
+    // Keep the original lens and trim only the depth interval.
+    eye.near = camera.near
+    eye.far = Math.min(camera.far, 970)
+    const e = eye.projectionMatrix.elements
+    e[10] = -(eye.far + eye.near) / (eye.far - eye.near)
+    e[14] = (-2 * eye.far * eye.near) / (eye.far - eye.near)
+    eye.projectionMatrixInverse.copy(eye.projectionMatrix).invert()
     const w = quality === 'high' ? 640 : quality === 'balanced' ? 400 : 240
     const h = Math.min(720, Math.round(w / camera.aspect))
     if (target.width !== w || target.height !== h) target.setSize(w, h)

@@ -36,7 +36,7 @@ Use short bursts of lift. Hold too long and the board breaches the surface. Let 
 | Pause | P or Escape | Pause button |
 | Restart or mute | R or M | Pause menu |
 
-Switch language from the title or pause menu. Earn lira for deliveries and spend it at the dock. Purchases, records and preferences stay in this browser. The game also runs with storage blocked, but progress then lasts only for the current session.
+If a crossing slows down, the game reduces rendering cost automatically. You can also select Smooth in the pause menu. A manual choice holds for the current session. Switch language from the title or pause menu. Earn lira for deliveries and spend it at the dock. Purchases, records and preferences stay in this browser. The game also runs with storage blocked, but progress then lasts only for the current session.
 
 [![A yellow submarine surfacing between gates](docs/slalom/sub.png)](https://bosphorus-breakfast.anilaladag.chatgpt.site/?scene=sub)
 
@@ -72,6 +72,7 @@ With that preview running, open `http://localhost:4173/?scene=hero&lang=tr`. Oth
 node scripts/capture.mjs screenshots
 node scripts/layout.mjs
 node scripts/measure.mjs
+node scripts/ride-profile.mjs
 node scripts/trailer.mjs
 node scripts/trailer.mjs --vertical
 ```

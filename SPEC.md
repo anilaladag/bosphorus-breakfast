@@ -266,7 +266,7 @@ The arrow "→" is not in the font: draw it as a small line icon in the same wei
 | Sea detail | Full | Full | Reduced |
 | Highlights | Full | Simplified | Simplified |
 
-Start at Balanced on touch devices and High elsewhere. Measure the frame time for 2 s during the title, step down if the 90th percentile is over 19 ms, and once more during the first ride. Never step up during a ride.
+Start at Balanced on touch devices and High elsewhere. Measure every two seconds during the title and every ride. Step down if more than 10% of frames exceed 19 ms in each half of the window. Ignore isolated spikes and pauses. A manual quality selection takes priority for the current session. Never step up during a ride. Limit the backing buffer to 2.40, 1.55 and 0.96 megapixels respectively while keeping the HUD at native resolution.
 
 Budgets on High at 1920 × 1080: at most 250 draw calls, 900,000 triangles, 220 MB GPU textures and buffers, download at most 25 MB, first play within 10 s on 20 Mbit. Targets: 60 fps on a normal laptop, 30 fps on a mid-range phone in Smooth. No per-frame allocation in the main loop. 10 restarts must not grow `renderer.info.memory`.
 
