@@ -1,3 +1,4 @@
+import { capacity, catalogue, dockGoal, sizes } from '../core/save'
 import { instructions } from './guide'
 import { RideChat, type SpeechPosition } from '../core/chatter'
 import { shooDelay, diveLead } from '../config'
@@ -10,7 +11,17 @@ import { share } from './share'
 import './style.css'
 import { stamp } from './ticket'
 
-type Click = Action | 'guide' | 'share' | 'credits' | 'dismiss' | 'confirm'
+type Click =
+  | 'department'
+  | 'try'
+  | 'purchase'
+  | 'offer'
+  | Action
+  | 'guide'
+  | 'share'
+  | 'credits'
+  | 'dismiss'
+  | 'confirm'
 type Overlay = 'guide' | 'credits' | 'confirm' | ''
 function button(
   action: Click,
@@ -38,10 +49,11 @@ function title(f: Frame) {
   const word = first.replace('o', `<span class="title-ring">o${ring}</span>`)
   return `<main class="intro">
     <h1>${word}<br/><span class="gold">${last}</span></h1>
-    <p>${t('title.tagline')}</p>
+    <p>${t('title.tagline', { max: capacity(f.save) })}</p>
     <div class="title-actions">${button('start', start, '<span class="stub">' + icon('play') + '</span>' + start + stamp, 'primary start')}${guideButton(f)}</div>
   </main>
   <nav class="tools">
+    ${f.save.arrivals ? button('dock', t('result.dock'), icon('dock') + t('result.dock')) : ''}
     ${button('language', t('pause.language'), icon('globe') + t('pause.language'))}
     ${button('mute', t('pause.sound'), icon(f.save.muted ? 'off' : 'on'), 'sound', `aria-pressed="${!f.save.muted}"`)}
     ${button('credits', t('credits.title'), icon('info') + t('pause.credits'))}
@@ -54,7 +66,7 @@ function overlay(f: Frame, mode: Overlay) {
     const play = t(paused ? 'pause.resume' : 'guide.start')
     return `<div class="guide-backdrop"><section role="dialog" aria-modal="true" aria-labelledby="guide-title" aria-describedby="guide-goal" class="panel center guide">
       <div class="pair"><h2 id="guide-title">${icon('book')}${t('guide.title')}</h2>${button('dismiss', t('guide.close'), icon('close'))}</div>
-      <div id="guide-goal">${ring}${t('guide.goal')}</div>
+      <div id="guide-goal">${ring}${t('guide.goal', { max: capacity(f.save) })}</div>
       ${instructions(f.save.lang, f.touch)}
       <div class="pair guide-footer"><span>${f.touch ? icon('pause') : '<kbd>Esc</kbd>'}${t('guide.pause')}</span>${button(paused ? 'resume' : 'start', play, icon('play') + play, 'primary')}</div>
     </section></div>`
@@ -89,8 +101,9 @@ function routeName(f: Frame, run: number) {
 }
 function hud(f: Frame) {
   const t = words(f.save.lang)
+  const max = f.s.options.capacity ?? 12
   return `<div class="manifest">
-      <div class="cargo" role="img">${('<span>' + ring + '</span>').repeat(12)}</div>
+      <div class="cargo" data-count="${max}" role="img">${('<span>' + ring + '</span>').repeat(max)}</div>
       <div class="points">
         <div class="route-name">${routeName(f, f.s.options.runNumber)}</div><em></em>
         <strong></strong><small></small>
@@ -134,12 +147,13 @@ function result(f: Frame) {
     { total: f.pay },
   )
   return `<section class="panel result">
-    <h2>${t(mood(n), { n })}</h2>
+    <h2>${t(n === 12 && (f.s.options.capacity ?? 12) > 12 ? 'chat.full1' : mood(n), { n })}</h2>
     ${n && f.s.gullsOnTray ? '<p>' + t('mood.gull') + '</p>' : ''}
-    <div class="score"><strong>${ring}${t('result.simit', { n })}</strong>
+    <div class="score"><strong>${ring}${t('result.simit', { n, max: f.s.options.capacity ?? 12 })}</strong>
     <span>${t('result.time', { time: clock(f.s.time) })}</span>${f.best ? '<b>' + t('result.best') + '</b>' : ''}</div>
     ${f.scene ? '' : `<div class="gate-summary"><b>${t('slalom.points', { n: f.s.points })}</b> · ${t('slalom.gates', { n: f.s.gatesHit })} · ${t('slalom.record', { n: f.save.bestPoints })}</div>`}
     <p class="earned">${pay}</p>
+    ${recommendation(f)}
     ${f.scene ? '' : `<div class="route-next">${t(f.s.status === 'arrived' ? 'route.next' : 'route.again')} <b>${routeName(f, f.save.arrivals + 1)}</b></div>`}
     <div class="actions">
       ${button('restart', t('result.again'), icon('replay') + t('result.again'), 'primary')}
@@ -168,46 +182,120 @@ function pause(f: Frame) {
     </div>
   </section>`
 }
-const lists = {
-  vehicle: ['foil', 'jetski'],
-  board: ['sesame', 'tulip', 'ferry'],
-  hat: ['none', 'fisherman', 'straw'],
+const departments = {
+  vehicleTab: {
+    vehicle: ['foil', 'jetski'],
+    board: ['sesame', 'tulip', 'ferry'],
+  },
+  wearTab: {
+    outfit: ['moda', 'sailor', 'wind'],
+    hat: ['none', 'fisherman', 'straw'],
+  },
+  gearTab: {
+    tray: ['wood', 'copper', 'brass'],
+    trail: ['foam', 'mint', 'rose'],
+  },
 } as const
-function dock(f: Frame) {
+type Department = keyof typeof departments
+const tabs = Object.keys(departments) as Department[]
+function recommendation(f: Frame) {
+  const goal = dockGoal(f.save)
+  if (f.s.status !== 'arrived' || f.scene || !goal) return ''
+  const t = words(f.save.lang)
+  const need = catalogue.jetski[1] - f.save.money
+  const label =
+    goal === 'jetski'
+      ? t(need > 0 ? 'offer.save' : 'offer.fast', { n: need })
+      : goal === 'copper' || goal === 'brass'
+        ? t('offer.tray', { n: sizes[goal] })
+        : t(goal === 'sailor' ? 'offer.sailor' : 'offer.wind')
+  return button('offer', label, swatch(goal) + label + icon('arrow'), 'offer')
+}
+
+function dock(f: Frame, tab: Department) {
   const t = words(f.save.lang)
   const s = f.save
+  const preview = f.preview
+  const nav = tabs
+    .map((key) =>
+      button(
+        'department',
+        t(('dock.' + key) as Label),
+        t(('dock.' + key) as Label),
+        '',
+        `data-id="${key}" aria-pressed="${tab === key}"`,
+      ),
+    )
+    .join('')
   let rows = ''
-  for (const group of Object.keys(lists) as Array<keyof typeof lists>) {
-    const options = lists[group]
-      .map((id) => {
-        const price = id === 'jetski' ? 800 : 150
-        const selected = s[group] === id
-        const owned = selected || s.owned.includes(id) || id === lists[group][0]
-        const disabled = !owned && s.money < price
-        const name = t((group + '.' + id) as Label)
-        const info = selected
-          ? t('dock.selected')
-          : owned
-            ? t('dock.owned')
-            : disabled
-              ? t('dock.missing', { n: price - s.money })
-              : t('dock.buy', { price })
+  for (const [group, ids] of Object.entries(departments[tab])) {
+    const options = ids
+      .map((id: keyof typeof catalogue) => {
+        const [slot, price] = catalogue[id]
+        const selected = s[slot] === id
+        const owned = s.owned.includes(id)
+        const freeTrial =
+          !owned && (slot === 'outfit' || slot === 'tray' || slot === 'vehicle')
+        const disabled = !freeTrial && !owned && s.money < price
+        const name = t((slot + '.' + id) as Label)
+        const info =
+          id === preview
+            ? t('dock.preview')
+            : selected
+              ? t('dock.selected')
+              : owned
+                ? t('dock.owned')
+                : freeTrial
+                  ? t('dock.try', { price })
+                  : disabled
+                    ? t('dock.missing', { n: price - s.money })
+                    : t('dock.buy', { price })
         return button(
-          'buy',
+          freeTrial ? 'try' : 'buy',
           name + ' · ' + info,
           `${swatch(id)}<span>${name}</span><small>${selected ? icon('check') : ''}${info}</small>`,
-          selected ? 'equipped' : !owned && !disabled ? 'available' : '',
+          id === preview
+            ? 'trying'
+            : selected
+              ? 'equipped'
+              : !owned && !disabled
+                ? 'available'
+                : '',
           `data-id="${id}" aria-pressed="${selected}" ${disabled ? 'disabled' : ''}`,
         )
       })
       .join('')
     rows += `<div class="shop-row"><h3>${t(('dock.' + group) as Label)}</h3><div class="actions">${options}</div></div>`
   }
+  const count =
+    preview === 'copper' || preview === 'brass' ? sizes[preview] : capacity(s)
+  const note =
+    tab === 'gearTab'
+      ? t('dock.loads', { n: count })
+      : tab === 'wearTab'
+        ? t('dock.wardrobe')
+        : t('dock.vehicleInfo')
+  let confirm = ''
+  if (preview) {
+    const price = catalogue[preview][1]
+    const short = price > s.money
+    const label = short
+      ? t('dock.missing', { n: price - s.money })
+      : t('dock.buy', { price })
+    confirm = button(
+      'purchase',
+      label,
+      label,
+      'purchase',
+      short ? 'disabled' : '',
+    )
+  }
   return `<section class="panel dock">
     <div class="pair"><h2>${stamp}${t('dock.title')}</h2><strong class="balance">₺${s.money}</strong></div>
+    <nav class="actions departments">${nav}</nav>
     ${rows}
-    <p>${t(s.vehicle === 'foil' ? 'vehicle.foilNote' : 'vehicle.jetskiNote')}</p>
-    ${button('ride', t('dock.ride'), icon('play') + t('dock.ride'), 'primary')}
+    <p role="status">${note}</p>
+    <div class="actions checkout">${confirm}${button('ride', t('dock.ride'), icon('play') + t('dock.ride'), 'primary')}</div>
   </section>`
 }
 
@@ -221,6 +309,7 @@ export function createUI(
   document.body.append(root)
   const query = <T extends HTMLElement = HTMLElement>(selector: string) =>
     root.querySelector<T>(selector)!
+  let tab: Department = 'vehicleTab'
   let mode: Overlay = ''
   let frame: Frame
   let phase = '',
@@ -266,6 +355,42 @@ export function createUI(
   function activate(action: Click, id?: string) {
     focus = ''
     switch (action) {
+      case 'offer': {
+        const goal = dockGoal(frame.save)
+        if (!goal) return
+        tab =
+          goal === 'jetski'
+            ? 'vehicleTab'
+            : goal === 'copper' || goal === 'brass'
+              ? 'gearTab'
+              : 'wearTab'
+        dispatch('dock')
+        frame.preview = goal
+        redraw = true
+        break
+      }
+      case 'department':
+        tab = tabs.find((key) => key === id) ?? 'vehicleTab'
+        frame.preview = undefined
+        focus = `[data-id="${tab}"]`
+        redraw = true
+        break
+      case 'try':
+        if (
+          id === 'wind' ||
+          id === 'sailor' ||
+          id === 'jetski' ||
+          id === 'copper' ||
+          id === 'brass'
+        ) {
+          frame.preview = id
+          focus = '[data-action="purchase"]:enabled'
+          redraw = true
+        }
+        break
+      case 'purchase':
+        if (frame.preview) activate('buy', frame.preview)
+        break
       case 'guide':
       case 'credits':
       case 'confirm':
@@ -289,6 +414,8 @@ export function createUI(
         })
         break
       default:
+        if (action === 'dock') tab = 'vehicleTab'
+        if (action === 'buy') frame.preview = undefined
         if (action === 'reset') mode = ''
         if (action !== 'shoo') {
           redraw = true
@@ -301,6 +428,9 @@ export function createUI(
     const target = (e.target as Element).closest('button')
     if (!target || target.disabled) return
     activate(target.dataset.action as Click, target.dataset.id)
+    // Publish the selected item's price and disabled state before another
+    // keypress can activate the previous checkout button.
+    if (frame.phase === 'dock') update(frame)
     if (frame.phase === 'ride') target.blur()
   })
   root.addEventListener('contextmenu', (e) => e.preventDefault())
@@ -324,7 +454,7 @@ export function createUI(
     true,
   )
 
-  return (f: Frame, speech?: SpeechPosition) => {
+  function update(f: Frame, speech?: SpeechPosition) {
     frame = f
     const s = f.s,
       save = f.save
@@ -390,7 +520,7 @@ export function createUI(
             content = result(f)
             break
           case 'dock':
-            content = dock(f)
+            content = dock(f, tab)
             break
         }
       root.innerHTML =
@@ -435,7 +565,11 @@ export function createUI(
         phase === 'dock'
       ) {
         const target =
-          (focus && query(focus)) || query('.primary') || query('button')
+          (focus && query(focus)) ||
+          query('[data-action="purchase"]:enabled') ||
+          query('.trying') ||
+          query('.primary') ||
+          query('button')
         target?.focus({ preventScroll: true })
       }
       focus = ''
@@ -480,7 +614,7 @@ export function createUI(
         'rotate(' + (Math.min(kmh, 90) * 2 - 90) + ' 24 26)',
       )
     }
-    if (boosting !== (s.boost > 0)) {
+    if (boosting !== s.boost > 0) {
       boosting = s.boost > 0
       dial.classList.toggle('boost', boosting)
     }
@@ -501,9 +635,12 @@ export function createUI(
       count = s.simit
       cargo.setAttribute(
         'aria-label',
-        words(save.lang)('hud.simit', { n: count }),
+        words(save.lang)('hud.simit', {
+          n: count,
+          max: cargo.childElementCount,
+        }),
       )
-      for (let i = 0; i < 12; i++) {
+      for (let i = 0; i < cargo.childElementCount; i++) {
         const node = cargo.children[i]
         node.classList.toggle('lost', i >= count)
         if (pulse && i < count && !save.reducedMotion)
@@ -598,4 +735,5 @@ export function createUI(
     )
       compass.parentElement!.classList.add('missed')
   }
+  return update
 }

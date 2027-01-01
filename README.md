@@ -36,6 +36,16 @@ Use short bursts of lift. Hold too long and the board breaches the surface. Let 
 | Pause | P or Escape | Pause button |
 | Restart or mute | R or M | Pause menu |
 
+**Visit the dock.** The next table leaves a ₺100 deposit after your first delivery. Follow the gold offer on the receipt or open the dock from the menu after a delivery. Try an outfit, a larger tray or the jet ski on the water before buying it. Starting a ride leaves an unpaid preview behind.
+
+| Dock tab | What you can buy with delivery earnings |
+|---|---|
+| Rides | A ₺800 jet ski reaches 76 km/h instead of 65 and resists the current. Tulip and Ferry paint cost ₺150 each. |
+| Style | Swap the free Moda jacket for the Ferry jersey (₺100) or the hooded Poyraz jacket (₺200). Hats cost ₺150. |
+| Gear | A copper tray (₺300) carries 15 simit and a brass tray (₺600) carries 18. Mint and rose wake colours cost ₺150 each. |
+
+The twelve guests share the extras. Each simit delivered after your first trip earns ₺20, plus a hot tea bonus for a fast crossing. Paint, clothes, hats and foam colours are cosmetic. You can switch back to anything you own for free.
+
 If a crossing slows down, the game reduces rendering cost automatically. You can also select Smooth in the pause menu. A manual choice holds for the current session. Switch language from the title or pause menu. Earn lira for deliveries and spend it at the dock. Purchases, records and preferences stay in this browser. The game also runs with storage blocked, but progress then lasts only for the current session.
 
 [![A yellow submarine surfacing between gates](docs/slalom/sub.png)](https://bosphorus-breakfast.anilaladag.chatgpt.site/?scene=sub)

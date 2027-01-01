@@ -17,6 +17,7 @@ export function clock(seconds: number) {
 }
 
 export function mood(n: number): Label {
+  if (n > 12) return 'mood.extra'
   if (n === 12) return 'mood.full'
   if (n >= 8) return 'mood.good'
   if (n >= 4) return 'mood.half'

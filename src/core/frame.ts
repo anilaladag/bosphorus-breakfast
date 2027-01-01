@@ -15,6 +15,9 @@ export interface Save {
   owned: string[]
   vehicle: 'foil' | 'jetski'
   board: 'sesame' | 'tulip' | 'ferry'
+  tray: 'wood' | 'copper' | 'brass'
+  trail: 'foam' | 'mint' | 'rose'
+  outfit: 'moda' | 'sailor' | 'wind'
   hat: 'none' | 'fisherman' | 'straw'
   hintsSeen: string[]
   bestPoints: number
@@ -26,6 +29,7 @@ export interface Save {
   reducedMotion: boolean
 }
 export interface Frame {
+  preview?: 'sailor' | 'wind' | 'jetski' | 'copper' | 'brass'
   s: SimState
   save: Save
   phase: Phase

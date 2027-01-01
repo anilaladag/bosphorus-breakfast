@@ -9,7 +9,11 @@ export function sharePicture(canvas: HTMLCanvasElement, f: Frame) {
   const c = out.getContext('2d')!
   const t = words(f.save.lang)
   const line =
-    t('share.line', { n: f.s.simit, time: clock(f.s.time) }) +
+    t('share.line', {
+      n: f.s.simit,
+      max: f.s.options.capacity ?? 12,
+      time: clock(f.s.time),
+    }) +
     ' · ' +
     t('slalom.points', { n: f.s.points }) +
     ' · ' +
@@ -63,7 +67,11 @@ export async function share(canvas: HTMLCanvasElement, f: Frame) {
   const t = words(f.save.lang)
   const title = t('app.name')
   const text =
-    t('share.text', { n: f.s.simit, time: clock(f.s.time) }) +
+    t('share.text', {
+      n: f.s.simit,
+      max: f.s.options.capacity ?? 12,
+      time: clock(f.s.time),
+    }) +
     ' · ' +
     t('slalom.points', { n: f.s.points }) +
     ' · ' +

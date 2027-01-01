@@ -3,18 +3,48 @@ import { clamp } from '../config'
 import type { SimState } from '../sim/types'
 import { payout } from '../sim/economy'
 const key = 'bosphorus-breakfast-v1'
-const catalogue = {
+export const catalogue = {
   foil: ['vehicle', 0],
   jetski: ['vehicle', 800],
   sesame: ['board', 0],
   tulip: ['board', 150],
   ferry: ['board', 150],
+  wood: ['tray', 0],
+  copper: ['tray', 300],
+  brass: ['tray', 600],
+  foam: ['trail', 0],
+  mint: ['trail', 150],
+  rose: ['trail', 150],
+  moda: ['outfit', 0],
+  sailor: ['outfit', 100],
+  wind: ['outfit', 200],
   none: ['hat', 0],
   fisherman: ['hat', 150],
   straw: ['hat', 150],
 } as const
 type Item = keyof typeof catalogue
-const free = ['foil', 'sesame', 'none']
+const free = Object.keys(catalogue).filter(
+  (id) => catalogue[id as Item][1] === 0,
+)
+export const sizes = { wood: 12, copper: 15, brass: 18 } as const
+export const capacity = (s: Save) => sizes[s.tray]
+
+export function dockGoal(s: Save) {
+  if (!s.arrivals) return
+  if (s.arrivals === 1 && !s.owned.includes('sailor')) return 'sailor'
+  const tray = s.owned.includes('copper') ? 'brass' : 'copper'
+  if (
+    !s.owned.includes('brass') &&
+    s.money >= catalogue[tray][1] &&
+    ((s.owned.includes('jetski') && s.owned.includes('wind')) ||
+      (s.arrivals % 2 === 0 && s.money < catalogue.jetski[1]))
+  )
+    return tray
+  if (!s.owned.includes('jetski')) return 'jetski'
+  if (!s.owned.includes('sailor')) return 'sailor'
+  if (!s.owned.includes('wind')) return 'wind'
+}
+
 function stored() {
   try {
     return localStorage.getItem(key)
@@ -46,7 +76,7 @@ export function readSave(
     arrivals: Math.floor(num(o.arrivals)),
     owned,
     bestPoints: Math.floor(clamp(num(o.bestPoints), 0, 3100)),
-    bestSimit: Math.min(12, Math.floor(num(o.bestSimit))),
+    bestSimit: Math.min(sizes.brass, Math.floor(num(o.bestSimit))),
     bestTime: num(o.bestTime),
     vehicle:
       o.vehicle === 'jetski' && owned.includes('jetski') ? 'jetski' : 'foil',
@@ -54,6 +84,18 @@ export function readSave(
       (o.board === 'tulip' || o.board === 'ferry') && owned.includes(o.board)
         ? o.board
         : 'sesame',
+    tray:
+      (o.tray === 'copper' || o.tray === 'brass') && owned.includes(o.tray)
+        ? o.tray
+        : 'wood',
+    trail:
+      (o.trail === 'mint' || o.trail === 'rose') && owned.includes(o.trail)
+        ? o.trail
+        : 'foam',
+    outfit:
+      (o.outfit === 'sailor' || o.outfit === 'wind') && owned.includes(o.outfit)
+        ? o.outfit
+        : 'moda',
     hat:
       (o.hat === 'fisherman' || o.hat === 'straw') && owned.includes(o.hat)
         ? o.hat

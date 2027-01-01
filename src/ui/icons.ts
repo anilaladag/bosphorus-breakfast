@@ -60,7 +60,44 @@ export const tea = `<svg class="tea" viewBox="0 0 64 80" aria-hidden="true">
   <path d="M12 26Q32 31 52 26" stroke="#d3ac54" stroke-width="2" fill="none"/>
 </svg>`
 
+function jacket(body: string, sleeve: string, trim: string, stripes = '') {
+  return `<path fill="${sleeve}" stroke="#172f56" stroke-width="1.5" d="M21 4 11 8 6 18l9 4 4-7 22 1 4 6 9-4-6-11-10-3Z"/>
+    <path fill="${body}" stroke="#172f56" stroke-width="1.5" d="M24 3q6 5 12 0l5 2v23H19V5Z"/>${stripes}
+    <path d="M19 26h22M24 4q6 10 12 0" stroke="${trim}" stroke-width="3" fill="none"/> `
+}
+function basket(rim: string) {
+  return `<path d="M4 15q26 6 52 0l-5 10q-21 7-42 0Z" fill="${rim}" stroke="#512d21" stroke-width="1.6"/>
+    <ellipse cx="30" cy="15" rx="26" ry="6" fill="#ffdb84" stroke="#753715"/>
+    <g stroke="#b1551a" stroke-width="4" fill="none"><ellipse cx="21" cy="14" rx="10" ry="4"/><ellipse cx="39" cy="14" rx="10" ry="4"/><ellipse cx="30" cy="8" rx="10" ry="4"/></g>`
+}
+function spray(color: string) {
+  return `<path d="M5 21Q17 24 28 11T55 8Q42 9 39 18T5 21Z" fill="${color}" stroke="#1b5574" stroke-width="1.6"/><circle cx="19" cy="10" r="3" fill="${color}" stroke="#1b5574"/><path d="M28 26q10 0 19-8" stroke="${color}" stroke-width="3"/>`
+}
 const options = {
+  moda: jacket(
+    '#214ab1',
+    '#fff5e2',
+    '#ffb639',
+    '<circle fill="#ffb639" cx="30" cy="17" r="6" stroke="#fff"/><path d="m25 16 5 3 5-3" stroke="#163775" stroke-width="2" fill="none"/>',
+  ),
+  sailor: jacket(
+    '#fffcde',
+    '#fffce4',
+    '#ed433e',
+    '<path d="M20 12h20M20 17h20M20 22h20" stroke="#1a3553" stroke-width="3"/>',
+  ),
+  wind: jacket(
+    '#ffba2c',
+    '#ffba2c',
+    '#162d49',
+    '<path d="M20 19h20" stroke="#fff" stroke-width="4"/><path d="M30 7v21" stroke="#132647" stroke-width="2"/>',
+  ),
+  wood: basket('#ac5627'),
+  copper: basket('#e67d40'),
+  brass: basket('#ffbf21'),
+  foam: spray('#eefbff'),
+  rose: spray('#ff85b2'),
+  mint: spray('#41e5bb'),
   foil: '<path d="M29 17v12m-9 0h18" stroke="#66e2d4" stroke-width="3"/><path fill="#f6f1e4" d="M3 13q32 3 54-6l-7 9q-17 5-44 1Z"/><path fill="#e2a545" d="M3 13q32 3 54-6l-7 4Q30 18 3 15Z"/>',
   jetski:
     '<path fill="#66e2d4" d="M2 18q11-4 19-1l11-9q14 1 24 9l-7 9H12Z"/><path fill="#f6f1e4" d="m3 20 44-2 9-3-7 9H10Z"/><path stroke="#f6f1e4" stroke-width="3" fill="none" d="m33 14-3-9h-6"/>',

@@ -97,29 +97,60 @@ export function place(
   mesh.setMatrixAt(i, mat)
 }
 export function tray(parent: T.Object3D) {
-  const wood = new Sculpt()
-  wood.lathe(
-    0x9f5624,
-    0,
-    0,
-    0,
-    [
-      [0, -0.043],
-      [0.3, -0.041],
-      [0.358, -0.018],
-      [0.365, 0.02],
-      [0.34, 0.021],
-      [0.31, -0.009],
-      [0, -0.01],
-    ],
-    48,
-  )
-  wood.ring(0xdf9c5a, 0, 0.022, 0, 0.353, 0.009, undefined, 48)
-  wood.ring(0x65391c, 0, -0.012, 0, 0.359, 0.006, undefined, 48)
-  wood.ring(0x65391c, 0, -0.041, 0, 0.285, 0.003, undefined, 40)
-  wood.ring(0xffebc1, 0, -0.06, 0, 0.103, 0.027)
-  wood.mesh(parent, true).scale.set(1.43, 1.23, 1.43)
-  const rings = loaves(parent)
+  const platters = [0x9f5624, 0xcc5424, 0xdf9623].map((metal, i) => {
+    const rim = [0xdf9c5a, 0xffbc8f, 0xffef99][i]
+    const tray = new Sculpt()
+    tray.lathe(
+      metal,
+      0,
+      0,
+      0,
+      [
+        [0, -0.043],
+        [0.3, -0.041],
+        [0.358, -0.018],
+        [0.365, 0.02],
+        [0.34, 0.021],
+        [0.31, -0.009],
+        [0, -0.01],
+      ],
+      48,
+    )
+    tray.ring(rim, 0, 0.022, 0, 0.353, 0.009, undefined, 48)
+    tray.ring(
+      i ? 0x194374 : 0x65391c,
+      0,
+      -0.012,
+      0,
+      0.359,
+      0.006,
+      undefined,
+      48,
+    )
+    tray.ring(rim, 0, -0.041, 0, 0.285, 0.003, undefined, 40)
+    if (i) {
+      for (let j = 0; j < i * 18; j++) {
+        const a = (j * tau) / (i * 18)
+        tray.ball(
+          rim,
+          0.362 * Math.sin(a),
+          0.005,
+          0.362 * Math.cos(a),
+          0.009,
+          0.009,
+          0.009,
+          undefined,
+          6,
+        )
+      }
+    }
+    tray.ring(0xffebc1, 0, -0.06, 0, 0.103, 0.027)
+    const mesh = tray.mesh(parent, true)
+    const width = 1.43 + i * 0.105
+    mesh.scale.set(width, 1.23, width)
+    return mesh
+  })
+  const rings = loaves(parent, 18)
   for (let i = 0; i < 12; i++) {
     // One centre loaf, a loose ring of six, four on top and the baker's last one.
     const level = i < 7 ? 0 : i < 11 ? 1 : 2
@@ -138,6 +169,21 @@ export function tray(parent: T.Object3D) {
       2.21 + 0.092 * rnd(i),
     )
   }
+  // Alternate positions so the 15-loaf load is balanced, too.
+  for (let i = 0; i < 6; i++) {
+    const a = ((i * 2 + Number(i >= 3)) * tau) / 6 + 0.34
+    place(
+      rings,
+      12 + i,
+      0.314 * Math.sin(a),
+      0.205,
+      0.314 * Math.cos(a),
+      0.038,
+      a,
+      0.057 * Math.cos(i),
+      2.2,
+    )
+  }
   rings.instanceMatrix.needsUpdate = true
-  return rings
+  return { rings, platters }
 }

@@ -13,19 +13,19 @@ import {
   matte,
 } from './sculpt'
 import { shadowBrush } from '../world/foliage'
+import { sizes } from '../core/save'
 import { bread, tray } from './bakery'
 import { gull } from './gull'
-import type { Frame } from '../core/frame'
+import type { Frame, Save } from '../core/frame'
+import { makeJacket, makeSleeve } from './wardrobe'
 import { clamp, diveLead } from '../config'
 
 const skin = 0xc47b50,
   skinLight = 0xe69e6d,
   tan = 0x273952,
   dark = 0x272638,
-  pants = 0x345379,
+  pants = 0x1c3356,
   linen = 0xfff5d9,
-  coral = 0xf5472b,
-  orange = 0xff7750,
   slate = 0x213849
 function legs(root: T.Group) {
   const boots = new Sculpt(),
@@ -35,20 +35,31 @@ function legs(root: T.Group) {
     const a = i * 0.09,
       b = i * 0.31
     const r: Point = [0, i * 0.3 - 0.8, 0]
-    boots.ball(skin, a, 0.045, b, 0.057, 0.05, 0.074)
-    boots.ball(skinLight, a - 0.037, 0.035, b + 0.025, 0.078, 0.043, 0.123, r)
-    boots.ball(skinLight, a, 0.098, b, 0.043, 0.103, 0.052)
-    for (let j = 0; j < 5; j++)
-      boots.ball(
-        skinLight,
-        a - 0.1 + 0.015 * j,
-        0.023,
-        b + 0.058 + j * 0.014,
-        0.015,
-        0.017,
-        0.023,
+    // Deck shoes with a rubber sole, navy toe, bright tongue and twin laces.
+    boots.ball(linen, a - 0.043, 0.036, b + 0.033, 0.077, 0.037, 0.151, r, 16)
+    boots.ball(
+      0x17355a,
+      a - 0.044,
+      0.065,
+      b + 0.034,
+      0.074,
+      0.046,
+      0.148,
+      r,
+      16,
+    )
+    boots.ball(linen, a, 0.087, b, 0.071, 0.053, 0.09, r)
+    boots.ball(0xf06932, a, 0.119, b, 0.061, 0.02, 0.07, r)
+    for (const d of [0.079, 0.105])
+      boots.box(
+        linen,
+        a + Math.sin(r[1]) * d,
+        0.108,
+        b + Math.cos(r[1]) * d,
+        0.083,
+        0.011,
+        0.014,
         r,
-        8,
       )
     const knee: Point = [a - 0.115, 0.436, b + 0.07]
     const thigh: Point = [a * 0.75, 0.747, 0.062 * i - 0.01]
@@ -96,146 +107,6 @@ function legs(root: T.Group) {
   }
   boots.mesh(root, true)
   return knees
-}
-function torso(body: T.Group) {
-  const top = new Sculpt()
-  top.loft(
-    linen,
-    [
-      [-0.148, 0],
-      [-0.143, 0.28, 0.201, 0, -0.01],
-      [-0.118, 0.284, 0.203, 0, -0.01],
-      [-0.056, 0.257, 0.198],
-      [0.04, 0.225, 0.174],
-      [0.1, 0.204, 0.136],
-      [0.4, 0.223, 0.136],
-      [0.499, 0.227, 0.113],
-      [0.54, 0.133, 0.099],
-      [0.54, 0],
-    ],
-    24,
-    0.81,
-  )
-  top.loft(
-    coral,
-    [
-      [0.082, 0],
-      [0.08, 0.193, 0.134],
-      [0.095, 0.21, 0.144],
-      [0.224, 0.217, 0.153],
-      [0.361, 0.233, 0.16],
-      [0.467, 0.239, 0.133],
-      [0.509, 0.206, 0.107],
-      [0.54, 0.111, 0.069],
-      [0.544, 0],
-    ],
-    24,
-    0.76,
-  )
-  for (const y of [0.16, 0.328]) {
-    const w = y < 0.2 ? 0.222 : 0.233,
-      d = y < 0.2 ? 0.152 : 0.16
-    top.loft(
-      slate,
-      [
-        [y - 0.026, w - 0.008, d - 0.008],
-        [y - 0.021, w, d],
-        [y + 0.019, w, d],
-        [y + 0.023, w - 0.003, d - 0.007],
-      ],
-      24,
-      0.76,
-    )
-    top.box(0x182331, 0, y, 0.162, 0.092, 0.056, 0.023)
-    top.box(0x7e827b, 0, y, 0.175, 0.048, 0.028, 0.009)
-  }
-  for (const i of [-1, 1]) {
-    top.ball(orange, i * 0.174, 0.478, 0, 0.071, 0.079, 0.112, [0, 0.23 * i, 0])
-    top.stroke(
-      0xc12e27,
-      0.009,
-      [
-        [0.142 * i, 0.091, -0.128],
-        [0.179 * i, 0.3, -0.121],
-        [0.198 * i, 0.471, -0.094],
-        [0.165 * i, 0.529, -0.069],
-      ],
-      9,
-    )
-    top.stroke(
-      0xffc899,
-      0.006,
-      [
-        [0.152 * i, 0.096, -0.126],
-        [0.183 * i, 0.28, -0.119],
-        [0.204 * i, 0.466, -0.083],
-      ],
-      8,
-    )
-    top.box(0xffecbd, 0.125 * i, 0.415, -0.132, 0.067, 0.036, 0.012, [
-      0,
-      -i * 0.32,
-      0.09 * i,
-    ])
-  }
-  top.box(slate, 0, 0.29, 0.149, 0.017, 0.379, 0.017)
-  top.ball(linen, 0, 0.534, 0, 0.149, 0.053, 0.113)
-  top.rod(skin, [0, 0.495, 0], [0, 0.693, 0.025], 0.079, 0.083)
-  // A stitched sun and gull on the back of the life jacket.
-  top.ball(slate, 0, 0.406, -0.157, 0.077, 0.067, 0.014)
-  top.ball(0xffad28, 0, 0.409, -0.164, 0.064, 0.055, 0.012)
-  for (const i of [-1, 1])
-    top.stroke(
-      linen,
-      0.008,
-      [
-        [0, 0.392, -0.18],
-        [i * 0.028, 0.419, -0.18],
-        [i * 0.059, 0.413, -0.176],
-      ],
-      7,
-    )
-  for (let j = -5; j <= 5; j++)
-    top.box(
-      0xffad79,
-      j * 0.025,
-      0.114,
-      -0.146 + j * j * 0.00079,
-      0.014,
-      0.004,
-      0.004,
-    )
-  // A quilted back with reflective piping and two rows of topstitching.
-  for (const side of [-1, 1]) {
-    for (const y of [0.231, 0.275]) {
-      top.stroke(
-        0xc32f27,
-        0.004,
-        [
-          [side * 0.01, y, -0.151],
-          [side * 0.115, y + 0.01, -0.14],
-          [side * 0.18, y + 0.018, -0.104],
-        ],
-        9,
-      )
-    }
-    top.stroke(
-      0xf9c46a,
-      0.006,
-      [
-        [side * 0.084, 0.493, -0.114],
-        [side * 0.105, 0.51, -0.099],
-        [side * 0.13, 0.535, -0.064],
-      ],
-      6,
-    )
-    top.box(0xffedd9, side * 0.138, 0.381, -0.132, 0.058, 0.009, 0.01, [
-      0,
-      -side * 0.41,
-      0,
-    ])
-  }
-  top.mesh(body, true)
 }
 function hair(body: T.Group, models: Miniatures) {
   const head = group(body, 0, 0.576, 0.019)
@@ -332,41 +203,7 @@ function hair(body: T.Group, models: Miniatures) {
 function arm(body: T.Group, i: number) {
   const up = group(body, i * 0.219, 0.46, 0.004)
   const hand = group(up, i * 0.255, -0.07, 0.018)
-  const sleeve = new Sculpt()
-  sleeve.ball(linen, i * 0.019, 0, 0, 0.094, 0.082, 0.083)
-  sleeve.rod(
-    linen,
-    [i * 0.02, 0.003, 0],
-    [i * 0.248, -0.069, 0.017],
-    0.085,
-    0.065,
-  )
-  sleeve.rod(
-    0xe6dbbd,
-    [i * 0.162, -0.038, 0.009],
-    [i * 0.244, -0.064, 0.014],
-    0.079,
-    0.078,
-  )
-  sleeve.rod(
-    linen,
-    [i * 0.192, -0.045, 0.008],
-    [i * 0.235, -0.061, 0.013],
-    0.081,
-    0.08,
-  )
-  for (let n = 0; n < 2; n++) {
-    const x = 0.085 + n * 0.043
-    sleeve.rod(
-      0x245170,
-      [i * x, -x * 0.24, 0.005],
-      [i * (x + 0.019), -(x + 0.019) * 0.24, 0.007],
-      0.083 - n * 0.003,
-      0.082 - n * 0.003,
-    )
-  }
-  sleeve.ball(skinLight, i * 0.249, -0.068, 0.017, 0.06, 0.055, 0.051)
-  sleeve.mesh(up, true)
+  const sleeves = outfits.map((id) => makeSleeve(up, i, id))
   const fore = new Sculpt()
   fore.rod(skinLight, [0, 0, 0], [i * 0.226, -0.01, 0.007], 0.053, 0.031, 12)
   fore.ball(skinLight, i * 0.065, 0, 0.004, 0.091, 0.05, 0.046)
@@ -411,7 +248,7 @@ function arm(body: T.Group, i: number) {
     )
   }
   fore.mesh(hand, true)
-  return { up, hand }
+  return { up, hand, sleeves }
 }
 function boards(root: T.Group) {
   const sky = group(root),
@@ -504,9 +341,23 @@ function boards(root: T.Group) {
       -i * 0.48,
       0,
     ])
+  // Carry the board paint across to the trim of the faster vehicle.
+  new Sculpt()
+    .loft(
+      0xffffff,
+      [
+        [0.19, 0.651, 1.616],
+        [0.252, 0.632, 1.586],
+      ],
+      32,
+      0.67,
+    )
+    .mesh(ski, false, tint)
   jet.mesh(ski, true)
   return { sky, ski, tint }
 }
+
+const outfits: Save['outfit'][] = ['moda', 'sailor', 'wind']
 
 export function rider(scene: T.Scene, models: Miniatures) {
   const root = group(scene),
@@ -516,10 +367,11 @@ export function rider(scene: T.Scene, models: Miniatures) {
   const knees = legs(feet)
   const body = group(feet),
     arms = [arm(body, -1), arm(body, 1)]
-  torso(body)
+  const jackets = outfits.map((id) => makeJacket(body, id))
+  let worn: Save['outfit'] | undefined
   const { head, hat, fisherman, locks, fringe, gaze } = hair(body, models)
   const plate = group(body),
-    rings = tray(plate)
+    { rings, platters } = tray(plate)
   const bite = new T.Mesh(bread(), matte)
   const birds = Array.from({ length: 5 }, () => gull(plate))
   birds[0].h.add(bite)
@@ -570,8 +422,27 @@ export function rider(scene: T.Scene, models: Miniatures) {
     reach = new Spring(0)
   return (f: Frame, yaw: number, snap: boolean, visible: boolean) => {
     const { s, save, time: t, dt } = f
-    const jet = save.vehicle === 'jetski',
-      dock = f.phase === 'dock'
+    const dock = f.phase === 'dock'
+    const preview = dock ? f.preview : undefined
+    const jet = save.vehicle === 'jetski' || preview === 'jetski'
+    const outfit =
+      preview === 'sailor' || preview === 'wind' ? preview : save.outfit
+    const load =
+      preview === 'brass' || preview === 'copper'
+        ? sizes[preview]
+        : dock
+          ? sizes[save.tray]
+          : (s.options.capacity ?? 12)
+    for (let i = 0; i < platters.length; i++)
+      platters[i].visible = load === 12 + 3 * i
+    if (outfit !== worn) {
+      worn = outfit
+      for (let i = 0; i < outfits.length; i++) {
+        const show = outfits[i] === worn
+        jackets[i].visible = show
+        for (const arm of arms) arm.sleeves[i].visible = show
+      }
+    }
     const cover = f.scene === 'cover',
       hero = f.scene === 'hero',
       close = hero || cover || (f.scene === 'gulls' && f.dt === 0)
@@ -634,6 +505,7 @@ export function rider(scene: T.Scene, models: Miniatures) {
       }
     }
     if (
+      !dock &&
       last > s.simit &&
       !f.events.some((e) => e.type === 'gullLand' || e.type === 'gullEat')
     ) {
@@ -740,7 +612,7 @@ export function rider(scene: T.Scene, models: Miniatures) {
       -roll * 0.84 + delay.to(-roll * 0.3, dt, snap) + 0.025 * Math.sin(4 * t),
       'ZXY',
     )
-    rings.count = s.simit
+    rings.count = dock ? load : s.simit
     rings.rotation.y = 0.18
     bite.visible = close || (s.gullsOnTray > 0 && peck > 0.11 && peck < 0.71)
     const up = raise.to(s.status === 'arrived' ? 1 : 0, dt, snap)

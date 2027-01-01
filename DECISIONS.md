@@ -57,3 +57,10 @@
 - Enlarge speed, score and navigation while leaving the central water clear. Group the tea clock and money above the dial, and anchor breakfast messages below the score so a long streak cannot push text over another control.
 - Use the existing wake bonus to turn the speed dial gold. The arc and needle both follow rounded water speed on a shared 0–90 km/h scale. Show the streak on a separate ticket and briefly highlight a successful gate. Suppress motion when reduced motion is enabled.
 - Keep the effects in the HTML overlay. Only update the arc and needle when the displayed number changes. No change to physics or the WebGL scene.
+
+## 2027-01-01 · Dock shop and larger orders
+
+- Use the first table’s ₺100 deposit as the price of a wearable Ferry jersey. Offer it on the first receipt. Later receipts link directly to an item the player does not own, including savings toward a faster jet ski and trays for larger orders. Returning players can open the dock from the title.
+- Start in a blue Moda jacket with a gull patch, cuffed trousers and deck shoes. The striped jersey has a red neckerchief and the Poyraz jacket has a folded hood. Bake these garments once and show one torso and two sleeves at a time.
+- Keep 12 guests and 12 gates. Copper and brass trays start with 15 and 18 simit. Each delivered simit after the first order still earns ₺20, so six extra simit can earn ₺120. Guests with seconds get a second ring on their plate.
+- The preview belongs to the dock, never to the save. Try a jacket, tray or jet ski before buying it. Small cosmetics have direct purchase buttons. Outfits, hats, wake colours and paint have no effect on speed, handling or payout.

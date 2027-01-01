@@ -69,6 +69,7 @@ function exchange<T extends string>(topic: T) {
   ] as const
 }
 const lines = {
+  extra: exchange('extra'),
   full: exchange('full'),
   good: exchange('good'),
   half: exchange('half'),
@@ -89,13 +90,15 @@ export function tableLine({ phase, elapsed, hud, s }: Frame) {
     ? 'none'
     : s.gullsOnTray
       ? 'gull'
-      : n === 12
-        ? 'full'
-        : n >= 8
-          ? 'good'
-          : n >= 4
-            ? 'half'
-            : 'few'
+      : n > 12
+        ? 'extra'
+        : n === 12
+          ? 'full'
+          : n >= 8
+            ? 'good'
+            : n >= 4
+              ? 'half'
+              : 'few'
   return lines[topic][elapsed < 3 ? 0 : 1]
 }
 export interface SpeechPosition {

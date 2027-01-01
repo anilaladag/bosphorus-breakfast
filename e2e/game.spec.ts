@@ -347,28 +347,50 @@ test('ride instruments remain legible on narrow screens and at full speed', asyn
     const page = await browser.newPage({ baseURL, hasTouch: touch })
     await page.goto('./?scene=hero&lang=tr')
     await page.waitForFunction(() => window.__READY__)
-    const sizes = touch ? [[320, 568], [568, 320], [844, 390]] : [[1440, 900]]
+    const sizes = touch
+      ? [
+          [320, 568],
+          [568, 320],
+          [844, 390],
+        ]
+      : [[1440, 900]]
     for (const [width, height] of sizes) {
       await page.setViewportSize({ width, height })
       const hud = await page.evaluate(async () => {
         await document.fonts.ready
         const size = (selector: string) =>
-          parseFloat(getComputedStyle(document.querySelector(selector)!).fontSize)
+          parseFloat(
+            getComputedStyle(document.querySelector(selector)!).fontSize,
+          )
         const boxes = [
-          '.cargo', '.points', '.speed', '.clock', '.compass', '.shoo', '.pause-button',
+          '.cargo',
+          '.points',
+          '.speed',
+          '.clock',
+          '.compass',
+          '.shoo',
+          '.pause-button',
         ]
           .map((s) => document.querySelector(s)?.getBoundingClientRect())
           .filter((r): r is DOMRect => !!r?.width)
         return {
           speed: size('.speed b'),
           score: size('.points strong'),
-          fits: boxes.every((a, i) =>
-            a.left >= 0 && a.right <= innerWidth &&
-            a.top >= 0 && a.bottom <= innerHeight &&
-            boxes.slice(i + 1).every((b) =>
-              a.left >= b.right || b.left >= a.right ||
-              a.top >= b.bottom || b.top >= a.bottom,
-            ),
+          fits: boxes.every(
+            (a, i) =>
+              a.left >= 0 &&
+              a.right <= innerWidth &&
+              a.top >= 0 &&
+              a.bottom <= innerHeight &&
+              boxes
+                .slice(i + 1)
+                .every(
+                  (b) =>
+                    a.left >= b.right ||
+                    b.left >= a.right ||
+                    a.top >= b.bottom ||
+                    b.top >= a.bottom,
+                ),
           ),
         }
       })
@@ -376,8 +398,103 @@ test('ride instruments remain legible on narrow screens and at full speed', asyn
       expect(hud.score).toBeGreaterThanOrEqual(16)
       expect(hud.fits, `${width} × ${height}`).toBe(true)
       await expect(page.locator('.speed')).toContainText('65km/sa')
-      await expect(page.locator('.sweep')).toHaveAttribute('stroke-dashoffset', '25')
+      await expect(page.locator('.sweep')).toHaveAttribute(
+        'stroke-dashoffset',
+        '25',
+      )
     }
     await page.close()
   }
+})
+
+test('first deposit buys a shirt and previews never spend money', async ({
+  page,
+}) => {
+  await page.goto('./?lang=tr')
+  await page.waitForFunction(() => window.__READY__)
+  await bot(page, 'expert')
+  await phase(page, 'result')
+  await expect(page.locator('.offer')).toContainText('Vapur')
+  await page.locator('.offer').click()
+  const purchase = page.locator('[data-action="purchase"]')
+  await expect(purchase).toContainText('100 ₺')
+  expect((await state(page)).save.outfit).toBe('moda')
+  expect((await state(page)).save.money).toBe(100)
+  await page.locator('[data-id="wind"]').click()
+  await expect(purchase).toBeDisabled()
+  await page.locator('[data-id="sailor"]').click()
+  await purchase.press('Enter')
+  await expect(page.locator('[data-id="sailor"]')).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  expect((await state(page)).save.money).toBe(0)
+  await page.locator('[data-id="vehicleTab"]').click()
+  await page.locator('[data-id="jetski"]').click()
+  await expect(purchase).toBeDisabled()
+  await page.locator('[data-action="ride"]').click()
+  await phase(page, 'ride')
+  expect((await state(page)).options.vehicle).toBe('foil')
+  await page.reload()
+  await page.waitForFunction(() => window.__READY__)
+  expect((await state(page)).save.outfit).toBe('sailor')
+  await expect(page.locator('[data-action="dock"]')).toBeVisible()
+})
+
+test('a larger tray pays extra and the new look survives a touch restart', async ({
+  browser,
+  baseURL,
+}) => {
+  const page = await browser.newPage({
+    baseURL,
+    hasTouch: true,
+    viewport: { width: 844, height: 390 },
+  })
+  const check = observe(page, baseURL!)
+  await page.goto('./?lang=en')
+  await page.waitForFunction(() => window.__READY__)
+  await page.evaluate(() =>
+    localStorage.setItem(
+      'bosphorus-breakfast-v1',
+      JSON.stringify({
+        arrivals: 4,
+        money: 1550,
+        owned: ['tulip'],
+        board: 'tulip',
+      }),
+    ),
+  )
+  await page.reload()
+  await page.waitForFunction(() => window.__READY__)
+  const tap = (id: string) => page.locator(`[data-id="${id}"]`).tap()
+  const press = (id: string) => page.locator(`[data-action="${id}"]`).tap()
+  await press('dock')
+  await tap('jetski')
+  await press('purchase')
+  await tap('gearTab')
+  await tap('brass')
+  expect((await state(page)).save.money).toBe(750)
+  await press('purchase')
+  await tap('mint')
+  await press('ride')
+  await phase(page, 'ride')
+  await expect(page.locator('.cargo span')).toHaveCount(18)
+  const s = await state(page)
+  expect(s.save).toMatchObject({
+    money: 0,
+    tray: 'brass',
+    trail: 'mint',
+    vehicle: 'jetski',
+    board: 'tulip',
+  })
+  expect(s.simit).toBe(18)
+  await bot(page, 'expert')
+  await phase(page, 'result')
+  await expect(page.locator('.score')).toContainText('18 / 18 simit')
+  expect((await state(page)).save.money).toBeGreaterThan(360)
+  await press('restart')
+  await phase(page, 'ride')
+  expect((await state(page)).simit).toBe(18)
+  await check()
+  await page.close()
 })

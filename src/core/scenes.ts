@@ -4,6 +4,7 @@ import { createSim } from '../sim/sim'
 import { position, ferrySide } from '../sim/dangers'
 import type { MapData } from '../world/mapData'
 import { exitPath, toRoute } from '../world/route'
+import { capacity } from './save'
 import type { Frame, Save } from './frame'
 
 export const scenes =
@@ -46,6 +47,10 @@ export function sceneFrame(
     {
       seed: 41,
       vehicle: save.vehicle,
+      capacity:
+        name === 'dock' || name === 'title' || name.startsWith('open')
+          ? capacity(save)
+          : 12,
       hazards: true,
       runNumber: 1 + save.arrivals,
     },

@@ -17,10 +17,31 @@ export function spray(scene: T.Scene) {
   const path = Array.from({ length: 96 }, () => new T.Vector3())
   const c = new T.Vector3()
   let last = -1
+  // Keep white flecks in the spray even with a coloured wake.
+  const fleck = new T.Color()
+  const white = new T.Color(0xfffcf1)
+  for (let i = 0; i < marks.count; i++) marks.setColorAt(i, white)
+  let trailColor = ''
+  const colors = {
+    foam: [0xfffcf1, 0x768494],
+    mint: [0x3affd4, 0x087a75],
+    rose: [0xff8ab7, 0x9a2254],
+  }
   return (f: Frame, yaw: number, show: boolean, snap: boolean) => {
     const { s, time: t } = f
     trail.visible = show && s.speed > 2 && f.phase !== 'dock'
     if (!trail.visible) return
+    if (trailColor !== f.save.trail) {
+      trailColor = f.save.trail
+      const [tint, light] = colors[f.save.trail]
+      for (let i = 0; i < marks.count; i++) {
+        const sparkle = i < 224 ? 0.28 : 0.62
+        marks.setColorAt(i, rnd(i + 93) < sparkle ? white : fleck.setHex(tint))
+      }
+      marks.instanceColor!.needsUpdate = true
+      marks.material.color.setHex(0xffffff)
+      marks.material.emissive.setHex(light)
+    }
     const x = s.x,
       z = s.z,
       dx = Math.sin(yaw),

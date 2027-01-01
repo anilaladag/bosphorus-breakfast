@@ -14,7 +14,7 @@ Breakfast is ready in Ortaköy, on the European side of Istanbul. The tea is bre
 
 The hand never rests: **hold Space to rise, let go to sink.** Too low drags in the water, too high crashes. Gulls land on the tray and eat. The current pushes you away from the pier. A ferry leaves a wake you must jump.
 
-**One rule:** the 12 simit are life, weapon and money. At 0 the run ends. Nothing else ends a run.
+**One rule:** the simit are life and money. The first tray holds 12. At 0 the run ends. Nothing else ends a run.
 
 **Feeling:** funny, warm, fast, beautiful. A stranger understands it in 10 seconds without reading. The comedy comes from gulls behaving like rude breakfast guests and from the twelve faces at the table.
 
@@ -52,7 +52,7 @@ The hand never rests: **hold Space to rise, let go to sink.** Too low drags in t
 - **ride.** Section 5 and 6. HUD visible. Pause with Esc, or automatically when the tab is hidden or the window loses focus. Resuming shows a 3-2-1 count of 0.5 s each.
 - **result.** On arrival the camera cuts to the table (camera G) in 0.6 s. The simit fly from the tray to the table one by one, 0.12 s apart, with a rising note each. Guests react by mood (section 10.6). Then the result card. On failure: 0.8 s of the empty tray and gulls flying off, then the same table with mood 0.
 - **Again** (R, Space or Enter) starts a new run in under 1.5 s from the click to moving. No scene rebuild: reset state and reuse objects.
-- **dock.** Camera A with the vehicle in front of the boathouse. Three rows of choices as small picture buttons: vehicle, board color, hat. "Ride" starts.
+- **dock.** Camera A with the vehicle in front of the boathouse. Three shop tabs pair vehicles with paint, outfits with hats, and trays with wake colours. Players can preview vehicles, trays and outfits before buying. Ride starts with the equipped items. Returning players can also reach the dock from the title.
 
 **Breakfast messages.** The table sends up to three brief messages below the score on quiet stretches. Hints and hazards take priority. The messages change on alternate deliveries. At the result, two guests take turns reacting to the remaining bread or to the uninvited gull. Their speech bubbles follow the speakers. Never delay replay, the dock or sharing. Keep the clean photograph free of overlays.
 
@@ -161,6 +161,8 @@ Test values: `payout(false, 9, 84) = 240`, `payout(false, 9, 112.5) = 210`, `pay
 
 **Shop, in the dock:** jet ski 800. Board colors "Sesame" (free), "Tulip" 150, "Ferry" 150. Hats "None" (free), "Fisherman" 150, "Straw" 150. The hat sits under the tray. Buying twice is impossible. Money never goes below 0.
 
+The first deposit covers the Ferry jersey (100). Moda is free and Poyraz costs 200. The default wood tray holds 12. Copper costs 300 and holds 15. Brass costs 600 and holds 18. Delivering more than 12 serves seconds, with the same pay per simit. The default foam wake is free. Mint and rose cost 150 each. A contextual offer on the receipt opens the corresponding preview. Re-equipping is free. Leaving the preview without buying keeps the equipped item.
+
 After each successful delivery, show one more occupied café table on the Ortaköy quay, up to four beside the main table. Each has two seated neighbours, tea glasses and a shared plate. Leave the twelve main faces clear.
 
 ## 8. Bots (used by tests, by `?scene=` and by the trailer)
@@ -238,7 +240,7 @@ Everything is made with Web Audio at run time. One master limiter. No downloads.
 **Look.** Vintage ferry tickets in the same sunlight as the little waterfront. Preserve the simit logo. Use Bricolage Grotesque with tabular figures, deep petrol ink, cream paper, tea red and golden sesame. A two-deck ferry stamp, perforations and narrow striped edges tie the menus together. Selection uses a check and text. Keep the HUD light and clear of the action.
 
 **HUD** (nothing else during the ride):
-- Top left: 12 small simit rings. Lost ones become outlines. The last 3 pulse once.
+- Top left: one ring for each of the 12, 15 or 18 simit on the starting tray. Lost ones become outlines. The last 3 pulse once.
 - Top right: a tea glass whose steam and color fade from 0 to 140 s, with the time and money beside it.
 - The arrow shows the next gate and its distance. After the last gate it points to the pier. Display the course, points, gates hit and the streak under the simit count. Show speed through the water below the clock, rounded to the nearest km/h. The dial turns gold during a wake boost. The score pulses on a gate hit, with a separate streak badge from the second consecutive hit. Keep the color changes without the pulses in reduced motion. Show the next course or retry at breakfast. Show the final score and personal record at the table.
 - A vertical foil gauge tracks lift and highlights the safe height for the current hazard. Show rising, falling, release and safe cues with icons and localized text. Three small gold chevrons beyond a gate indicate the next turn.
@@ -254,7 +256,7 @@ The arrow "→" is not in the font: draw it as a small line icon in the same wei
 
 ## 15. Saving
 
-`localStorage` key `bosphorus-breakfast-v1`: `{ arrivals, money, owned[], vehicle, board, hat, hintsSeen[], bestSimit, bestTime, bestPoints, lang, muted, quality, reducedMotion }`. Validate on load: wrong types fall back per field, money clamped to 0 to 999,999. If storage is blocked, keep it in memory. "Reset progress" in the pause menu asks once inside the game.
+`localStorage` key `bosphorus-breakfast-v1`: `{ arrivals, money, owned[], vehicle, board, hat, outfit, tray, trail, hintsSeen[], bestSimit, bestTime, bestPoints, lang, muted, quality, reducedMotion }`. Validate on load: wrong types fall back per field, money clamped to 0 to 999,999. If storage is blocked, keep it in memory. "Reset progress" in the pause menu asks once inside the game.
 
 ## 16. Performance
 

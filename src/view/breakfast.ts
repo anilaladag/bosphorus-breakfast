@@ -257,7 +257,7 @@ export function breakfast(
     8,
   )
   napkin.mesh(uninvited.g)
-  const bread = loaves(root)
+  const bread = loaves(root, 18)
   const steam = new Sculpt()
   for (let i = 0; i < 12; i++) {
     const x = ((i % 6) - 2.5) * 0.799 + 0.267,
@@ -301,7 +301,7 @@ export function breakfast(
     watcher.rotation.y = -2.89 + 0.14 * glance
     watcher.rotation.z = -0.034 * glance
     const n = s.simit
-    const full = n === 12
+    const full = n >= 12
     const mood = full ? 4 : n >= 8 ? 3 : n >= 4 ? 2 : n ? 1 : 0
     const start = s.status === 'failed' ? 0.8 : 0.6
     const duration = phase === 'ending' ? elapsed - start : 5
@@ -330,14 +330,14 @@ export function breakfast(
     bread.count = active ? n : 0
     for (let i = 0; i < bread.count; i++) {
       const v = 1 - clamp((duration - 0.12 * i) / 0.42, 0, 1)
-      const seat = n <= 6 ? frontSeats[i] : i
+      const seat = n <= 6 ? frontSeats[i] : i >= 12 ? frontSeats[i - 12] : i
       const x = ((seat % 6) - 2.5) * 0.799,
         z = seat < 6 ? -0.379 : 0.384
       place(
         bread,
         i,
         x + v * 2,
-        0.876 + v * (4.9 - 3.5 * v),
+        0.876 + (i >= 12 ? 0.095 : 0) + v * (4.9 - 3.5 * v),
         z + v * 5,
         0.062 + v * 6,
         v * 11 + tau * rnd(i),

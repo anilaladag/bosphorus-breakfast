@@ -37,7 +37,7 @@ export function createSim(options: SimOptions, map: MapData): SimState {
     along: 0,
     side: 0,
     status: 'riding',
-    simit: 12,
+    simit: options.capacity ?? 12,
     gullsOnTray: 0,
     caught: 0,
     immune: 0,

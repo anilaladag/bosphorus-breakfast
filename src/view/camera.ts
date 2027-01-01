@@ -73,6 +73,10 @@ export function cameras(camera: T.PerspectiveCamera, map: MapData) {
         tz = map.places.breakfastTable[1]
       const cx = tx - a * dist + b * lateral,
         cz = tz - b * dist - a * lateral
+      const ticketShift =
+        portrait && card && !name
+          ? clamp((830 - innerHeight) * 0.105, 0, 31)
+          : 0
       const dolly =
         phase === 'ending' && !low
           ? T.MathUtils.smoothstep(
@@ -88,22 +92,37 @@ export function cameras(camera: T.PerspectiveCamera, map: MapData) {
         2.9 + (card ? 0.97 : 0.41) * dolly,
         z + drift,
         x + a * 90,
-        mix(17, portrait ? 4 : card ? 10.4 : 3.4, dolly),
+        mix(17, portrait ? 4 - ticketShift : card ? 10.4 : 3.4, dolly),
         z + b * 90,
         mix(55, portrait ? 72 : card ? 54 : 60, dolly),
       )
       return
     }
     if (phase === 'dock' || name === 'dock') {
-      const wide = aspect > 1.88
+      const jet = f.preview === 'jetski' || f.save.vehicle === 'jetski'
+      const compact = window.innerWidth <= 680
+      // Compose the rider inside the area left free by the catalogue.
+      const offset = portrait ? 0 : compact ? 0.29 : 0.22
+      const fov = portrait ? 64 : 45
+      const angle = Math.atan(
+        offset * 2 * aspect * Math.tan((fov * Math.PI) / 360),
+      )
+      const distance = portrait
+        ? (jet ? 5.03 : 3.65) / aspect
+        : (jet ? Math.max(compact ? 7.2 : 5.9, 9.2 / aspect) : 4.65) /
+          Math.cos(angle)
+      const center = jet ? 1.27 : 1.08
+      const tilt = portrait
+        ? 0.24 + clamp((820 - innerHeight) / 1960, 0, 0.17)
+        : 0
       place(
-        wide ? -30.17 : -31,
-        wide ? 1.98 : 2.24,
-        wide ? -8.21 : -9,
-        portrait ? 16 : wide ? 53 : 41,
-        portrait ? -24 : wide ? 1.42 : 4.48,
-        29,
-        portrait ? 75 : wide ? 45 : 50,
+        x - Math.sin(0.89) * distance,
+        center + 0.84,
+        z - Math.cos(0.89) * distance,
+        x + distance * (Math.sin(0.89 + angle) - Math.sin(0.89)),
+        center - distance * tilt,
+        z + distance * (Math.cos(0.89 + angle) - Math.cos(0.89)),
+        fov,
       )
       return
     }

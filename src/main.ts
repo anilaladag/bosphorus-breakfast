@@ -5,7 +5,7 @@ import { FrameBudget, renderScale } from './core/performance'
 import { FixedClock } from './core/clock'
 import { Controls } from './core/controls'
 import { Hints } from './core/hints'
-import { readSave, persist, buy, finishRun } from './core/save'
+import { readSave, persist, buy, finishRun, capacity } from './core/save'
 import type { Frame, Dispatch, Phase, Quality } from './core/frame'
 import { glide, sceneFrame } from './core/scenes'
 import { createSim, stepSim } from './sim/sim'
@@ -130,6 +130,7 @@ async function launch() {
   function change(next: Phase) {
     budget.reset()
     pausedFrame = false
+    f.preview = undefined
     f.phase = next
     f.elapsed = 0
     f.scene = ''
@@ -146,6 +147,7 @@ async function launch() {
     f.s = createSim(
       {
         vehicle: save.vehicle,
+        capacity: capacity(save),
         hazards: true,
         runNumber: save.arrivals + 1,
         seed: f.restart,
@@ -212,6 +214,7 @@ async function launch() {
       case 'buy':
         buy(save, id || '')
         f.s.options.vehicle = save.vehicle
+        f.s.simit = f.s.options.capacity = capacity(save)
         break
       case 'mute':
         save.muted = !save.muted
@@ -416,7 +419,10 @@ async function launch() {
     budget.reset()
     autopilot = null
     const restart = f.restart + 1
-    Object.assign(f, sceneFrame(name, map, save, touch), { restart })
+    Object.assign(f, sceneFrame(name, map, save, touch), {
+      restart,
+      preview: undefined,
+    })
     if (params.get('hud') === '0') f.hud = false
     samples = 0
     live = f.scene === 'title'

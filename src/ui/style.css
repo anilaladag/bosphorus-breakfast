@@ -386,7 +386,12 @@ body #boot {
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: radial-gradient(circle, var(--panel) 49%, #fff 51% 53%, transparent 55%);
+  background: radial-gradient(
+    circle,
+    var(--panel) 49%,
+    #fff 51% 53%,
+    transparent 55%
+  );
 }
 #game-ui .pause-button .icon {
   width: 1.6em;
@@ -1097,7 +1102,9 @@ body #boot {
   color: var(--paper);
   text-shadow: none;
   border: 1.5px solid var(--paper);
-  box-shadow: 0 2px 0 var(--ink), 0 3px 8px #0a1d4540;
+  box-shadow:
+    0 2px 0 var(--ink),
+    0 3px 8px #0a1d4540;
   border-radius: 0.65em;
 }
 #game-ui .points {
@@ -1162,7 +1169,16 @@ body #boot {
   width: 0.43em;
   height: 0.52em;
   background: #fff4ac;
-  clip-path: polygon(50% 0, 64% 36%, 100% 50%, 64% 63%, 50% 100%, 36% 63%, 0 50%, 36% 36%);
+  clip-path: polygon(
+    50% 0,
+    64% 36%,
+    100% 50%,
+    64% 63%,
+    50% 100%,
+    36% 63%,
+    0 50%,
+    36% 36%
+  );
 }
 #game-ui .gate-flash::before {
   right: 108%;
@@ -1711,14 +1727,18 @@ body #boot {
   height: 0.2em;
   border-radius: 1em;
   background: var(--gold);
-  box-shadow: 0.6em -0.5em 0 -0.03em var(--paper), 0.45em 0.5em 0 -0.03em var(--paper);
+  box-shadow:
+    0.6em -0.5em 0 -0.03em var(--paper),
+    0.45em 0.5em 0 -0.03em var(--paper);
 }
 #game-ui:not(.calm) .speed.boost {
   animation: surge 0.38s ease-out;
   transform-origin: right;
 }
 @keyframes surge {
-  40% { transform: scale(1.09); }
+  40% {
+    transform: scale(1.09);
+  }
 }
 @media (max-width: 730px) {
   #game-ui .manifest,
@@ -1809,5 +1829,142 @@ body #boot {
   #game-ui .route-next {
     margin: 0 0 0.25em;
     padding: 0.14em 0.34em;
+  }
+}
+
+/* Dock catalogue and the next order on the breakfast ticket. */
+#game-ui .panel button.offer {
+  width: 100%;
+  justify-content: flex-start;
+  border: 1.5px solid #edb447;
+  background: #fff1c8;
+  color: var(--ink);
+  padding: 0.28em 0.5em;
+  margin: 0 0 0.55em;
+  gap: 0.45em;
+  font-size: var(--small);
+  text-align: left;
+}
+#game-ui .offer .swatch {
+  width: 2.7em;
+  flex: none;
+}
+#game-ui .offer .icon {
+  margin-left: auto;
+  transform: rotate(90deg);
+}
+#game-ui .result:has(.offer) p.earned {
+  margin-bottom: 0.5em;
+}
+#game-ui .dock .departments {
+  background: #dceaf8;
+  border-radius: 0.65em;
+  margin-top: 0.6em;
+  gap: 0;
+}
+#game-ui .dock .departments button {
+  padding: 0.25em;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  font-size: max(14px, 0.9em);
+}
+#game-ui .dock .departments button[aria-pressed='true'] {
+  color: var(--paper);
+  background: var(--print);
+}
+#game-ui .dock .shop-row button.trying {
+  background: #ffedb0;
+  box-shadow: inset 0 0 0 2px #ee9c18;
+  border-color: #eb9c23;
+}
+#game-ui .dock .trying small {
+  color: #724210;
+  font-weight: 800;
+}
+#game-ui .dock .checkout .purchase {
+  background: var(--mint);
+  border-color: #12715c;
+  color: var(--ink);
+}
+#game-ui .dock .checkout .purchase:disabled {
+  color: #495973;
+  background: #dce6ee;
+  border: 1px dashed #849cbc;
+}
+#game-ui .dock .checkout button {
+  padding-inline: 0.3em;
+}
+#game-ui .dock p {
+  margin: 0.7em 0;
+  font-size: var(--small);
+}
+#game-ui .cargo[data-count='15'] {
+  grid-template-columns: repeat(15, 1em);
+  font-size: min(1.92vw, 37px);
+}
+#game-ui .cargo[data-count='18'] {
+  grid-template-columns: repeat(18, 1em);
+  font-size: min(1.72vw, 34px);
+}
+@media (max-width: 730px) {
+  #game-ui .cargo:not([data-count='12']) {
+    grid-template-columns: repeat(6, 1em);
+    font-size: clamp(14px, 4vw, 18px);
+  }
+}
+@media (max-height: 590px), (max-width: 540px) {
+  #game-ui .dock .departments {
+    margin-top: 0.35em;
+  }
+  #game-ui .dock .shop-row {
+    margin-top: 0.42em;
+  }
+  #game-ui .dock .shop-row h3 {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  #game-ui .dock p {
+    margin: 0.45em 0;
+    line-height: 1.1;
+  }
+  #game-ui .dock .shop-row button {
+    padding: 0.24em 0.05em;
+    gap: 1px;
+    line-height: 1.05;
+  }
+  #game-ui .dock .shop-row .swatch {
+    width: 2.55em;
+  }
+  #game-ui .dock .shop-row small {
+    font-size: 12px;
+    letter-spacing: -0.025em;
+  }
+  #game-ui .dock h2 {
+    font-size: 1.3em;
+  }
+  #game-ui .result .offer {
+    margin-bottom: 0.35em;
+  }
+}
+@media (max-height: 355px) {
+  #game-ui .dock .shop-row .swatch {
+    width: 1.9em;
+  }
+  #game-ui .dock p {
+    margin: 0.28em 0;
+    font-size: 12px;
+  }
+  #game-ui .result:has(.offer) {
+    padding: 9px;
+  }
+  #game-ui .result .score {
+    margin-top: 0.3em;
+  }
+}
+
+@media (orientation: landscape) and (min-width: 820px) and (max-width: 1100px) {
+  #game-ui .result:has(.offer) {
+    max-width: 36vw;
   }
 }

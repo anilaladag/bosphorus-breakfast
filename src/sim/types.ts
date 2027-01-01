@@ -10,6 +10,7 @@ export interface SimInput {
   shooPressed: boolean
 }
 export interface SimOptions {
+  capacity?: 12 | 15 | 18
   seed: number
   runNumber: number
   vehicle: VehicleId

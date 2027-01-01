@@ -336,13 +336,12 @@ function build(ctx: AudioContext) {
     previous = s.simit
     if (phase === 'ending') {
       while (counted < s.simit && f.elapsed >= 0.6 + 0.12 * counted) {
-        const freq = scale[counted++]
+        const freq = scale[Math.min(counted++, scale.length - 1)]
         voice('sine', freq, freq, now, 0.25, 0.16)
         voice('triangle', 2 * freq, 2 * freq, now, 0.15, 0.045)
       }
     }
-    const cheering =
-      (phase === 'ending' || phase === 'result') && s.simit === 12
+    const cheering = (phase === 'ending' || phase === 'result') && s.simit >= 12
     music.gain.setTargetAtTime(now < duckTo ? 0.5 : 1, now, 0.037)
     if (next < now) next = now + 0.024
     while (next < now + 0.11) {
