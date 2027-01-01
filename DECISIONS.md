@@ -64,3 +64,7 @@
 - Start in a blue Moda jacket with a gull patch, cuffed trousers and deck shoes. The striped jersey has a red neckerchief and the Poyraz jacket has a folded hood. Bake these garments once and show one torso and two sleeves at a time.
 - Keep 12 guests and 12 gates. Copper and brass trays start with 15 and 18 simit. Each delivered simit after the first order still earns ₺20, so six extra simit can earn ₺120. Guests with seconds get a second ring on their plate.
 - The preview belongs to the dock, never to the save. Try a jacket, tray or jet ski before buying it. Small cosmetics have direct purchase buttons. Outfits, hats, wake colours and paint have no effect on speed, handling or payout.
+
+## 2027-01-01 · Saving after the jet ski
+
+Give returning players two goals with different benefits. Kalkan (₺1,400) cuts jet ski current drift in half for slalom runs. Şimşek (₺2,200) reaches 81 km/h for faster deliveries. The receipt recommends them in that order, but either can be bought first. Start the ferry 35 m earlier for Şimşek to preserve the three-second safety margin. Both hulls use local geometry and existing paint choices.

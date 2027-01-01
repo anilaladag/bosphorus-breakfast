@@ -159,7 +159,7 @@ Current core = `4 + 2 × (min(run, 8) − 1) / 7` m/s. Constant from run 8.
 
 Test values: `payout(false, 9, 84) = 240`, `payout(false, 9, 112.5) = 210`, `payout(false, 9, 140) = 180`, `payout(true, 12, 80) = 100`.
 
-**Shop, in the dock:** jet ski 800. Board colors "Sesame" (free), "Tulip" 150, "Ferry" 150. Hats "None" (free), "Fisherman" 150, "Straw" 150. The hat sits under the tray. Buying twice is impossible. Money never goes below 0.
+**Shop, in the dock:** jet ski 800, twin-hull Kalkan 1400 (21 m/s, current 0.4, wind 0.25, damping 2.7), racing Şimşek 2200 (22.5 m/s, jet ski handling, ferry lead 565 m). Board colors "Sesame" (free), "Tulip" 150, "Ferry" 150. Hats "None" (free), "Fisherman" 150, "Straw" 150. The hat sits under the tray. Buying twice is impossible. Money never goes below 0.
 
 The first deposit covers the Ferry jersey (100). Moda is free and Poyraz costs 200. The default wood tray holds 12. Copper costs 300 and holds 15. Brass costs 600 and holds 18. Delivering more than 12 serves seconds, with the same pay per simit. The default foam wake is free. Mint and rose cost 150 each. A contextual offer on the receipt opens the corresponding preview. Re-equipping is free. Leaving the preview without buying keeps the equipped item.
 
@@ -282,7 +282,7 @@ Budgets on High at 1920 × 1080: at most 250 draw calls, 900,000 triangles, 220 
 
 ```ts
 // src/sim/types.ts
-type VehicleId = 'foil' | 'jetski';
+type VehicleId = 'foil' | 'jetski' | 'kalkan' | 'simsek';
 type BotKind = 'expert' | 'novice' | 'straight' | 'neverLift' | 'alwaysLift';
 type Status = 'riding' | 'arrived' | 'failed';
 interface SimInput { steer: number; lift: boolean; liftPressed: boolean; shooPressed: boolean }

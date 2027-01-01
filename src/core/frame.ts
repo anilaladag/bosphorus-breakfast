@@ -13,7 +13,7 @@ export interface Save {
   arrivals: number
   money: number
   owned: string[]
-  vehicle: 'foil' | 'jetski'
+  vehicle: import('../sim/types').VehicleId
   board: 'sesame' | 'tulip' | 'ferry'
   tray: 'wood' | 'copper' | 'brass'
   trail: 'foam' | 'mint' | 'rose'
@@ -29,7 +29,8 @@ export interface Save {
   reducedMotion: boolean
 }
 export interface Frame {
-  preview?: 'sailor' | 'wind' | 'jetski' | 'copper' | 'brass'
+  preview?:
+    'sailor' | 'wind' | 'jetski' | 'kalkan' | 'simsek' | 'copper' | 'brass'
   s: SimState
   save: Save
   phase: Phase

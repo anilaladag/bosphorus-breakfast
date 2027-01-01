@@ -1,3 +1,4 @@
+import { craft, displayedVehicle } from './fleet'
 import type { Miniatures } from '../world/miniatures'
 import { flightPath, type Pose } from './flight'
 import { warning } from './warning'
@@ -354,7 +355,13 @@ function boards(root: T.Group) {
     )
     .mesh(ski, false, tint)
   jet.mesh(ski, true)
-  return { sky, ski, tint }
+  return {
+    sky,
+    ski,
+    tint,
+    kalkan: craft(root, tint, true),
+    simsek: craft(root, tint, false),
+  }
 }
 
 const outfits: Save['outfit'][] = ['moda', 'sailor', 'wind']
@@ -424,7 +431,8 @@ export function rider(scene: T.Scene, models: Miniatures) {
     const { s, save, time: t, dt } = f
     const dock = f.phase === 'dock'
     const preview = dock ? f.preview : undefined
-    const jet = save.vehicle === 'jetski' || preview === 'jetski'
+    const vehicle = displayedVehicle(f),
+      jet = vehicle !== 'foil'
     const outfit =
       preview === 'sailor' || preview === 'wind' ? preview : save.outfit
     const load =
@@ -549,7 +557,9 @@ export function rider(scene: T.Scene, models: Miniatures) {
       snap,
     )
     board.sky.visible = !jet
-    board.ski.visible = jet
+    board.ski.visible = vehicle === 'jetski'
+    board.kalkan.visible = vehicle === 'kalkan'
+    board.simsek.visible = vehicle === 'simsek'
     board.tint.color.setHex(
       save.board === 'sesame'
         ? 0xf1a03e

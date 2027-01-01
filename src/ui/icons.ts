@@ -99,6 +99,10 @@ const options = {
   rose: spray('#ff85b2'),
   mint: spray('#41e5bb'),
   foil: '<path d="M29 17v12m-9 0h18" stroke="#66e2d4" stroke-width="3"/><path fill="#f6f1e4" d="M3 13q32 3 54-6l-7 9q-17 5-44 1Z"/><path fill="#e2a545" d="M3 13q32 3 54-6l-7 4Q30 18 3 15Z"/>',
+  kalkan:
+    '<path d="M5 12h49l-7 11H12Z" fill="#214cb3" stroke="#112342"/><path d="M6 16h48M11 23h36" stroke="#fff0cd" stroke-width="4"/><path d="M22 12 29 6h9l7 6Z" fill="#15335a"/><path d="M11 12h36" stroke="#ffce53" stroke-width="3"/>',
+  simsek:
+    '<path d="M5 6 18 15h8l6-9 23 10-9 8H11Z" fill="#e93630" stroke="#53172a"/><path d="M8 19h41" stroke="#ffdd87" stroke-width="3"/><path d="M2 6h16" stroke="#263659" stroke-width="3"/>',
   jetski:
     '<path fill="#66e2d4" d="M2 18q11-4 19-1l11-9q14 1 24 9l-7 9H12Z"/><path fill="#f6f1e4" d="m3 20 44-2 9-3-7 9H10Z"/><path stroke="#f6f1e4" stroke-width="3" fill="none" d="m33 14-3-9h-6"/>',
   fisherman:

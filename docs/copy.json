@@ -162,7 +162,7 @@
     "dock.preview": "Preview",
     "dock.wardrobe": "Dress for the next delivery. Same speed, new look.",
     "dock.loads": "{n} simit per trip. Earn ₺20 per extra simit.",
-    "dock.vehicleInfo": "eFoil 65 km/h · Jet ski 76 km/h, less drift.",
+    "dock.vehicleInfo": "Tap a craft to preview its speed and handling.",
     "offer.sailor": "Try the Ferry jersey at the dock",
     "offer.wind": "Try the Poyraz raincoat",
     "offer.tray": "More orders! Try a {n}-simit tray",
@@ -170,7 +170,14 @@
     "offer.fast": "Beat the cold tea! Try the jet ski",
     "chat.extra1": "Seconds, anyone?",
     "chat.extra2": "I called dibs yesterday.",
-    "mood.extra": "Even the next table gets some!"
+    "mood.extra": "Even the next table gets some!",
+    "vehicle.simsek": "Şimşek",
+    "vehicle.kalkan": "Kalkan",
+    "vehicle.simsekNote": "81 km/h · Race the clock.",
+    "vehicle.kalkanNote": "76 km/h · Half the drift of the jet ski.",
+    "dock.fare": "₺{price}",
+    "offer.boat": "₺{n} to go for {boat}. Try it!",
+    "offer.test": "Try {boat} at the dock"
   },
   "tr": {
     "app.name": "Bosphorus Breakfast",
@@ -335,7 +342,7 @@
     "dock.preview": "Deniyorsun",
     "dock.wardrobe": "Yeni servis, yeni tarz. Kıyafet hızı etkilemez.",
     "dock.loads": "{n} simit taşır. Her ek simit +20 ₺ kazandırır.",
-    "dock.vehicleInfo": "eFoil 65 km/sa · Jet ski 76 km/sa, daha az sürüklenir.",
+    "dock.vehicleInfo": "Hızını ve yol tutuşunu görmek için araç seç.",
     "offer.sailor": "Rıhtımda Vapur formasını dene",
     "offer.wind": "Poyraz yağmurluğunu dene",
     "offer.tray": "Sipariş arttı! {n}’lik tepsiyi dene",
@@ -343,6 +350,13 @@
     "offer.fast": "Çay soğumadan yetiş! Jet skiyi dene",
     "chat.extra1": "İkinciyi isteyen?",
     "chat.extra2": "Dünden sıra aldım.",
-    "mood.extra": "Yan masaya da yetti!"
+    "mood.extra": "Yan masaya da yetti!",
+    "vehicle.simsek": "Şimşek",
+    "vehicle.kalkan": "Kalkan",
+    "vehicle.simsekNote": "81 km/sa · Süre rekorunu zorla.",
+    "vehicle.kalkanNote": "76 km/sa · Akıntıda jet skinin yarısı kadar sürüklenir.",
+    "dock.fare": "{price} ₺",
+    "offer.boat": "{boat} için {n} ₺ kaldı. Dene!",
+    "offer.test": "Rıhtımda {boat} modelini dene"
   }
 }

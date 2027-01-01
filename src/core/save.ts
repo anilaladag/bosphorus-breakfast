@@ -6,6 +6,8 @@ const key = 'bosphorus-breakfast-v1'
 export const catalogue = {
   foil: ['vehicle', 0],
   jetski: ['vehicle', 800],
+  kalkan: ['vehicle', 1400],
+  simsek: ['vehicle', 2200],
   sesame: ['board', 0],
   tulip: ['board', 150],
   ferry: ['board', 150],
@@ -32,6 +34,10 @@ export const capacity = (s: Save) => sizes[s.tray]
 export function dockGoal(s: Save) {
   if (!s.arrivals) return
   if (s.arrivals === 1 && !s.owned.includes('sailor')) return 'sailor'
+  if (s.arrivals >= 4 && s.owned.includes('jetski')) {
+    if (!s.owned.includes('kalkan')) return 'kalkan'
+    if (!s.owned.includes('simsek')) return 'simsek'
+  }
   const tray = s.owned.includes('copper') ? 'brass' : 'copper'
   if (
     !s.owned.includes('brass') &&
@@ -79,7 +85,12 @@ export function readSave(
     bestSimit: Math.min(sizes.brass, Math.floor(num(o.bestSimit))),
     bestTime: num(o.bestTime),
     vehicle:
-      o.vehicle === 'jetski' && owned.includes('jetski') ? 'jetski' : 'foil',
+      (o.vehicle === 'jetski' ||
+        o.vehicle === 'kalkan' ||
+        o.vehicle === 'simsek') &&
+      owned.includes(o.vehicle)
+        ? o.vehicle
+        : 'foil',
     board:
       (o.board === 'tulip' || o.board === 'ferry') && owned.includes(o.board)
         ? o.board

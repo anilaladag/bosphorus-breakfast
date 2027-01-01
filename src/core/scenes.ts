@@ -1,5 +1,5 @@
 import { courseFor } from '../sim/course'
-import { angle, clamp } from '../config'
+import { angle, clamp, ferryLead } from '../config'
 import { createSim } from '../sim/sim'
 import { position, ferrySide } from '../sim/dangers'
 import type { MapData } from '../world/mapData'
@@ -136,7 +136,11 @@ export function sceneFrame(
   }
   if (name === 'wake' || name === 'hero') s.height = 0.77
   for (const ship of s.ferries) {
-    ship.elapsed = clamp((s.along - ship.lane + 530) / 18.8, 0, 50)
+    ship.elapsed = clamp(
+      (s.along - ship.lane + ferryLead(s.options.vehicle)) / 18.8,
+      0,
+      50,
+    )
     ship.side = ferrySide(ship.elapsed)
     ship.active = s.along < ship.lane + 120 && ship.side < 330
   }

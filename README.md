@@ -40,7 +40,7 @@ Use short bursts of lift. Hold too long and the board breaches the surface. Let 
 
 | Dock tab | What you can buy with delivery earnings |
 |---|---|
-| Rides | A ₺800 jet ski reaches 76 km/h instead of 65 and resists the current. Tulip and Ferry paint cost ₺150 each. |
+| Rides | A ₺800 jet ski reaches 76 km/h instead of 65 and resists the current. Kalkan (₺1,400) holds 76 km/h with half the jet ski’s current drift. Şimşek (₺2,200) reaches 81 km/h for time trials. Tulip and Ferry paint cost ₺150 each. |
 | Style | Swap the free Moda jacket for the Ferry jersey (₺100) or the hooded Poyraz jacket (₺200). Hats cost ₺150. |
 | Gear | A copper tray (₺300) carries 15 simit and a brass tray (₺600) carries 18. Mint and rose wake colours cost ₺150 each. |
 

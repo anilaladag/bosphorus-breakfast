@@ -1,5 +1,5 @@
 import type { MapData } from '../world/mapData'
-export type VehicleId = 'foil' | 'jetski'
+export type VehicleId = keyof typeof import('../config').vehicles
 export type BotKind =
   'expert' | 'novice' | 'straight' | 'neverLift' | 'alwaysLift'
 export type Status = 'riding' | 'arrived' | 'failed'

@@ -7,7 +7,14 @@ import {
   subRise,
   subSide,
 } from './water'
-import { angle, clamp, shooDelay, diveLead, diveSpacing } from '../config'
+import {
+  angle,
+  clamp,
+  ferryLead,
+  shooDelay,
+  diveLead,
+  diveSpacing,
+} from '../config'
 import { onLand } from '../world/route'
 import type { SimState, SimInput } from './types'
 
@@ -144,7 +151,11 @@ export function dangers(
   for (const ferry of s.ferries) {
     if (!ferry.active) continue
     const prior = ferry.side
-    if (s.along >= ferry.lane - 530 || ferry.elapsed > 0) ferry.elapsed += dt
+    if (
+      s.along >= ferry.lane - ferryLead(s.options.vehicle) ||
+      ferry.elapsed > 0
+    )
+      ferry.elapsed += dt
     ferry.side = ferrySide(ferry.elapsed)
     if (ferry.side > 330 || s.along > ferry.lane + 120) {
       ferry.active = false

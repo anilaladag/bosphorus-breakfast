@@ -1,3 +1,4 @@
+import { displayedVehicle } from './fleet'
 import { subLane, subSide, subRise } from '../sim/water'
 import * as T from 'three'
 import type { Frame } from '../core/frame'
@@ -99,7 +100,7 @@ export function cameras(camera: T.PerspectiveCamera, map: MapData) {
       return
     }
     if (phase === 'dock' || name === 'dock') {
-      const jet = f.preview === 'jetski' || f.save.vehicle === 'jetski'
+      const jet = displayedVehicle(f) !== 'foil'
       const compact = window.innerWidth <= 680
       // Compose the rider inside the area left free by the catalogue.
       const offset = portrait ? 0 : compact ? 0.29 : 0.22

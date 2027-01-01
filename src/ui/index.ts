@@ -184,7 +184,7 @@ function pause(f: Frame) {
 }
 const departments = {
   vehicleTab: {
-    vehicle: ['foil', 'jetski'],
+    vehicle: ['foil', 'jetski', 'kalkan', 'simsek'],
     board: ['sesame', 'tulip', 'ferry'],
   },
   wearTab: {
@@ -202,13 +202,17 @@ function recommendation(f: Frame) {
   const goal = dockGoal(f.save)
   if (f.s.status !== 'arrived' || f.scene || !goal) return ''
   const t = words(f.save.lang)
-  const need = catalogue.jetski[1] - f.save.money
+  const need = catalogue[goal][1] - f.save.money
   const label =
-    goal === 'jetski'
-      ? t(need > 0 ? 'offer.save' : 'offer.fast', { n: need })
-      : goal === 'copper' || goal === 'brass'
-        ? t('offer.tray', { n: sizes[goal] })
-        : t(goal === 'sailor' ? 'offer.sailor' : 'offer.wind')
+    goal === 'kalkan' || goal === 'simsek'
+      ? need > 0
+        ? t('offer.boat', { boat: t(`vehicle.${goal}`), n: need })
+        : t('offer.test', { boat: t(`vehicle.${goal}`) })
+      : goal === 'jetski'
+        ? t(need > 0 ? 'offer.save' : 'offer.fast', { n: need })
+        : goal === 'copper' || goal === 'brass'
+          ? t('offer.tray', { n: sizes[goal] })
+          : t(goal === 'sailor' ? 'offer.sailor' : 'offer.wind')
   return button('offer', label, swatch(goal) + label + icon('arrow'), 'offer')
 }
 
@@ -250,10 +254,14 @@ function dock(f: Frame, tab: Department) {
                   : disabled
                     ? t('dock.missing', { n: price - s.money })
                     : t('dock.buy', { price })
+        const badge =
+          slot === 'vehicle' && freeTrial && id !== preview
+            ? t('dock.fare', { price })
+            : info
         return button(
           freeTrial ? 'try' : 'buy',
           name + ' · ' + info,
-          `${swatch(id)}<span>${name}</span><small>${selected ? icon('check') : ''}${info}</small>`,
+          `${swatch(id)}<span>${name}</span><small>${selected ? icon('check') : ''}${badge}</small>`,
           id === preview
             ? 'trying'
             : selected
@@ -265,7 +273,7 @@ function dock(f: Frame, tab: Department) {
         )
       })
       .join('')
-    rows += `<div class="shop-row"><h3>${t(('dock.' + group) as Label)}</h3><div class="actions">${options}</div></div>`
+    rows += `<div class="shop-row ${group}-row"><h3>${t(('dock.' + group) as Label)}</h3><div class="actions">${options}</div></div>`
   }
   const count =
     preview === 'copper' || preview === 'brass' ? sizes[preview] : capacity(s)
@@ -274,7 +282,11 @@ function dock(f: Frame, tab: Department) {
       ? t('dock.loads', { n: count })
       : tab === 'wearTab'
         ? t('dock.wardrobe')
-        : t('dock.vehicleInfo')
+        : preview === 'simsek' || preview === 'kalkan' || preview === 'jetski'
+          ? t(`vehicle.${preview}Note`)
+          : s.vehicle === 'foil'
+            ? t('dock.vehicleInfo')
+            : t(`vehicle.${s.vehicle}Note`)
   let confirm = ''
   if (preview) {
     const price = catalogue[preview][1]
@@ -359,7 +371,7 @@ export function createUI(
         const goal = dockGoal(frame.save)
         if (!goal) return
         tab =
-          goal === 'jetski'
+          catalogue[goal][0] === 'vehicle'
             ? 'vehicleTab'
             : goal === 'copper' || goal === 'brass'
               ? 'gearTab'
@@ -380,6 +392,8 @@ export function createUI(
           id === 'wind' ||
           id === 'sailor' ||
           id === 'jetski' ||
+          id === 'kalkan' ||
+          id === 'simsek' ||
           id === 'copper' ||
           id === 'brass'
         ) {

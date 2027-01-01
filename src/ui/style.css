@@ -1968,3 +1968,21 @@ body #boot {
     max-width: 36vw;
   }
 }
+#game-ui .dock .vehicle-row .actions {
+  gap: 0.27em;
+}
+#game-ui .dock .vehicle-row button {
+  padding-inline: 0;
+}
+@media (max-width: 770px), (max-height: 590px) {
+  #game-ui .dock .vehicle-row button,
+  #game-ui .dock .vehicle-row small {
+    font-size: 12px;
+  }
+  #game-ui .dock .vehicle-row small {
+    letter-spacing: -0.045em;
+  }
+  #game-ui .dock .vehicle-row .trying small {
+    font-size: 11px;
+  }
+}
