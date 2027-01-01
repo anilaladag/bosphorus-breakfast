@@ -263,8 +263,8 @@ function build(ctx: AudioContext) {
       switch (event.type) {
         case 'gate': {
           const hz = 620 + event.points * 1.5
-          voice('sine', hz, hz * 1.04, now, 0.12, 0.13)
-          voice('sine', hz * 1.5, hz * 1.52, now + 0.07, 0.21, 0.095)
+          voice('sine', hz, hz * 1.04, now, 0.15, 0.17)
+          voice('sine', hz * 1.5, hz * 1.52, now + 0.08, 0.26, 0.13)
           break
         }
         case 'gullWarn':

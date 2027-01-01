@@ -5,8 +5,8 @@ import { icon } from './icons'
 const drawings = [
   `<path d="M4 34h56" stroke="#15a5b7" stroke-width="4"/>
     <path d="M9 33V6l13 6-13 5M55 33V6l-13 6 13 5" fill="#ffbd33"/>
-    <circle cx="32" cy="19" r="11" fill="#ffcb4a"/><circle cx="32" cy="19" r="7" fill="#fffcf2" stroke="none"/>
-    <path d="m32 11 2 6 5 2-5 2-2 6-2-6-5-2 5-2z" fill="#143d71" stroke="none"/>`,
+    <path d="M10 7Q32 13 54 7" stroke="#143d71"/><path d="m21 9 3 6 3-5m2 0 3 6 3-6m2 0 3 5 3-6" fill="#ffcb4a"/>
+    <path d="m24 31 8-6 8 6m-16-6 8-6 8 6" stroke="#143d71" stroke-width="3"/>`,
   `<path d="M13 27 5 12l17 6 8-8 11 3-7 5q13 1 14 7l12 3-12 4H24z" fill="white"/>
     <path d="M21 24 10 5l16 5 12 15" fill="#dceaf5"/>
     <path d="m11 7 8 6-3-6z" fill="#193769"/>

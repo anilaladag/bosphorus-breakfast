@@ -10,6 +10,8 @@ export interface SimInput {
   shooPressed: boolean
 }
 export interface SimOptions {
+  easyStart?: boolean
+  lesson?: boolean
   capacity?: 12 | 15 | 18
   seed: number
   runNumber: number
@@ -17,6 +19,7 @@ export interface SimOptions {
   hazards: boolean
 }
 export interface SimState {
+  lesson?: 'rise' | 'turn' | 'flags'
   level: ReturnType<typeof import('./economy').difficulty>
   nextGate: number
   chain: number

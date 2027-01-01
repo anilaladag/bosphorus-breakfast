@@ -9,6 +9,7 @@ export function createSim(options: SimOptions, map: MapData): SimState {
   const level = difficulty(options.runNumber)
   return {
     level,
+    lesson: options.lesson ? 'rise' : undefined,
     nextGate: 0,
     chain: 0,
     gatesHit: 0,
@@ -81,6 +82,15 @@ export function stepSim(s: SimState, i: SimInput, dt: number): SimEvent[] {
     s.height = 0
     s.vy = Math.max(0, s.vy)
   }
+  if (s.lesson === 'rise' && i.lift && s.height >= 0.12) s.lesson = 'turn'
+  else if (s.lesson === 'turn' && Math.abs(i.steer) > 0.045) s.lesson = 'flags'
+  if (
+    (s.lesson || (s.options.easyStart && s.options.runNumber <= 2)) &&
+    s.height >= 0.76
+  ) {
+    s.height = 0.76
+    s.vy = Math.min(0, s.vy)
+  }
   if (s.height > 1) {
     s.height = s.vy = 0
     s.speed = 8
@@ -101,19 +111,34 @@ export function stepSim(s: SimState, i: SimInput, dt: number): SimEvent[] {
     const toward = Math.atan2(-s.side, clamp(s.along + 80, 0, 1500) - s.along)
     s.heading += clamp(angle(toward - s.heading), -0.6 * dt, 0.6 * dt)
   }
-  const k = currentSpeed(s.map, s.along, s.level.core) * v.current
+  const k = s.lesson
+    ? 0
+    : currentSpeed(s.map, s.along, s.level.core) * v.current
   const old = s.along,
     oldSide = s.side
-  const wind = s.options.hazards
-    ? s.level.wind * v.wind * 0.707 * (0.5 + 0.5 * Math.sin(0.7 * s.time))
-    : 0
+  const wind =
+    !s.lesson && s.options.hazards
+      ? s.level.wind * v.wind * 0.707 * (0.5 + 0.5 * Math.sin(0.7 * s.time))
+      : 0
   const dx = k * r.currentDir[0] + wind,
     dz = k * r.currentDir[1] - wind
   s.along +=
     (s.speed * Math.cos(s.heading) + dx * r.along[0] + dz * r.along[1]) * dt
   s.side +=
     (s.speed * Math.sin(s.heading) + dx * r.left[0] + dz * r.left[1]) * dt
-  if (s.options.hazards) {
+  // Let a slow reader stay in the calm water before the first flags.
+  // The board still responds to both axes while it waits.
+  if (s.lesson) {
+    s.heading = clamp(s.heading, -1.32, 1.32)
+    s.along = Math.max(0, s.along)
+    if (s.lesson !== 'flags') {
+      s.along = Math.min(s.along, 48)
+      s.side = clamp(s.side, -12, 12)
+    }
+    if (s.lesson === 'flags') passGates(s, old, oldSide)
+    if (s.gatesHit) s.lesson = undefined
+    position(s)
+  } else if (s.options.hazards) {
     passGates(s, old, oldSide)
     dangers(s, i, old, oldSide, dt)
   } else position(s)

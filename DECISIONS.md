@@ -68,3 +68,9 @@
 ## 2027-01-01 · Saving after the jet ski
 
 Give returning players two goals with different benefits. Kalkan (₺1,400) cuts jet ski current drift in half for slalom runs. Şimşek (₺2,200) reaches 81 km/h for faster deliveries. The receipt recommends them in that order, but either can be bought first. Start the ferry 35 m earlier for Şimşek to preserve the three-second safety margin. Both hulls use local geometry and existing paint choices.
+
+## 2027-01-02 · First crossing, steps 1–3
+
+A drag begins on either side of the water. Only the UP button owns a touch that lifts. Mouse and keyboard keep their inputs. A small dead zone and about 40 degrees per two seconds allow small corrections. After a drag, the heading eases back toward the flags. The first practice approach also helps a released key line up with the first pair.
+
+The lesson waits in calm water for lift and turn, then ends on an actual flag crossing. A versioned hint marker preserves older saves. The height limit is opt-in on the first two deliveries. The isolated practice area is also protected until the first successful crossing. Each danger has its own first encounter marker. Portrait framing widens near the pennants. Tests now use the actual UP button bounds and require the hand to stay hidden before a gull arrives.

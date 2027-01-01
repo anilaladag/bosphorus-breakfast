@@ -1,5 +1,7 @@
 // Single-color controls. Inherit text color for good contrast on every surface.
 const paths = {
+  alert: '<path d="M12 2 1 21h22Z M12 9v5m0 3v.1"/>',
+  hook: '<path d="M16 2v14a6 6 0 1 1-12 0v-6l5 5"/><circle cx="16" cy="4" r="2"/>',
   book: '<path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14M5 9l4 .6m-4 3 4 .6m6-3.6 4-.6m-4 4.2 4-.6"/>',
   hand: '<g stroke-width="1.6"><path d="M6 14 5 8a1.45 1.45 0 0 1 2.85-.5L9 12 7.8 5.8a1.45 1.45 0 0 1 2.85-.5L12 11l-.7-7a1.5 1.5 0 0 1 3-.25l.9 7 .35-5a1.4 1.4 0 0 1 2.8.2L18 14l2-2a1.5 1.5 0 0 1 2 2l-4 5c-4 5-11 3-12-5Z"/><path d="M2 10q-1 5 2 9M19 2q3 2 3 5"/></g>',
   play: '<path d="M6 3 21 12 6 21Z" fill="currentColor"/>',

@@ -1,3 +1,4 @@
+import { teach } from './lesson'
 import { capacity, catalogue, dockGoal, sizes } from '../core/save'
 import { instructions } from './guide'
 import { RideChat, type SpeechPosition } from '../core/chatter'
@@ -133,7 +134,13 @@ function hud(f: Frame) {
       </div>
     </div>
     <div class="hint" role="status"></div>
-    ${f.touch ? button('shoo', t('hud.shoo'), icon('hand'), 'shoo') : '<div class="shoo key">' + icon('hand') + '<kbd>E</kbd></div>'}`
+    ${
+      f.touch
+        ? `<div class="thumb-pad" aria-hidden="true">‹ <i></i> ›</div>
+      <button class="up-button" type="button">${icon('arrow')}${t('hud.up')}</button>` +
+          button('shoo', t('hud.shoo'), icon('hand') + t('hud.shoo'), 'shoo')
+        : '<div class="shoo key">' + icon('hand') + '<kbd>E</kbd></div>'
+    }`
 }
 function result(f: Frame) {
   const t = words(f.save.lang)
@@ -440,7 +447,7 @@ export function createUI(
   }
   root.addEventListener('click', (e) => {
     const target = (e.target as Element).closest('button')
-    if (!target || target.disabled) return
+    if (!target || target.disabled || !target.dataset.action) return
     activate(target.dataset.action as Click, target.dataset.id)
     // Publish the selected item's price and disabled state before another
     // keypress can activate the previous checkout button.
@@ -590,10 +597,12 @@ export function createUI(
     }
     if (hint && f.hint !== lastHint) {
       lastHint = f.hint
-      hint.textContent = f.hint ? words(save.lang)(f.hint as Label) : ''
+      hint.innerHTML = teach(f)
       hint.classList.toggle(
         'danger',
-        /^hint\.(gull|line|wake|current)/.test(f.hint),
+        /^hint\.(gull|line|wake|current|sub|boat|buoy|ferry|shore|release)/.test(
+          f.hint,
+        ),
       )
     }
     if (phase === 'countdown') {
@@ -643,7 +652,8 @@ export function createUI(
       s.gullsOnTray > 0 ||
       s.dives.some((d) => !d.done && d.at - s.time <= diveLead)
     shoo.classList.toggle('urgent', gull && ready === 100)
-    if (!f.touch) shoo.hidden = !gull && ready === 100
+    shoo.hidden = !gull
+    if (f.touch) query('.thumb-pad').hidden = f.thumb === false
     if (count !== s.simit) {
       const pulse = count > s.simit && s.simit <= 3
       count = s.simit
@@ -679,13 +689,13 @@ export function createUI(
       chain.textContent = s.chain > 1 ? t('slalom.streak', { n: s.chain }) : ''
       compass.parentElement!.classList.toggle('aim', !!gate)
       query('.foil-height').classList.toggle('final-turn', !gate)
-      const hit = f.events.find(
-        (e) => e.type === 'gate' || e.type === 'missGate',
-      )
+      const hit = f.events.find((e) => e.type === 'gate')
       if (hit) {
-        flash.textContent =
-          hit.type === 'gate' ? '+' + hit.points : t('slalom.miss')
-        flash.classList.toggle('miss', hit.type === 'missGate')
+        flash.textContent = '+' + hit.points
+        if (!save.reducedMotion)
+          cargo.animate([{ filter: 'brightness(1.85)' }, { filter: 'none' }], {
+            duration: 420,
+          })
         flashUntil = f.time + 1.05
         if (hit.type === 'gate' && !save.reducedMotion)
           points.animate(

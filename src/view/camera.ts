@@ -1,3 +1,4 @@
+import { courseFor, gateRadius } from '../sim/course'
 import { displayedVehicle } from './fleet'
 import { subLane, subSide, subRise } from '../sim/water'
 import * as T from 'three'
@@ -175,8 +176,27 @@ export function cameras(camera: T.PerspectiveCamera, map: MapData) {
       return
     }
     const intro = opening || name === 'open3'
+    // On phone approaches orbit through the rider towards the middle of
+    // the passage. The gate retains its real width and collision points.
+    const gate =
+      portrait && !intro && courseFor(s.options.runNumber).gates[s.nextGate]
+    let frameGate = 0
+    let aim = yaw
+    if (gate) {
+      const gap = gate.along - s.along
+      const rise = Math.max(12, gap)
+      const u =
+        (Math.atan2(gate.side - s.side - gateRadius, rise) +
+          Math.atan2(gate.side - s.side + gateRadius, rise)) /
+        2
+      const off = angle(u - s.heading)
+      frameGate =
+        T.MathUtils.smoothstep(gap, 2, 12) *
+        (1 - T.MathUtils.smoothstep(gap, 25, 48))
+      aim += clamp(off, -0.45, 0.45) * frameGate
+    }
     const heading = turn.to(
-      turn.value + angle(yaw - turn.value),
+      turn.value + angle(aim - turn.value),
       dt,
       snap || intro,
     )
@@ -252,6 +272,12 @@ export function cameras(camera: T.PerspectiveCamera, map: MapData) {
     target.set(x + vx * 12, 2.2 - 2.63 * lookout, z + vz * 12)
     const speed = clamp((s.speed - 10) / 8, 0, 1)
     let fov = portrait ? 91 : low ? 60 : 60 + speed * 8
+    if (frameGate) {
+      const fit =
+        (2 * Math.atan((gateRadius + 1.9) / ((12 + distance) * aspect)) * 180) /
+        Math.PI
+      fov += frameGate * clamp(fit - 91, 0, 22)
+    }
     if (intro) {
       const u = T.MathUtils.smoothstep(elapsed, 6.74, 8)
       const slide = T.MathUtils.smoothstep(elapsed, 5, 6.65)

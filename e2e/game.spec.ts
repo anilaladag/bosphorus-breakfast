@@ -102,7 +102,7 @@ for (const touch of [false, true]) {
         await page.keyboard.press('Enter')
       }
       await expect(dialog).toBeVisible()
-      await expect(dialog).toContainText(touch ? 'Sağ tarafta' : 'SPACE')
+      await expect(dialog).toContainText(touch ? 'YÜKSEL düğmesini' : 'SPACE')
       await expect(dialog).toContainText('Ortaköy')
       await expect(dialog).toContainText('4')
       expect((await state(page)).phase).toBe('title')
@@ -172,24 +172,26 @@ for (const touch of [false, true]) {
       await phase(page, 'ride')
       if (touch) {
         const client = await page.context().newCDPSession(page)
+        const up = (await page.locator('.up-button').boundingBox())!
+        await expect(get('shoo')).toBeHidden()
         const points = [
           { x: 110, y: 300, id: 1 },
-          { x: 648, y: 315, id: 2 },
+          { x: up.x + up.width / 2, y: up.y + up.height / 2, id: 2 },
         ]
         await client.send('Input.dispatchTouchEvent', {
           type: 'touchStart',
           touchPoints: points,
         })
-        points[0].x += 75
+        points[0].x -= 90
         await client.send('Input.dispatchTouchEvent', {
           type: 'touchMove',
           touchPoints: points,
         })
         await page.waitForFunction(
-          () => window.__GAME_DEBUG__.getState().height > 0.12,
+          () => window.__GAME_DEBUG__.getState().height > 0.18,
         )
         expect((await state(page)).inputs).toMatchObject({
-          steer: 1,
+          steer: -1,
           lift: true,
         })
         await client.send('Input.dispatchTouchEvent', {
@@ -208,6 +210,8 @@ for (const touch of [false, true]) {
           ),
         ).toBeTruthy()
         await page.setViewportSize({ width: 844, height: 390 })
+        await expect(page.locator('.hint')).toContainText('Sarı bayrakların')
+        await expect(get('shoo')).toBeVisible({ timeout: 25000 })
         await get('shoo').tap()
         await page.waitForFunction(
           () => window.__GAME_DEBUG__.getState().shooCooldown > 0,

@@ -1,0 +1,119 @@
+import { test, expect, type Page } from '@playwright/test'
+const state = (p: Page) => p.evaluate(() => window.__GAME_DEBUG__.getState())
+async function start(p: Page) {
+  await p.goto('./?lang=en')
+  await p.waitForFunction(() => window.__READY__)
+  await p.locator('[data-action=start]').tap()
+  await p.locator('[data-action=skip]').tap()
+  await p.waitForFunction(
+    () => window.__GAME_DEBUG__.getState().phase === 'ride',
+  )
+}
+test.use({ hasTouch: true, viewport: { width: 390, height: 844 } })
+test('water on the right turns without lift, UP captures its own finger', async ({
+  page,
+}) => {
+  await start(page)
+  const cd = await page.context().newCDPSession(page)
+  const drag = { x: Math.round(390 * 0.62), y: 410, id: 1 }
+  const send = (
+    type: 'touchStart' | 'touchMove' | 'touchEnd' | 'touchCancel',
+    ...touchPoints: (typeof drag)[]
+  ) => cd.send('Input.dispatchTouchEvent', { type, touchPoints })
+  await send('touchStart', drag)
+  drag.x += 4
+  await send('touchMove', drag)
+  expect((await state(page)).inputs.steer).toBe(0)
+  drag.x += 86
+  await send('touchMove', drag)
+  const t = (await state(page)).time
+  await page.waitForFunction(
+    (t) => window.__GAME_DEBUG__.getState().time >= t + 2,
+    t,
+  )
+  let s = await state(page)
+  expect(s.height).toBeLessThan(0.02)
+  expect(s.inputs).toMatchObject({ steer: 1, lift: false })
+  expect(s.heading).toBeLessThan(-0.22)
+  expect(s.heading).toBeGreaterThan(-0.85)
+  const up = page.locator('.up-button')
+  const rect = (await up.boundingBox())!
+  expect(Math.min(rect.height, rect.width)).toBeGreaterThanOrEqual(96)
+  const press = {
+    x: rect.x + rect.width / 2,
+    y: rect.y + rect.height / 2,
+    id: 2,
+  }
+  await send('touchStart', drag, press)
+  press.x = 156
+  press.y = 250
+  await send('touchMove', drag, press)
+  await page.waitForFunction(
+    () => window.__GAME_DEBUG__.getState().height > 0.17,
+  )
+  expect((await state(page)).inputs).toMatchObject({ lift: true, steer: 1 })
+  await send('touchEnd', drag)
+  expect((await state(page)).inputs).toMatchObject({ lift: true, steer: 0 })
+  await page.waitForFunction(
+    () => window.__GAME_DEBUG__.getState().heading > -0.1,
+    null,
+    { timeout: 6500 },
+  )
+  await send('touchCancel')
+  expect((await state(page)).inputs.lift).toBe(false)
+})
+test('skip still teaches three actions, UP stays safe for ten seconds, hand appears only for a gull', async ({
+  page,
+}) => {
+  await start(page)
+  const hint = page.locator('.hint')
+  await expect(hint).toContainText('Hold the UP button')
+  const hand = page.locator('.shoo')
+  await expect(hand).toBeHidden()
+  const up = page.locator('.up-button')
+  const r = (await up.boundingBox())!
+  const cd = await page.context().newCDPSession(page)
+  const press = { x: r.x + r.width / 2, y: r.y + r.height / 2, id: 1 }
+  const drag = { x: 180, y: 520, id: 2 }
+  const send = (
+    type: 'touchStart' | 'touchMove' | 'touchEnd' | 'touchCancel',
+    ...touchPoints: (typeof drag)[]
+  ) => cd.send('Input.dispatchTouchEvent', { type, touchPoints })
+  const t = (await state(page)).time
+  await send('touchStart', press)
+  await expect(hint).toContainText('Slide your finger')
+  await page.waitForFunction(
+    (t) => window.__GAME_DEBUG__.getState().time >= t + 10,
+    t,
+  )
+  const before = await state(page)
+  expect(before.crashes).toBe(0)
+  expect(before.height).toBeGreaterThan(0.6)
+  expect(before.dives).toHaveLength(0)
+  await expect(hint).toContainText('Slide your finger')
+  await send('touchStart', press, drag)
+  drag.x -= 42
+  await send('touchMove', press, drag)
+  await expect(hint).toContainText('Go between the yellow flags')
+  await send('touchEnd', drag)
+  await page.waitForFunction(
+    () => window.__GAME_DEBUG__.getState().gatesHit === 1,
+  )
+  await expect(page.locator('.gate-flash')).toContainText('+100')
+  await expect(hand).toBeVisible()
+  const h = (await hand.boundingBox())!
+  expect(h.y + h.height).toBeLessThan(r.y)
+  await expect(hint).toContainText('Gull!')
+  await send('touchEnd', press)
+  await hand.tap()
+  await expect(hand).toBeHidden()
+  const s = await state(page)
+  expect(s.shooCooldown).toBeGreaterThan(0)
+  expect(s.save.hintsSeen).toContain('lesson-v2')
+  await page.reload()
+  await page.waitForFunction(() => window.__READY__)
+  await page.locator('[data-action=start]').tap()
+  await page.locator('[data-action=skip]').tap()
+  await expect(page.locator('.up-button')).toBeVisible()
+  await expect(hint).toBeEmpty()
+})

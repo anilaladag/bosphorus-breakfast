@@ -3,10 +3,10 @@ import { courseFor, gateRadius } from '../sim/course'
 import type { Frame } from '../core/frame'
 import type { MapData } from '../world/mapData'
 import { toWorld } from '../world/route'
-import { Sculpt, flat, matte, rnd, tau } from './sculpt'
+import { Sculpt, flat, rnd } from './sculpt'
 
 const ink = 0x102b39,
-  gold = 0xffbd19,
+  gold = 0xffcd19,
   cream = 0xfff6d5
 function flags() {
   const b = new Sculpt()
@@ -39,42 +39,42 @@ function flags() {
         j * side * 0.8,
       ])
   }
-  return b.geometry()
-}
-function emblem() {
-  const art = new Sculpt()
-  art.ring(ink, 0, 0, 0, 1.33, 0.38, [0, 0, 0], 36)
-  art.ring(gold, 0, 0, 0, 1.33, 0.265, [0, 0, 0], 36)
-  for (const z of [-0.38, 0.38]) {
-    art.ring(gold, 0, 0, z, 1.33, 0.23, [0, 0, 0], 36)
-    art.ring(cream, 0, 0, z * 1.45, 1.4, 0.052, [0, 0, 0], 36)
+  // Hang small signal flags above the rider, keeping the middle open.
+  const cord = (x: number) => 6.44 + 1.22 * (x / gateRadius) ** 2
+  const colors = [gold, 0x009ca7, gold, 0xef4a39]
+  const pennant = new T.ConeGeometry(0.64, 1.18, 4)
+  for (const x of [-gateRadius, gateRadius]) {
+    b.rod(ink, [x, 6, 0], [x, cord(x), 0], 0.076)
+    b.ball(gold, x, cord(x), 0, 0.18)
   }
-  for (let i = 0; i < 4; i++) {
-    const a = (tau * i) / 4
-    art.rod(
-      0xffd53e,
-      [0, 0, 0],
-      [0.94 * Math.cos(a), 0.94 * Math.sin(a), 0],
-      0.41,
-      0.018,
-      5,
+  const step = (2 * gateRadius) / 13
+  for (let i = 0; i < 13; i++) {
+    const x = -gateRadius + step * i
+    b.rod(ink, [x, cord(x), 0], [x + step, cord(x + step), 0], 0.055)
+    b.add(
+      pennant,
+      colors[i % 4],
+      x + step / 2,
+      cord(x + step / 2) - 0.55,
+      0,
+      1,
+      1,
+      0.14,
+      [Math.PI, 0, 0],
     )
   }
-  return art.geometry()
+  return b.geometry()
 }
 export function slalom(scene: T.Scene, map: MapData) {
-  const flagGeometry = flags(),
-    coin = emblem()
+  const flagGeometry = flags()
   let gates = courseFor(1).gates
   const stations = gates.map((g) => {
-    const post = new T.Mesh(flagGeometry, matte),
-      medal = new T.Mesh(coin, flat)
+    const post = new T.Mesh(flagGeometry, flat)
     const p = toWorld(map, g.along, g.side)
     post.position.set(p.x, 0, p.z)
-    medal.position.copy(post.position)
     post.rotation.y = Math.atan2(map.route.along[0], map.route.along[1])
-    scene.add(post, medal)
-    return { post, medal }
+    scene.add(post)
+    return { post }
   })
   // Anchor the two checkered flags to the arrival circle.
   const checkers = new Sculpt()
@@ -98,8 +98,7 @@ export function slalom(scene: T.Scene, map: MapData) {
   const landing = checkers.mesh(scene, false, flat)
   landing.position.set(map.route.finish[0], 0, map.route.finish[1])
   landing.rotation.y = 0.85
-  // Three floating arrows pick up the line out of a gate before the rider
-  // has to steer. The next medal stays hidden until that gate is active.
+  // Water chevrons converge on the centre of the next opening.
   const arrows = new Sculpt()
   for (const side of [-1, 1]) {
     arrows.box(ink, side * 0.72, 0, 0, 2.15, 0.105, 0.8, [0, side * 0.74, 0])
@@ -135,10 +134,9 @@ export function slalom(scene: T.Scene, map: MapData) {
     if (layout !== gates) {
       gates = layout
       gates.forEach((g, i) => {
-        const { post, medal } = stations[i],
+        const { post } = stations[i],
           p = toWorld(map, g.along, g.side)
         post.position.set(p.x, 0, p.z)
-        medal.position.copy(post.position)
       })
     }
     const active =
@@ -147,45 +145,31 @@ export function slalom(scene: T.Scene, map: MapData) {
     landing.visible = active && s.along > map.route.leg1 - 47
     if (snap) burst = -1
     for (let i = 0; i < stations.length; i++) {
-      const { post, medal } = stations[i]
+      const { post } = stations[i]
       const distance = gates[i].along - s.along
       post.visible = active && distance > -3 && distance < 214
-      medal.visible = post.visible && i === s.nextGate
       if (!post.visible) continue
       post.position.y = 0.115 * Math.sin(t * 2.3 + i)
       post.scale.y = Math.min(1, Math.max(0, 1 + distance / 3))
-      if (medal.visible) {
-        medal.position.y =
-          5.2 + 0.31 * Math.sin(t * 2.6) + Math.max(0, distance - 50) * 0.036
-        medal.rotation.y = post.rotation.y + 0.47 * Math.sin(t * 2)
-        medal.scale.setScalar(
-          (0.82 + Math.min(1.26, Math.max(0, distance) * 0.015)) *
-            Math.min(1, 0.28 + Math.max(0, distance) * 0.1),
-        )
-      }
     }
-    const start =
-      gates[s.nextGate] && gates[s.nextGate].along - s.along < 44
-        ? s.nextGate
-        : s.nextGate - 1
-    const a = stations[start]?.post.position,
-      b = stations[start + 1]?.post.position
+    const gate = gates[s.nextGate]
     for (let j = 0; j < path.length; j++) {
       const marker = path[j]
       marker.visible = false
-      if (!active || !a || !b) continue
-      const gap = gates[start].along - s.along
-      if (gap < -34 || gap > 44) continue
-      const u = 0.087 + 0.087 * j
-      marker.position.lerpVectors(a, b, u)
-      marker.position.y = 0.59 + 0.058 * Math.sin(t * 3 - j)
-      marker.rotation.set(-0.49, Math.atan2(b.x - a.x, b.z - a.z), 0, 'YXZ')
-      const rise = Math.min(1, (44 - gap) / 9, (gap + 34) / 6)
-      const clearance = Math.min(1, Math.max(0, (gap + 34) / 18))
+      if (!active || !gate) continue
+      const dx = gate.along - s.along,
+        dy = gate.side - s.side
+      const gap = Math.hypot(dx, dy)
+      const offset = 1.5 + j * gap * 0.295
+      if (gap < offset + 12 || gap > 210) continue
+      const p = stations[s.nextGate].post.position
+      marker.position.lerpVectors(p, o.position.set(s.x, 0, s.z), offset / gap)
+      marker.position.y = 0.38 + 0.05 * Math.sin(t * 3 - j)
+      marker.rotation.set(-0.25, Math.atan2(p.x - s.x, p.z - s.z), 0, 'YXZ')
       marker.scale.setScalar(
-        clearance *
-          rise *
-          (f.save.reducedMotion ? 1 : 1 + 0.097 * Math.sin(t * 5 - 1.52 * j)),
+        Math.min(1, (gap - offset - 12) / 8) *
+          Math.min(2, 0.84 + (gap - offset) * 0.012) *
+          (f.save.reducedMotion ? 1 : 1 + 0.075 * Math.sin(t * 5 + 1.52 * j)),
       )
       marker.visible = true
     }

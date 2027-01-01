@@ -149,6 +149,8 @@ async function launch() {
         vehicle: save.vehicle,
         capacity: capacity(save),
         hazards: true,
+        easyStart: true,
+        lesson: !save.hintsSeen.includes('lesson-v2'),
         runNumber: save.arrivals + 1,
         seed: f.restart,
       },
@@ -162,7 +164,7 @@ async function launch() {
     f.deposit = false
     f.events.length = 0
     hints = new Hints()
-    hints.show(f, 'rise')
+    hints.update(f)
   }
   function arrive() {
     Object.assign(f, finishRun(save, f.s))
@@ -304,7 +306,7 @@ async function launch() {
   function advance() {
     const s = f.s
     if (s.status !== 'riding') return
-    const input = autopilot ? autopilot(s) : controls.read()
+    const input = autopilot ? autopilot(s) : controls.forRide(s)
     lastPos.x = s.x
     lastPos.z = s.z
     lastPos.heading = s.heading
@@ -372,7 +374,12 @@ async function launch() {
     if (f.phase === 'ride') {
       f.lift = controls.read().lift
       f.steer = controls.input.steer
-      alpha = clock.tick(delta, advance)
+      f.thumb = controls.turns < 2 && !save.hintsSeen.includes('thumb')
+      if (!f.thumb && !save.hintsSeen.includes('thumb')) {
+        save.hintsSeen.push('thumb')
+        persist(save)
+      }
+      alpha = clock.tick(delta * (autopilot ? 1 : hints.rate(f)), advance)
       if (f.s.status !== 'riding') arrive()
     } else if (f.phase === 'countdown' && f.elapsed >= 1.5) change('ride')
     else if (
@@ -445,14 +452,23 @@ async function launch() {
         elapsed: f.elapsed,
         save,
         inputs: controls.read(),
+        hint: f.hint,
+        rate: hints.rate(f),
       }
     },
     stats,
     loadScene,
     runBot: (kind: BotKind, o: Partial<SimOptions> = {}) =>
-      runBot(kind, { ...f.s.options, ...o }, map),
+      runBot(
+        kind,
+        { ...f.s.options, easyStart: false, lesson: false, ...o },
+        map,
+      ),
     playBot(kind: BotKind, skip = false) {
       if (f.phase !== 'ride' || !live) ride()
+      f.s.lesson = undefined
+      f.s.options.easyStart = f.s.options.lesson = false
+      f.hint = ''
       autopilot = createBot(kind, f.s.options, map)
       if (skip) {
         while (f.s.status === 'riding' && f.s.time < 260) {

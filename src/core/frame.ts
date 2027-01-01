@@ -41,6 +41,7 @@ export interface Frame {
   lift: boolean
   steer: number
   events: SimEvent[]
+  thumb?: boolean
   touch: boolean
   hud: boolean
   hint: string
