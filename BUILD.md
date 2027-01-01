@@ -69,7 +69,7 @@ SPEC sections 9 to 13. The simulation is frozen. Order inside each stream is by 
 - [ ] **World:** sky, sun, fog → water with glitter, foam and current streaks → buildings with roofs and windows → fill-in houses and trees → bridge with traffic → mosque → mansion with boathouse → palace, pavilions, Esma Sultan → far hills, distant ships.
 - [ ] **Characters:** rider with tray and springs → gull with all moves → ferry and crests → table with guests and five moods → boats, buoys, lines, floats → particles → jet ski.
 - [ ] **Interface and sound:** all sounds of SPEC section 13, music layers, opening with cameras A, B, C, simit counting at the table, tea glass, hints.
-- [ ] **Voyager models** that are finished by minute 75 replace the code versions slot by slot. Compare both in a screenshot and keep the better one.
+- [ ] **Voyager models** share two local texture atlases. Test their contents, compare against the previous release and check the four-table performance case.
 - [ ] Every scene of SPEC section 17 opens and sets `__READY__`.
 - [ ] All tests are still green. **Publish.**
 

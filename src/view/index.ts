@@ -1,3 +1,4 @@
+import type { Miniatures } from '../world/miniatures'
 import { slalom } from './course'
 import { spray } from './spray'
 import type * as T from 'three'
@@ -13,13 +14,14 @@ export function createView(
   scene: T.Scene,
   map: MapData,
   camera: T.PerspectiveCamera,
+  models: Miniatures,
 ) {
   const course = slalom(scene, map)
   const wake = spray(scene),
-    ride = rider(scene),
+    ride = rider(scene, models),
     cam = cameras(camera, map),
-    props = traffic(scene, map)
-  const serve = breakfast(scene, map, camera),
+    props = traffic(scene, map, models)
+  const serve = breakfast(scene, map, camera, models),
     birds = distantGulls(scene)
   const basis = Math.atan2(map.route.along[0], map.route.along[1])
   let restart = -1,

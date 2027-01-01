@@ -1,3 +1,4 @@
+import type { Miniatures } from '../world/miniatures'
 import * as T from 'three'
 import { leaves, shadowBrush } from './foliage'
 import {
@@ -191,74 +192,37 @@ function pier(b: Builder, x: number, z: number, angle: number) {
       -i * 0.34,
     )
   }
+  // Fanlights, timber mullions and turned posts on the ferry landing.
+  for (const side of [-1, 1]) {
+    for (let j = -2; j <= 2; j++) {
+      const z = -1.2 + side * 5.51
+      b.box(cream, j * 1.34, 3.23, z, 0.06, 2.12, 0.085)
+      b.box(cream, j * 1.34, 3.68, z, 1.1, 0.077, 0.085)
+    }
+    for (let k = -3; k <= 3; k++) {
+      const z = -1.2 + k * 1.36
+      b.box(cream, side * 3.889, 3.23, z, 0.08, 2.1, 0.063)
+      b.box(cream, side * 3.889, 3.68, z, 0.08, 0.077, 1.11)
+    }
+    for (const x of [-4.27, -1.34, 1.34, 4.27]) {
+      const z = -1.2 + side * 6.09
+      b.box(blue, x, 3.01, z, 0.145, 3.58, 0.145)
+      b.box(cream, x, 1.73, z, 0.26, 1, 0.26)
+      b.box(mustard, x, 2.23, z, 0.29, 0.077, 0.29)
+      b.box(cream, x, 4.62, z, 0.31, 0.38, 0.31)
+    }
+    b.box(cream, side * 3.88, 2.11, -1.2, 0.37, 0.15, 11.02)
+    b.box(blue, side * 4.25, 4.65, -1.2, 0.17, 0.36, 12.62)
+  }
   b.box(blue, 0, 4.94, -1.2, 9.62, 0.32, 12.84)
   b.box(cream, 0, 4.63, 4.74, 9.18, 0.18, 0.71)
   b.cyl(cream, 0, 6.9, 2, 0.1, 3.48)
   b.box(red, 0.71, 8.19, 2, 1.42, 0.87, 0.066)
   b.pop()
 }
-function passerby(
-  b: Builder,
-  x: number,
-  z: number,
-  angle: number,
-  color: number,
-) {
-  const scale = 0.91 + rnd() * 0.17,
-    skin = [0xab5f39, 0xeab47d, 0xcf8459][Math.floor(rnd() * 3)]
-  occlusion(b, x, z, 1.35, 0.95)
-  b.push(x, 1.2, z, angle, scale)
-  for (const s of [-1, 1]) {
-    b.rod(0x29405a, s * 0.09, 0.87, 0, s * 0.109, 0.09, s * 0.12, 0.147)
-    b.piece(globe, iron, s * 0.109, 0.08, s * 0.12 + 0.045, 0.169, 0.17, 0.27)
-    b.rod(color, s * 0.21, 1.29, 0, s * 0.28, 0.96, -0.08 * s, 0.116)
-    b.piece(globe, skin, s * 0.289, 0.9, -0.1 * s, 0.132, 0.191, 0.151)
-  }
-  b.piece(globe, color, 0, 1.09, 0, 0.55, 0.782, 0.399)
-  b.piece(globe, skin, 0, 1.599, 0.02, 0.32, 0.405, 0.348)
-  b.piece(
-    globe,
-    rnd() > 0.75 ? 0x8e4c23 : 0x322331,
-    0,
-    1.71,
-    -0.033,
-    0.36,
-    0.276,
-    0.366,
-  )
-  b.pop()
-}
-function cart(b: Builder, x: number, z: number) {
-  occlusion(b, x, z, 2.94, 1.41)
-  b.push(x, 1.2, z, -0.75)
-  b.box(red, 0, 0.78, 0, 1.88, 0.671, 0.88)
-  b.box(mustard, 0, 0.835, 0.453, 1.74, 0.049, 0.024)
-  b.box(cream, 0, 1.147, 0, 2.05, 0.12, 0.99)
-  for (const s of [-1, 1]) {
-    for (const k of [-1, 1])
-      b.box(red, s * 0.868, 1.56, k * 0.41, 0.069, 0.944, 0.06)
-    b.piece(ring, iron, s * 0.608, 0.318, 0.52, 0.636, 0.636, 0.636)
-    b.piece(globe, iron, s * 0.608, 0.318, 0.52, 0.15, 0.15, 0.148)
-    b.piece(block, red, 0, 2.178, s * 0.319, 2.26, 0.158, 0.751, 0, s * 0.37)
-    b.box(cream, 0, 1.98, s * 0.66, 2.25, 0.12, 0.087)
-  }
-  for (let k = -2; k <= 2; k++)
-    for (let n = 0; n < 4; n++)
-      b.piece(
-        ring,
-        0xbc501a,
-        k * 0.33,
-        1.221 + 0.089 * n,
-        0.19,
-        0.297,
-        0.297,
-        1.93,
-        0,
-        Math.PI / 2,
-      )
-  b.pop()
-}
-export function waterfront(scene: T.Scene) {
+export function waterfront(scene: T.Scene, models: Miniatures) {
+  const morning = models.batch(),
+    market = models.batch()
   const west = new Builder('Ortaköy • İskele Meydanı')
   const east = new Builder('Beylerbeyi • İskele')
   pier(west, -1592, -249, 0.56)
@@ -329,52 +293,83 @@ export function waterfront(scene: T.Scene) {
   bench(east, -37.2, 39, -2.67)
   lamp(east, -34, 37.9)
   planter(east, -39.4, 40.4)
-  cart(west, -1552, -269.7)
-  cart(west, -1582, -263.2)
-  cart(east, 13, 11)
-  for (const [x, z] of [
-    [-1554, -271.9],
-    [-1554, -270.6],
-    [-1544, -270],
-    [-1542, -271],
-    [-1543, -270],
-    [-1533, -265],
-    [-1522, -256],
-    [-1522, -255],
-    [-1527, -259],
-    [-1533, -268],
-    [-1566, -277],
-    [-1581, -264],
-    [-1580, -265],
-    [-1584, -266],
-    [-1513, -244],
-    [-1512, -245],
-    [-1540, -263],
-    [-1541.3, -263.5],
-    [-1553, -266.2],
-    [-1588, -262],
-  ]) {
-    passerby(
-      west,
-      x,
-      z,
-      rnd() * 6.28,
-      [red, blue, iron, cream, mustard, 0x60a6c3, 0xc15749][
-        Math.floor(rnd() * 7)
-      ],
+  // Local +X is the figure's gaze. Compose small groups around the
+  // food carts, leaving the path along the water open.
+  function square(
+    b: Builder,
+    arrivals: [string, number, number, number, number][],
+  ) {
+    for (const [key, x, z, yaw, h] of arrivals) {
+      const cart = key === 'simitcart' || key === 'corn'
+      occlusion(b, x, z, cart ? 2.8 : 1.27, cart ? 1.74 : 0.91, yaw - 1.57)
+      const batch = b === west ? market : morning
+      batch.add(key, x, 1.21, z, yaw, h)
+    }
+  }
+  square(west, [
+    ['moped', -1556.35, -271.51, 1.21, 1.22],
+    ['busker', -1558.88, -266.15, -2.84, 1.79],
+    ['flowerlady', -1559.55, -270.61, -2.55, 1.68],
+    ['simitcart', -1552, -269.7, -0.76, 2.43],
+    ['baker', -1551.2, -270.59, -2.7, 1.83],
+    ['local', -1553.67, -268.8, 0.58, 1.65],
+    ['teaman', -1557.68, -268.48, 2.75, 1.78],
+    ['tourist', -1541.7, -262.87, -0.94, 1.72],
+    ['couple', -1540.75, -263.78, -2.74, 1.84],
+    ['fisher', -1546, -263.48, -1.58, 1.81],
+    ['kiosk', -1588.52, -264.97, -1.74, 3.79],
+    ['corn', -1582, -263.2, 1.53, 2.18],
+    ['couple', -1580.5, -263.6, -3.04, 1.88],
+    ['calico', -1554, -267.71, -0.9, 0.42],
+    ['flowers', -1559.66, -271.52, 0.65, 0.89],
+    ['flowers', -1551.36, -273.88, 0.83, 0.95],
+    ['local', -1523.4, -256.72, 0.39, 1.69],
+    ['fisher', -1514, -241.82, -2.43, 1.84],
+    ['tourist', -1533, -262.87, -1.85, 1.77],
+  ])
+  square(east, [
+    ['busker', -36.2, 39.94, 2.29, 1.71],
+    ['flowerlady', -40.7, 40.48, 1.25, 1.72],
+    ['kiosk', -43.11, 44.05, 1.98, 3.42],
+    ['corn', 13, 11, 1.92, 2.42],
+    ['local', 14.48, 10, 2.81, 1.73],
+    ['fisher', -38.97, 41.38, 1.37, 1.77],
+    ['baker', -18, 28.19, 1.31, 1.89],
+    ['couple', 26, 6, 1.4, 1.92],
+    ['teaman', -19.3, 28.4, 0.56, 1.8],
+    ['tourist', 32, 6, 1.23, 1.73],
+    ['flowers', -17.1, 29.55, -0.04, 0.91],
+    ['flowers', 3.5, 19.63, 1.43, 1.09],
+  ])
+  // The yalı has two small wooden jetties. Place the people on the
+  // planking in its local coordinates, above the waterline.
+  const shore = -2.674
+  function jetty(name: string, x: number, z: number, yaw: number, h: number) {
+    morning.add(
+      name,
+      -11.87 + Math.cos(shore) * x + Math.sin(shore) * z,
+      0.87,
+      23.92 - Math.sin(shore) * x + Math.cos(shore) * z,
+      shore + yaw,
+      h,
     )
   }
-  for (const [x, z] of [
-    [15, 11],
-    [14.2, 10],
-    [26, 6],
-    [29, 5],
-    [30, 5],
-    [33, 8],
-    [-39, 43],
-    [-41, 42],
-  ])
-    passerby(east, x, z, 3 + rnd() * 3, rnd() > 0.5 ? blue : cream)
+  jetty('fisher', 7.28, 3.63, -0.93, 1.8)
+  jetty('calico', 5.87, 3.2, -0.46, 0.52)
+  jetty('teaman', -8.5, 2.79, -0.46, 1.84)
+  jetty('baker', -6.4, 2.46, -2.57, 1.91)
+  for (const x of [-11.7, -4.54, 4.46, 10.69])
+    jetty('flowers', x, 1.24, -1.47, 0.94)
+  // A cat has claimed the sunniest seat on each bank.
+  morning.add('ginger', -37.21, 1.727, 39, 1.42, 0.56)
+  market.add('ginger', -1554.37, 1.727, -264.27, -1.14, 0.54)
+  // Keep the moorings against the stone quay and outside the starting run.
+  const basin = new T.Group(),
+    boats = models.batch()
+  boats.add('kayik', -21.79, -0.44, 21.54, 0.42, 1.46, 5.93, 1.94)
+  boats.add('cruiser', -7.82, -0.43, 14.65, 0.52, 1.76, 6.83, 2.53)
+  boats.add('trawler', -42, -1.02, 32.22, 0.48, 5.91, 11.88, 4.5)
+  boats.finish(basin, 'Moored at Beylerbeyi')
   const branch = leaves()
   // Small clusters of umbrella-shaped plane trees border the square.
   for (const [x, z, h] of [
@@ -448,8 +443,12 @@ export function waterfront(scene: T.Scene) {
   for (const mesh of [...west.finish(a, true), ...east.finish(b, true)]) {
     if (mesh.material instanceof T.MeshBasicMaterial) mesh.castShadow = false
   }
+  market.finish(a, 'Ortaköy market', true)
+  morning.finish(b, 'Beylerbeyi vendors', true)
+  b.add(basin)
   scene.add(a, b)
-  return (x: number) => {
+  return (x: number, t: number) => {
+    basin.position.y = 0.063 * Math.sin(1.51 * t)
     a.visible = x < -1070
     b.visible = x > -460
   }

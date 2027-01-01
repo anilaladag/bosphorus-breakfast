@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { Sculpt, group, rnd, mix, tau, type Point } from './sculpt'
+import { Sculpt, group, rnd, tau, type Point } from './sculpt'
 
 const cream = 0xffedca,
   ink = 0x201b28
@@ -26,6 +26,13 @@ const width = [
   1.07, 0.89, 0.99, 0.93, 1.11, 1.01, 1.06, 0.87, 0.96, 1.04, 0.95, 0.82,
 ]
 
+// Pupils, catchlights and other shallow clay inlays only show their front.
+const disc = new T.SphereGeometry(1, 8, 2, 0, tau, 0, Math.PI / 2).rotateX(
+  Math.PI / 2,
+)
+const glint = new T.CircleGeometry(1, 6)
+const rim = new T.TorusGeometry(0.073, 0.009, 4, 13)
+
 function headShape(i: number) {
   const complexion = skins[i],
     haircut = hair[i]
@@ -44,7 +51,7 @@ function headShape(i: number) {
       [0.211, 0.153, 0.153],
       [0.263, 0.023, 0.012],
     ],
-    18,
+    16,
   )
   face.ball(
     complexion,
@@ -54,17 +61,6 @@ function headShape(i: number) {
     female ? 0.034 : 0.055,
     female ? 0.031 : 0.043,
     female ? 0.034 : 0.059,
-    undefined,
-    10,
-  )
-  face.ball(
-    0xed875d,
-    0,
-    -0.052,
-    0.21,
-    female ? 0.032 : 0.047,
-    0.02,
-    0.028,
     undefined,
     8,
   )
@@ -79,20 +75,10 @@ function headShape(i: number) {
       0.069,
       0.034,
       undefined,
-      8,
+      6,
     )
     if (female)
-      face.ball(
-        0xffbd46,
-        side * 0.234,
-        -0.08,
-        0.009,
-        0.018,
-        0.027,
-        0.018,
-        undefined,
-        7,
-      )
+      face.add(disc, 0xffbd46, side * 0.234, -0.08, 0.016, 0.019, 0.03, 0.023)
     face.ball(
       complexion,
       side * 0.121,
@@ -102,7 +88,7 @@ function headShape(i: number) {
       0.065,
       0.06,
       undefined,
-      10,
+      7,
     )
     face.ball(
       0xfffcf1,
@@ -113,9 +99,10 @@ function headShape(i: number) {
       0.046,
       0.023,
       [0, 0.28 * side, 0],
-      12,
+      8,
     )
-    face.ball(
+    face.add(
+      disc,
       i % 3 === 0 ? 0x27666a : 0x643628,
       x * 0.95,
       0.018,
@@ -123,21 +110,9 @@ function headShape(i: number) {
       0.026,
       0.033,
       0.015,
-      undefined,
-      11,
     )
-    face.ball(ink, x * 0.91, 0.019, 0.218, 0.019, 0.023, 0.009, undefined, 9)
-    face.ball(
-      0xfffcf2,
-      x * 0.91 - 0.009,
-      0.033,
-      0.227,
-      0.008,
-      0.008,
-      0.005,
-      undefined,
-      7,
-    )
+    face.add(disc, ink, x * 0.91, 0.019, 0.218, 0.019, 0.023, 0.009)
+    face.add(glint, 0xfffcf2, x * 0.91 - 0.009, 0.033, 0.227, 0.008, 0.008, 1)
     if (female)
       face.stroke(
         haircut,
@@ -148,25 +123,22 @@ function headShape(i: number) {
           [x + 0.06 * side, 0.045, 0.156],
           [x + 0.072 * side, 0.058, 0.141],
         ],
-        7,
         4,
+        3,
       )
     if (eyeglasses.includes(i)) {
-      face.ring(
-        i === 0 ? 0x232130 : 0x754925,
-        x,
-        0.018,
-        0.222,
-        0.073,
-        0.009,
-        [0, 0.22 * side, 0],
-        15,
-      )
+      face.add(rim, i === 0 ? 0x232130 : 0x754925, x, 0.018, 0.222, 1, 1, 1, [
+        0,
+        0.22 * side,
+        0,
+      ])
       face.rod(
         0x74482c,
         [side * 0.158, 0.048, 0.206],
         [side * 0.228, 0.032, 0],
         0.007,
+        0.007,
+        4,
       )
     }
     if (senior) {
@@ -178,13 +150,20 @@ function headShape(i: number) {
           [x * 1.82, 0.01, 0.141],
           [x * 1.86, 0.008, 0.128],
         ],
-        5,
-        4,
+        3,
+        3,
       )
     }
   }
   if (eyeglasses.includes(i))
-    face.rod(0x754925, [-0.02, 0.017, 0.239], [0.02, 0.017, 0.239], 0.009)
+    face.rod(
+      0x754925,
+      [-0.02, 0.017, 0.239],
+      [0.02, 0.017, 0.239],
+      0.009,
+      0.009,
+      4,
+    )
   if (beard.includes(i)) {
     if (i === 2 || i === 10 || i === 6) {
       for (const side of [-1, 1])
@@ -197,9 +176,9 @@ function headShape(i: number) {
           0.137,
           0.101,
           [0, 0.1, -side * 0.43],
-          10,
+          7,
         )
-      face.ball(haircut, 0, -0.232, 0.079, 0.153, 0.078, 0.125, undefined, 11)
+      face.ball(haircut, 0, -0.232, 0.079, 0.153, 0.078, 0.125, undefined, 8)
     }
     for (const side of [-1, 1]) {
       face.ball(
@@ -211,26 +190,39 @@ function headShape(i: number) {
         0.023,
         0.029,
         [0, 0.25 * side, -0.29 * side],
-        12,
+        8,
       )
     }
   }
   if (wrap.includes(i)) {
     const scarf = i === 3 ? 0xedaf4e : 0x368894
-    face.ball(scarf, 0, 0.026, -0.108, 0.268, 0.301, 0.212, undefined, 14)
+    face.ball(scarf, 0, 0.026, -0.108, 0.268, 0.301, 0.212, undefined, 11)
     for (const j of [-1, 1]) {
-      face.ball(scarf, 0.109 * j, 0.177, 0.086, 0.169, 0.074, 0.137, [
-        0,
-        j * 0.23,
-        -0.49 * j,
-      ])
-      face.ball(scarf, 0.216 * j, -0.112, -0.04, 0.068, 0.244, 0.163, [
-        0,
-        0,
-        j * 0.032,
-      ])
+      face.ball(
+        scarf,
+        0.109 * j,
+        0.177,
+        0.086,
+        0.169,
+        0.074,
+        0.137,
+        [0, j * 0.23, -0.49 * j],
+        9,
+      )
+      face.ball(
+        scarf,
+        0.216 * j,
+        -0.112,
+        -0.04,
+        0.068,
+        0.244,
+        0.163,
+        [0, 0, j * 0.032],
+        9,
+      )
       for (let k = 0; k < 4; k++)
-        face.ball(
+        face.add(
+          disc,
           cream,
           (0.074 + k * 0.049) * j,
           0.238 - k * 0.038,
@@ -238,28 +230,28 @@ function headShape(i: number) {
           0.013,
           0.013,
           0.014,
-          undefined,
-          6,
         )
     }
-    face.ball(scarf, 0, -0.256, -0.021, 0.246, 0.12, 0.212)
+    face.ball(scarf, 0, -0.256, -0.021, 0.246, 0.12, 0.212, undefined, 9)
   } else {
     const hat = [2, 4, 9, 10, 11].includes(i)
     face.ball(
       haircut,
       0,
-      hat ? 0.035 : 0.089,
-      hat ? -0.053 : -0.091,
+      hat ? 0.035 : 0.099,
+      hat ? -0.053 : -0.061,
       hat ? 0.221 : 0.24,
-      hat ? 0.143 : 0.203,
-      hat ? 0.164 : 0.192,
+      hat ? 0.143 : 0.21,
+      hat ? 0.164 : 0.222,
       undefined,
-      14,
+      10,
     )
-    if (female) face.ball(haircut, 0, -0.036, -0.16, 0.25, 0.291, 0.154)
+    if (female)
+      face.ball(haircut, 0, -0.036, -0.16, 0.25, 0.291, 0.154, undefined, 9)
     for (let j = 0; j < 14; j++) {
       const a = (tau * j) / 14,
         z = Math.cos(a)
+      if (hat ? Math.abs(z) > 0.6 : z < -0.6) continue
       const y = hat
         ? 0.058 + z * 0.032
         : 0.128 +
@@ -276,7 +268,7 @@ function headShape(i: number) {
         size * 1.07,
         size * 1.32,
         [0, a, 0.35],
-        8,
+        hat ? 5 : 7,
       )
     }
     if (female) {
@@ -290,9 +282,10 @@ function headShape(i: number) {
           0.138,
           0.079,
           [0, 0, 0.21 * Math.sin(j)],
-          9,
+          6,
         )
-      if (i === 5) face.ball(haircut, 0, 0.344, -0.064, 0.129, 0.106, 0.131)
+      if (i === 5)
+        face.ball(haircut, 0, 0.344, -0.064, 0.129, 0.106, 0.131, undefined, 9)
     }
   }
   if (i === 2 || i === 10) {
@@ -310,10 +303,33 @@ function headShape(i: number) {
       ],
       18,
     )
-    face.ball(hat, 0, 0.161, 0.161, 0.213, 0.029, 0.171, undefined, 11)
+    face.lathe(
+      i === 2 ? 0x266875 : 0x912b25,
+      0,
+      0.159,
+      0,
+      [
+        [0.273, 0],
+        [0.271, 0.025],
+      ],
+      18,
+    )
+    face.ball(hat, 0, 0.161, 0.161, 0.213, 0.029, 0.171, undefined, 8)
   }
   if (i === 4 || i === 9) {
     const cap = i === 4 ? 0x935332 : 0x103e5d
+    face.ball(cap, -0.013, 0.354, 0.006, 0.032, 0.023, 0.029, undefined, 6)
+    face.lathe(
+      i === 4 ? 0x623124 : 0x102842,
+      0,
+      0.126,
+      0,
+      [
+        [0.242, 0],
+        [0.266, 0.019],
+      ],
+      20,
+    )
     face.ball(cap, 0.008, 0.21, 0.001, 0.28, 0.145, 0.263, [0, 0, 0.168], 14)
     face.lathe(
       cap,
@@ -358,6 +374,234 @@ function headShape(i: number) {
   }
   return face
 }
+
+const marine = 0x173f58
+const poppy = 0xd73e31
+const brass = 0xffbb44
+const trim = [
+  brass,
+  cream,
+  0x234d5b,
+  0xffd578,
+  cream,
+  0x7d3241,
+  cream,
+  cream,
+  0x368894,
+  0xfdf2d1,
+  cream,
+  0xc5472d,
+]
+
+function clothing(i: number) {
+  const coat = new Sculpt()
+  const fabric = outfits[i]
+  coat.loft(
+    fabric,
+    [
+      [-0.07, 0],
+      [-0.035, 0.217, 0.16],
+      [0.095, 0.229, 0.168],
+      [0.403, 0.26, 0.157],
+      [0.489, 0.229, 0.144],
+      [0.543, 0.112, 0.103],
+      [0.549, 0],
+    ],
+    12,
+    0.86,
+  )
+  coat.rod(skins[i], [0, 0.413, 0], [0, 0.692, 0], 0.096, 0.083, 7)
+  const stripe = (h: number, depth: number, color: number) => {
+    const edge = (y: number) => [y, 0.223 + 0.1 * y, 0.175 - 0.036 * y]
+    coat.loft(color, [edge(h), edge(h + depth)], 12, 0.86)
+  }
+  const button = (x: number, y: number, c: number, size = 0.015) => {
+    coat.add(disc, c, x, y, 0.179 - y * 0.036 - x * x, size, size, 0.011)
+  }
+  if (i === 4 || i === 6 || i === 9) {
+    for (let j = 0; j < 4; j++)
+      stripe(0.107 + 0.068 * j, i === 9 ? 0.042 : 0.029, cream)
+  }
+  if ([0, 1, 4, 7, 11].includes(i)) {
+    // Fold the two leaves of the collar over the shoulders.
+    for (const s of [-1, 1]) {
+      coat.loft(
+        cream,
+        [
+          [0.396, 0.009, 0.006, 0.126 * s, 0.147],
+          [0.444, 0.057, 0.024, 0.091 * s, 0.147],
+          [0.506, 0.072, 0.027, 0.079 * s, 0.123],
+          [0.543, 0.047, 0.016, 0.064 * s, 0.079],
+        ],
+        6,
+      )
+    }
+    if (i !== 4) {
+      coat.box(trim[i], 0, 0.299, 0.161, 0.021, 0.329, 0.009, [-0.04, 0, 0])
+      for (let j = 0; j < 3; j++)
+        button(0, 0.4 - 0.097 * j, i === 7 ? brass : cream)
+    }
+  }
+  if (i === 2 || i === 5 || i === 9) {
+    // Silk neckerchief. The loose tails sit just to the side of the knot.
+    const c = i === 5 ? trim[i] : poppy
+    for (const s of [-1, 1]) {
+      coat.ball(
+        c,
+        s * 0.084,
+        0.468,
+        0.126,
+        0.117,
+        0.043,
+        0.04,
+        [-0.34, 0.34 * s, 0.35 * s],
+        6,
+      )
+      coat.ball(
+        c,
+        0.012 + s * 0.045,
+        0.372,
+        0.169,
+        0.037,
+        s > 0 ? 0.103 : 0.08,
+        0.015,
+        [-0.04, 0, 0.54 * s],
+        6,
+      )
+    }
+    coat.ball(c, 0.015, 0.432, 0.17, 0.05, 0.047, 0.04, undefined, 6)
+  }
+  if (i === 10) {
+    // Indigo bib, brass studs, contrasting pocket seam.
+    stripe(0.04, 0.27, marine)
+    coat.loft(
+      marine,
+      [
+        [-0.04, 0.217, 0.161],
+        [0.041, 0.227, 0.174],
+      ],
+      12,
+      0.86,
+    )
+    for (const s of [-1, 1]) {
+      coat.box(marine, s * 0.126, 0.397, 0.126, 0.063, 0.231, 0.039, [
+        -0.17,
+        0.3 * s,
+        -0.24 * s,
+      ])
+      button(s * 0.106, 0.318, brass, 0.019)
+    }
+    coat.box(0x285874, 0, 0.196, 0.168, 0.161, 0.124, 0.018)
+    coat.box(0xe0a65f, 0, 0.248, 0.181, 0.164, 0.012, 0.009)
+  }
+  if (i === 3 || i === 8 || i === 1 || i === 11) {
+    // Small embroidered flowers follow the curve of the fabric.
+    for (const s of [-1, 0, 1]) {
+      const y = (i === 1 || i === 11 ? 0.24 : 0.296) + 0.046 * Math.abs(s)
+      if (!s && (i === 1 || i === 11)) continue
+      for (let j = 0; j < 5; j++) {
+        const a = (tau * j) / 5
+        const x = 0.128 * s + 0.029 * Math.sin(a)
+        coat.add(
+          glint,
+          i === 11 ? poppy : cream,
+          x,
+          y + 0.029 * Math.cos(a),
+          0.171 - x * x,
+          0.013,
+          0.022,
+          1,
+          [0, 0.4 * s, -a],
+        )
+      }
+      button(0.128 * s, y, i === 1 ? poppy : brass, 0.017)
+    }
+    stripe(0.094, 0.025, trim[i])
+  }
+  return coat
+}
+
+// The same local Z axis runs from shoulder to knuckles in every pose.
+// Shape the rolled sleeve, elbow and palm as continuous cross sections.
+function sleeve(i: number, k: number) {
+  const arm = new Sculpt()
+  const forward: Point = [Math.PI / 2, 0, 0]
+  const tone = skins[i]
+  arm.loft(
+    outfits[i],
+    [
+      [-0.084, 0, 0],
+      [-0.046, 0.089, 0.092, 0.009 * k],
+      [0.022, 0.102, 0.104, 0.021 * k, 0.006],
+      [0.149, 0.089, 0.086, 0.056 * k, 0.043],
+      [0.187, 0.082, 0.079, 0.06 * k, 0.056],
+    ],
+    8,
+    1,
+    forward,
+  )
+  arm.loft(
+    trim[i],
+    [
+      [0.164, 0.091, 0.088, 0.057 * k, 0.047],
+      [0.205, 0.092, 0.089, 0.064 * k, 0.064],
+      [0.219, 0.069, 0.068, 0.065 * k, 0.068],
+    ],
+    8,
+    1,
+    forward,
+  )
+  arm.loft(
+    tone,
+    [
+      [0.2, 0.068, 0.068, 0.065 * k, 0.068],
+      [0.248, 0.075, 0.072, 0.068 * k, 0.077],
+      [0.402, 0.046, 0.044, 0.021 * k, 0.048],
+      [0.454, 0.067, 0.057, 0.012 * k, 0.037],
+      [0.502, 0.068, 0.054, 0.002 * k, 0.034],
+      [0.529, 0.054, 0.04, -0.003 * k, 0.039],
+      [0.535, 0, 0, -0.005 * k, 0.041],
+    ],
+    8,
+    0.88,
+    forward,
+  )
+  for (const finger of [-1, 0, 1]) {
+    arm.ball(
+      tone,
+      0.034 * finger,
+      -0.043,
+      0.521 - finger * finger * 0.008,
+      0.025,
+      0.04,
+      0.028,
+      undefined,
+      5,
+    )
+  }
+  arm.ball(
+    tone,
+    -0.045 * k,
+    -0.006,
+    0.466,
+    0.036,
+    0.033,
+    0.058,
+    [0.2, -k * 0.42, 0],
+    6,
+  )
+  if (k === 1 && (i === 0 || i === 5 || i === 8 || i === 11))
+    arm.rod(
+      brass,
+      [0.031, -0.055, 0.375],
+      [0.026, -0.052, 0.393],
+      0.057,
+      0.056,
+      8,
+    )
+  return arm
+}
+
 export function guest(parent: T.Object3D, i: number, x: number, z: number) {
   const side = Math.sign(x)
   const seat = group(parent, x, 0, z)
@@ -365,111 +609,115 @@ export function guest(parent: T.Object3D, i: number, x: number, z: number) {
   const middle = i < 6,
     near = i > 9
   seat.rotation.y = middle ? -side * 0.18 : -side * (near ? 0.89 : 0.67)
-  const shirt = outfits[i],
-    tone = skins[i],
-    hairColor = hair[i]
+  const hairColor = hair[i]
+  const base = 0.504 + (middle ? 0.176 : near ? -0.033 : i < 8 ? 0.237 : 0)
   const chair = new Sculpt()
+  const trousers =
+    i === 8 ? 0x2a5359 : i === 11 ? 0x36617d : i === 10 ? marine : 0x263d52
+  const shoe = i === 10 ? poppy : i === 11 ? 0xc17935 : 0x663d2e
   for (const j of [-1, 1]) {
     chair.rod(
       0x623617,
       [0.184 * j, 0.017, -0.165],
-      [0.193 * j, 0.996, -0.208],
+      [0.193 * j, base + 0.492, -0.208],
       0.029,
       0.028,
-      6,
+      5,
     )
     chair.rod(
       0x734331,
       [0.185 * j, 0.017, 0.164],
-      [0.183 * j, 0.46, 0.163],
+      [0.183 * j, base - 0.04, 0.163],
       0.031,
       0.029,
-      6,
+      5,
+    )
+    const knee = (near ? 0.121 : 0.138) * j
+    const ankle = knee + 0.018 * j
+    const step = 0.377 + j * side * (near ? 0.074 : 0.035)
+    // One rounded knee connects the shin to the seated thigh.
+    chair.loft(
+      trousers,
+      [
+        [0.078, 0.069, 0.071, ankle, step],
+        [0.142, 0.076, 0.081, ankle, step],
+        [base - 0.117, 0.089, 0.087, knee, 0.347],
+        [base - 0.042, 0.097, 0.102, knee, 0.344],
+        [base + 0.039, 0.084, 0.094, knee, 0.338],
+        [base + 0.068, 0.048, 0.054, knee, 0.329],
+        [base + 0.076, 0, 0, knee, 0.322],
+      ],
+      7,
+      0.87,
     )
     chair.rod(
-      0x22364a,
-      [0.096 * j, 0.521, 0],
-      [0.129 * j, 0.445, 0.354],
-      0.107,
-      0.095,
-    )
-    chair.rod(
-      0x233748,
-      [0.129 * j, 0.446, 0.354],
-      [0.137 * j, 0.062, 0.367],
-      0.091,
-      0.061,
-    )
-    chair.ball(
-      0x412b22,
-      0.137 * j,
-      0.059,
-      0.428,
-      0.075,
-      0.046,
-      0.129,
-      undefined,
+      trousers,
+      [0.098 * j, base + 0.042, -0.016],
+      [knee, base - 0.018, 0.34],
+      0.119,
+      0.096,
       7,
     )
-  }
-  chair.box(0x996334, 0, 0.449, 0, 0.441, 0.064, 0.405)
-  chair.box(0x95542a, 0, 0.914, -0.206, 0.402, 0.071, 0.041)
-  chair.mesh(seat)
-  const torso = new Sculpt()
-  torso.loft(
-    shirt,
-    [
-      [-0.076, 0],
-      [-0.056, 0.209, 0.155],
-      [0.174, 0.241, 0.171],
-      [0.392, 0.258, 0.153],
-      [0.489, 0.232, 0.144],
-      [0.543, 0.112, 0.103],
-      [0.549, 0],
-    ],
-    13,
-    0.86,
-  )
-  torso.rod(tone, [0, 0.413, 0], [0, 0.692, 0], 0.096, 0.083)
-  torso.ring(cream, 0, 0.525, 0, 0.119, 0.023)
-  if (i % 3 === 0)
-    for (let j = 0; j < 4; j++)
-      torso.ball(
-        cream,
-        0,
-        0.445 - 0.061 * j,
-        0.165,
-        0.014,
-        0.014,
-        0.01,
-        undefined,
-        6,
-      )
-  if (i % 3 === 1)
-    for (const k of [-1, 1])
-      torso.ball(
-        cream,
-        0.084 * k,
-        0.477,
-        0.123,
-        0.046,
-        0.083,
-        0.026,
-        [0.27, 0, 0.51 * k],
-        8,
-      )
-  if (i === 4 || i === 6)
-    for (let j = 0; j < 4; j++)
-      torso.loft(
-        cream,
+    if (!middle) {
+      chair.loft(
+        near ? marine : 0x314857,
         [
-          [0.161 + 0.064 * j, 0.251, 0.174],
-          [0.19 + 0.064 * j, 0.252, 0.174],
+          [0.116, 0.079, 0.084, ankle, step],
+          [0.159, 0.08, 0.086, ankle, step],
         ],
-        12,
+        7,
         0.87,
       )
-  torso.mesh(pivot)
+      chair.loft(
+        shoe,
+        [
+          [0.02, 0.087, 0.143, ankle, step + 0.047],
+          [0.065, 0.085, 0.142, ankle, step + 0.047],
+          [0.103, 0.076, 0.098, ankle, step + 0.005],
+          [0.114, 0.06, 0.067, ankle, step],
+        ],
+        8,
+        0.77,
+      )
+      chair.loft(
+        near ? cream : 0x352326,
+        [
+          [0.003, 0.084, 0.141, ankle, step + 0.047],
+          [0.03, 0.09, 0.148, ankle, step + 0.047],
+        ],
+        8,
+        0.72,
+      )
+      if (near)
+        for (let lace = 0; lace < 2; lace++) {
+          chair.box(
+            cream,
+            ankle,
+            0.084 + 0.015 * lace,
+            step + 0.131 - 0.029 * lace,
+            0.092,
+            0.011,
+            0.013,
+            [0.51, 0, 0],
+          )
+        }
+    } else
+      chair.ball(
+        shoe,
+        ankle,
+        0.055,
+        step + 0.047,
+        0.079,
+        0.054,
+        0.135,
+        undefined,
+        5,
+      )
+  }
+  chair.box(0x996334, 0, base - 0.055, 0, 0.441, 0.064, 0.405)
+  chair.box(0x95542a, 0, base + 0.41, -0.206, 0.402, 0.071, 0.041)
+  chair.mesh(seat)
+  clothing(i).mesh(pivot)
   const head = group(pivot, 0, 0.756, 0.049)
   head.scale.setScalar(1.055)
   headShape(i).mesh(head)
@@ -484,68 +732,24 @@ export function guest(parent: T.Object3D, i: number, x: number, z: number) {
         [x - 0.004 * side, 0.101, 0.193],
         [x + 0.051 * side, 0.086, 0.154],
       ],
-      7,
+      4,
+      4,
     )
   }
   const brows = features.mesh(head)
   const smile = new Sculpt()
-  smile.ball(0x59242a, 0, -0.007, 0.001, 0.081, 0.052, 0.023, undefined, 14)
-  smile.ball(0xf6745f, 0, -0.037, 0.016, 0.045, 0.016, 0.011, undefined, 9)
-  smile.ball(0xfff0d9, 0, 0.013, 0.019, 0.066, 0.02, 0.012, undefined, 12)
+  smile.ball(0x59242a, 0, -0.007, 0.001, 0.081, 0.052, 0.023, undefined, 9)
+  smile.add(disc, 0xf6745f, 0, -0.037, 0.016, 0.045, 0.016, 0.011)
+  smile.add(disc, 0xfff0d9, 0, 0.013, 0.019, 0.066, 0.02, 0.012)
   const mouth = smile.mesh(head)
   mouth.position.set(0, -0.135, 0.174)
+  const rest = [0, 1].map(
+    (j) => (middle ? 0.045 : 0.14) + 0.183 * Math.sin(i * 2 + j),
+  )
+  const spread = 0.31 + 0.1 * Math.sin(i)
   const arms = [-1, 1].map((k) => {
     const arm = group(pivot, k * 0.222, 0.408, 0)
-    const shape = new Sculpt()
-    shape.ball(shirt, k * 0.019, 0, 0.009, 0.094, 0.104, 0.092, undefined, 8)
-    shape.rod(shirt, [0, 0, 0], [k * 0.067, -0.072, 0.221], 0.093, 0.078)
-    shape.rod(
-      cream,
-      [k * 0.061, -0.067, 0.186],
-      [k * 0.072, -0.079, 0.227],
-      0.085,
-    )
-    shape.ball(
-      tone,
-      k * 0.071,
-      -0.078,
-      0.233,
-      0.071,
-      0.069,
-      0.067,
-      undefined,
-      7,
-    )
-    shape.rod(
-      tone,
-      [k * 0.067, -0.078, 0.221],
-      [k * 0.014, -0.043, 0.452],
-      0.068,
-      0.042,
-    )
-    shape.ball(
-      tone,
-      k * 0.014,
-      -0.038,
-      0.469,
-      0.075,
-      0.061,
-      0.076,
-      undefined,
-      8,
-    )
-    shape.ball(
-      tone,
-      k * -0.051,
-      -0.012,
-      0.46,
-      0.039,
-      0.031,
-      0.051,
-      undefined,
-      6,
-    )
-    shape.mesh(arm)
+    sleeve(i, k).mesh(arm)
     return arm
   })
   pivot.scale.set(width[i], tall[i], 1)
@@ -557,11 +761,7 @@ export function guest(parent: T.Object3D, i: number, x: number, z: number) {
     pivot.rotation.x =
       (mood === 1 ? 0.36 : mood === 2 ? 0.139 : 0.059) +
       (alive ? 0.047 * Math.cos(a) : 0.006 * Math.sin(a))
-    pivot.position.y =
-      0.504 +
-      (middle ? 0.176 : near ? -0.033 : i < 8 ? 0.237 : 0) +
-      wave * 0.055 +
-      (dance ? 0.111 : 0)
+    pivot.position.y = base + wave * 0.055 + (dance ? 0.111 : 0)
     head.rotation.set(
       mood === 1 ? 0.127 : dance ? -0.119 : 0.01,
       -seat.rotation.y * 0.66 +
@@ -586,21 +786,24 @@ export function guest(parent: T.Object3D, i: number, x: number, z: number) {
       head.rotation.x -= 0.055 * syllable
       head.rotation.y += i === 1 ? 0.18 : -0.18
     }
+    // Counter the lean to keep hands above knees and plates.
+    const counter = mood === 1 ? 0.34 : mood === 2 ? 0.057 : 0
     for (let j = 0; j < 2; j++) {
       const lift = alive ? 0.18 + 0.18 * Math.cos(a + j) : 0
+      const reach = j ? 1 : -1
       const raised = dance && (i + j) % 3 !== 0
-      const outer = (j ? 1 : -1) === side
+      const outer = reach === side
       const fold = near && outer
       arms[j].rotation.set(
         raised
-          ? -1.28 + wave * 0.36
+          ? -1.32 + wave * 0.23 + reach * 0.13
           : fold
-            ? 0.56
+            ? 0.51 - counter
             : i === 0 && !mood
               ? 0.1 * Math.sin(time)
-              : -0.084 - lift,
-        raised ? (j ? 0.24 : -0.24) * wave : outer ? -side * 0.47 : 0.025,
-        raised ? (j ? 1 : -1) * -0.22 : 0,
+              : rest[j] - lift - counter,
+        raised ? reach * 0.15 * wave : outer ? -side * 0.37 : -reach * 0.14,
+        raised ? -reach * spread : 0,
         'ZXY',
       )
     }

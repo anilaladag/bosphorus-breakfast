@@ -16,6 +16,8 @@ Read the story at your own pace. Press Space, tap the screen or use **Next** to 
 
 The breakfast party checks in during quiet stretches. At the table, two guests react to the delivery. Their exchange depends on how much breakfast survived and whether a gull came along.
 
+Look for the cat waiting beside the fisherman on the Beylerbeyi jetty. Another has a stool at the breakfast table and its eye on the gull.
+
 **Go for the slalom record.** Follow the gold arrow through twelve pairs of flags. The first gate earns 100 points. Each consecutive gate adds 50 to the next reward, up to 300 points per gate. All twelve in a row earn 3,100. A miss resets the streak and costs no simit. Only the first forward crossing counts. The last gate lines you up with a gap in the fishing lines. Watch for two extra passenger ferries and five crossing motorboats. The arrow switches to the pier after the last gate.
 
 [![A gull dives ahead of a gold slalom gate](docs/slalom/gulls.png)](https://bosphorus-breakfast.anilaladag.chatgpt.site/)
@@ -80,7 +82,7 @@ The built site is static. Serve the contents of `dist/` over HTTP or HTTPS. The 
 
 Map data © OpenStreetMap contributors<br>
 Elevation: Mapzen Terrain Tiles / AWS Open Data<br>
-Procedural clay set. Shore textures and music by Voyager. Font: Bricolage Grotesque (OFL).<br>
+Clay set with animated characters. Original miniatures, shore textures and music by Voyager. Font: Bricolage Grotesque (OFL).<br>
 Made with GPT-6.3 Astra in Codex for the 12 Days of Astra.
 
 [Code license](LICENSE) · [Asset notices](NOTICE.md) · [Build prompt](PROMPTS.md)

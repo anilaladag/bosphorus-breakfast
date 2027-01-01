@@ -1,3 +1,4 @@
+import type { Miniatures } from '../world/miniatures'
 import { waterfront } from './quay'
 import * as T from 'three'
 import type { Frame, Quality } from '../core/frame'
@@ -14,6 +15,7 @@ export async function createWorld(
   scene: T.Scene,
   map: MapData,
   renderer: T.WebGLRenderer,
+  models: Miniatures,
 ) {
   const rand = random(42)
   function swatch(base: string, lines = false) {
@@ -79,9 +81,9 @@ export async function createWorld(
   scene.add(sun, sun.target, hemi, bounce, rim)
   const water = mirror(scene, renderer)
   const sea = ocean(scene, map, water.texture)
-  const city = terrain(scene, map, surfaces)
-  const quay = waterfront(scene)
-  const traffic = bridge(scene, map)
+  const city = terrain(scene, map, surfaces, models)
+  const quay = waterfront(scene, models)
+  const traffic = bridge(scene, map, models)
   landmarks(scene, map, surfaces)
   const sunDir = new T.Vector3(0.844, 0.605, 0.488).normalize()
   const look = new T.Vector3()
@@ -113,7 +115,7 @@ export async function createWorld(
     sun.intensity =
       4.1 -
       (f.s.options.runNumber >= 3 ? 0.25 * (1 + Math.sin(0.28 * f.time)) : 0)
-    quay(p.x)
+    quay(p.x, f.time)
     clouds(f.time)
     sea(f, camera)
     traffic(f.time, p.y > 54)

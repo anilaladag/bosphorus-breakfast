@@ -1,3 +1,4 @@
+import type { Miniatures } from '../world/miniatures'
 import { flightPath, type Pose } from './flight'
 import { warning } from './warning'
 import * as T from 'three'
@@ -204,9 +205,39 @@ function torso(body: T.Group) {
       0.004,
       0.004,
     )
+  // A quilted back with reflective piping and two rows of topstitching.
+  for (const side of [-1, 1]) {
+    for (const y of [0.231, 0.275]) {
+      top.stroke(
+        0xc32f27,
+        0.004,
+        [
+          [side * 0.01, y, -0.151],
+          [side * 0.115, y + 0.01, -0.14],
+          [side * 0.18, y + 0.018, -0.104],
+        ],
+        9,
+      )
+    }
+    top.stroke(
+      0xf9c46a,
+      0.006,
+      [
+        [side * 0.084, 0.493, -0.114],
+        [side * 0.105, 0.51, -0.099],
+        [side * 0.13, 0.535, -0.064],
+      ],
+      6,
+    )
+    top.box(0xffedd9, side * 0.138, 0.381, -0.132, 0.058, 0.009, 0.01, [
+      0,
+      -side * 0.41,
+      0,
+    ])
+  }
   top.mesh(body, true)
 }
-function hair(body: T.Group) {
+function hair(body: T.Group, models: Miniatures) {
   const head = group(body, 0, 0.576, 0.019)
   const face = new Sculpt(),
     curls = new Sculpt()
@@ -225,7 +256,7 @@ function hair(body: T.Group) {
     24,
   )
   face.ball(skinLight, 0, 0.107, 0.128, 0.028, 0.024, 0.033)
-  curls.ball(dark, 0, 0.197, -0.042, 0.14, 0.152, 0.131, undefined, 18)
+  curls.ball(0x2e2023, 0, 0.175, -0.049, 0.128, 0.119, 0.107, undefined, 18)
   for (const i of [-1, 1]) {
     face.ball(skinLight, i * 0.124, 0.113, -0.012, 0.028, 0.044, 0.025)
     face.ball(skin, i * 0.132, 0.11, -0.001, 0.019, 0.029, 0.019)
@@ -253,7 +284,9 @@ function hair(body: T.Group) {
         undefined,
         6,
       )
-    eyes.ball(0x221e23, i * 0.05, 0.143, 0.135, 0.022, 0.027, 0.014)
+    eyes.ball(0x553122, i * 0.05, 0.143, 0.134, 0.023, 0.028, 0.014)
+    eyes.ball(0x181526, i * 0.05, 0.146, 0.14, 0.018, 0.022, 0.011)
+    eyes.ball(0xefa267, i * 0.055, 0.13, 0.149, 0.004, 0.0025, 0.002)
     eyes.ball(0xffffee, i * 0.042, 0.151, 0.149, 0.006, 0.006, 0.003)
     face.ball(dark, i * 0.052, 0.198, 0.117, 0.037, 0.008, 0.011, [
       0,
@@ -275,83 +308,26 @@ function hair(body: T.Group) {
   )
   face.ball(0x7c2920, 0.006, 0.062, 0.124, 0.031, 0.015, 0.009)
   face.ball(0xffefda, 0.006, 0.067, 0.13, 0.025, 0.006, 0.006)
-  for (let i = 0; i < 35; i++) {
-    const a = i * 2.399,
-      z = Math.cos(a),
-      r = 0.109 + (0.5 - rnd(i)) * 0.023
-    const y = 0.19 + 0.106 * rnd(i * 7) + 0.063 * z
-    curls.ball(
-      [0x271f29, 0x30232a, 0x462e26][i % 3],
-      r * Math.sin(a),
-      y,
-      r * z - 0.012,
-      0.047,
-      0.055,
-      0.055,
-      [0, a, 0],
-      9,
-    )
-  }
+  // The sculpted hair sits over a cropped nape. Only the nape remains
+  // visible with hats so the visor cannot intersect the fringe.
+  const fringe = models.piece('curls', 0.273, 0.341, 0.316)
+  fringe.rotation.y = -Math.PI / 2
+  fringe.position.set(0, 0.088, -0.013)
+  head.add(fringe)
   const gaze = eyes.mesh(head)
   gaze.geometry.translate(0, -0.143, 0)
   gaze.position.y = 0.143
   face.mesh(head, true)
   const locks = curls.mesh(head, true)
   head.scale.set(1.35, 1.21, 1.35)
-  const cap = new Sculpt()
-  cap.lathe(
-    0x247c89,
-    0,
-    0.191,
-    0,
-    [
-      [0.151, 0],
-      [0.155, 0.055],
-      [0.141, 0.12],
-      [0.101, 0.154],
-      [0, 0.158],
-    ],
-    24,
-  )
-  cap.ring(0x1c5761, 0, 0.218, 0, 0.157, 0.017)
-  cap.ball(0x247c89, 0, 0.221, 0.135, 0.145, 0.026, 0.105)
-  const fisherman = cap.mesh(head, true)
-  fisherman.scale.set(1.13, 1.22, 1.12)
-  fisherman.position.y = -0.05
-  const straw = new Sculpt()
-  straw.lathe(
-    0xe0b463,
-    0,
-    0.194,
-    0,
-    [
-      [0.14, -0.01],
-      [0.233, -0.026],
-      [0.24, -0.015],
-      [0.145, 0.02],
-      [0.131, 0.137],
-      [0.097, 0.152],
-      [0, 0.152],
-    ],
-    32,
-  )
-  for (let j = 0; j < 8; j++)
-    straw.ring(0xbc8a42, 0, 0.214 - j * 0.005, 0, 0.15 + j * 0.012, 0.002)
-  straw.lathe(
-    0xb83826,
-    0,
-    0.22,
-    0,
-    [
-      [0.148, 0],
-      [0.144, 0.04],
-    ],
-    28,
-  )
-  const hat = straw.mesh(head, true)
-  hat.scale.set(1.12, 1.2, 1.14)
-  hat.position.y = -0.042
-  return { head, hat, fisherman, locks, gaze }
+  const fisherman = models.piece('beret', 0.174, 0.405, 0.341)
+  fisherman.position.set(0, 0.197, 0.028)
+  fisherman.rotation.y = -Math.PI / 2
+  const hat = models.piece('hat', 0.207, 0.526, 0.526)
+  hat.position.set(0, 0.173, -0.009)
+  hat.rotation.y = -0.15
+  head.add(fisherman, hat)
+  return { head, hat, fisherman, locks, fringe, gaze }
 }
 function arm(body: T.Group, i: number) {
   const up = group(body, i * 0.219, 0.46, 0.004)
@@ -379,6 +355,16 @@ function arm(body: T.Group, i: number) {
     0.081,
     0.08,
   )
+  for (let n = 0; n < 2; n++) {
+    const x = 0.085 + n * 0.043
+    sleeve.rod(
+      0x245170,
+      [i * x, -x * 0.24, 0.005],
+      [i * (x + 0.019), -(x + 0.019) * 0.24, 0.007],
+      0.083 - n * 0.003,
+      0.082 - n * 0.003,
+    )
+  }
   sleeve.ball(skinLight, i * 0.249, -0.068, 0.017, 0.06, 0.055, 0.051)
   sleeve.mesh(up, true)
   const fore = new Sculpt()
@@ -522,7 +508,7 @@ function boards(root: T.Group) {
   return { sky, ski, tint }
 }
 
-export function rider(scene: T.Scene) {
+export function rider(scene: T.Scene, models: Miniatures) {
   const root = group(scene),
     mount = group(root),
     feet = group(root)
@@ -531,7 +517,7 @@ export function rider(scene: T.Scene) {
   const body = group(feet),
     arms = [arm(body, -1), arm(body, 1)]
   torso(body)
-  const { head, hat, fisherman, locks, gaze } = hair(body)
+  const { head, hat, fisherman, locks, fringe, gaze } = hair(body, models)
   const plate = group(body),
     rings = tray(plate)
   const bite = new T.Mesh(bread(), matte)
@@ -736,7 +722,8 @@ export function rider(scene: T.Scene) {
       cover ? 1.24 : hero ? 1.44 : 0.49 + 0.33 * Math.sin(t * 1.6),
       -0.6 * roll,
     )
-    locks.scale.set(1, save.hat === 'none' ? 1 : 0.715, 1)
+    fringe.visible = save.hat === 'none'
+    locks.scale.y = fringe.visible ? 1 : 0.9
     fisherman.visible = save.hat === 'fisherman'
     hat.visible = save.hat === 'straw'
     const blink = (t + 0.64) % 3.51
@@ -744,7 +731,7 @@ export function rider(scene: T.Scene) {
       blink < 0.14 ? 1 - 0.95 * Math.sin((Math.PI * blink) / 0.14) : 1
     // The cushion rests on the crown even when the rider dips one shoulder.
     plate.position
-      .set(0, save.hat === 'none' ? 0.49 : 0.535, 0)
+      .set(0, save.hat === 'none' ? 0.511 : 0.54, 0)
       .applyQuaternion(head.quaternion)
       .add(head.position)
     plate.rotation.set(
@@ -802,8 +789,8 @@ export function rider(scene: T.Scene) {
     shadow.rotation.z = -yaw + Math.PI / 2
     const count = s.gullsOnTray
     const departing = flee > 0 && count === 0
-    const perchX = (j: number) => (j === 0 ? 0.254 : j === 1 ? -0.254 : 0)
-    const perchZ = (j: number) => (j === 2 ? -0.204 : 0.096)
+    const perchX = (j: number) => (j === 0 ? 0.278 : j === 1 ? -0.302 : 0)
+    const perchZ = (j: number) => (j === 2 ? -0.204 : j === 1 ? 0.016 : 0.123)
     const top =
       s.simit > 11 ? 0.257 : s.simit > 7 ? 0.173 : s.simit ? 0.095 : 0.025
     warn.visible = false
@@ -831,6 +818,14 @@ export function rider(scene: T.Scene) {
         0.046 * Math.sin(t * 4 + j),
         'YXZ',
       )
+      // A second bird springs up for a better look at the stolen ring.
+      if (j === 1 && !departing) {
+        const hop = 0.52 + 0.48 * Math.cos(t * 4.21)
+        g.position.y += 0.168 * hop
+        g.rotation.x += 0.25 * hop
+        g.rotation.z -= 0.14 * hop
+        g.rotation.y += 0.4 * hop
+      }
       if (cover) {
         g.position.set(-0.3, 0.53, -0.36)
         g.rotation.set(0.04, -0.21, -0.16)
@@ -841,7 +836,13 @@ export function rider(scene: T.Scene) {
         g.rotation.set(0.03, 1.475, -0.08)
         g.scale.setScalar(1.63)
       }
-      const open = departing ? 1 : close && j === 0 ? 0.98 : kick
+      const open = departing
+        ? 1
+        : close && j === 0
+          ? 0.98
+          : j === 1
+            ? Math.max(kick, 0.23 + 0.17 * Math.cos(t * 4.21))
+            : kick
       bird.flap(
         t + j,
         open,
@@ -872,7 +873,7 @@ export function rider(scene: T.Scene) {
       const size =
         (0.39 + 0.31 * u) *
         (save.reducedMotion ? 1 : 1 + 0.112 * Math.sin(19 * dive))
-      warn.position.set(side * (0.82 + 0.23 * u), 0.49 + 0.24 * u, 0.11)
+      warn.position.set(side * (0.968 + 0.23 * u), 0.49 + 0.24 * u, 0.11)
       warn.scale.setScalar(size)
       warn.material.rotation = -side * (0.17 + 0.055 * Math.cos(dive * 16))
     }

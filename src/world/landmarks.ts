@@ -367,6 +367,18 @@ function yali(scene: T.Scene, map: MapData, tex: Surfaces, marble: T.Material) {
   for (const sign of [-1, 1]) {
     b.box(stone, sign * 7.74, 2.08, -6.8, 10.5, 4.5, 14.42, 0, marble)
     b.box(cove, sign * 7.74, 1.34, 0.36, 10.5, 0.53, 0.48)
+    // Salt-stained base, recessed basement grilles and trim under the bays.
+    for (const h of [1.02, 3.91, 4.14])
+      b.box(0xc0a48b, sign * 7.74, h, 0.46, 10.48, 0.126, 0.13)
+    for (const off of [4.56, 7.76, 10.96]) {
+      const sx = sign * off
+      b.box(0xeddbc1, sx, 2.56, 0.48, 1.93, 1.56, 0.24)
+      b.box(0x283745, sx, 2.56, 0.62, 1.59, 1.2, 0.09)
+      for (let i = -2; i <= 2; i++)
+        b.box(0x687476, sx + i * 0.31, 2.56, 0.69, 0.054, 1.28, 0.09)
+      b.box(white, sx, 1.79, 0.64, 2.09, 0.16, 0.43)
+      b.box(white, sx, 3.33, 0.64, 2.09, 0.16, 0.43)
+    }
     b.box(red, sign * 8.59, 10.6, 0.78, 6.48, 4.48, 1.89, 0, wall)
     for (const x of [-2.65, 0, 2.65]) {
       b.rod(
@@ -411,6 +423,12 @@ function yali(scene: T.Scene, map: MapData, tex: Surfaces, marble: T.Material) {
         front = h > 8 && Math.abs(i) > 2 ? 1.76 : 0.04
       const litRoom =
         (h > 8 && i === 0) || (h < 8 && (i === -1 || i === 4 || i === -4))
+      for (const side of [-1, 1]) {
+        const shutter = x + side * 0.885
+        b.box(0x345958, shutter, h, front + 0.12, 0.257, 2.87, 0.134)
+        for (const dy of [-1.24, -0.21, 0.21, 1.24])
+          b.box(0x567c73, shutter, h + dy, front + 0.19, 0.26, 0.081, 0.09)
+      }
       b.box(white, x, h, front, 1.49, 2.97, 0.24)
       b.box(
         litRoom ? 0xffc975 : 0xffffff,
@@ -455,6 +473,21 @@ function yali(scene: T.Scene, map: MapData, tex: Surfaces, marble: T.Material) {
     for (let i = 0; i < 5; i++) {
       b.cyl(0x765137, sign * (3.5 + i * 2.25), 0.19, 4.43, 0.27, 1.87, dock)
       b.cyl(white, sign * (3.5 + i * 2.25), 1.12, 4.43, 0.29, 0.17)
+    }
+    for (let i = 0; i < 4; i++) {
+      for (let j = 0; j < 4; j++) {
+        const x = sign * (3.5 + i * 2.25 + j * 0.5625)
+        b.rod(
+          0xc49461,
+          x,
+          1.03 - 0.21 * Math.sin((j * Math.PI) / 4),
+          4.43,
+          x + sign * 0.5625,
+          1.03 - 0.21 * Math.sin(((j + 1) * Math.PI) / 4),
+          4.43,
+          0.052,
+        )
+      }
     }
     for (let j = 0; j < 8; j++)
       b.box(white, sign * 8, 0.85, 1 + j * 0.44, 10, 0.04, 0.035)

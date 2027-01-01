@@ -39,7 +39,7 @@ The hand never rests: **hold Space to rise, let go to sink.** Too low drags in t
 | Text in the 3D world | None, except Turkish flags on the ferry stern and the mosque quay |
 | Languages | English default, Turkish if the browser language starts with `tr` |
 | Units | Meters, seconds, kilograms not needed. Money shown as ₺ |
-| Models | GLB if ready in time, otherwise built in code. The game must look finished with code-built models alone |
+| Models | Two local GLB sets for the waterfront, vehicles, tableware and accessories. Preserve the animated rider, gull and guest rigs. |
 
 ## 3. Flow
 

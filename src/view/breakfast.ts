@@ -1,3 +1,4 @@
+import type { Miniatures } from '../world/miniatures'
 import * as T from 'three'
 import { tableLine, type SpeechPosition } from '../core/chatter'
 import type { MapData } from '../world/mapData'
@@ -85,6 +86,7 @@ function plates(shape: Sculpt) {
     teaGlass(shape, x + 0.267, z * 0.81)
   }
   for (let i = 0; i < 5; i++) {
+    if (i === 0 || i === 3) continue
     const x = i * 0.751 - 1.51
     saucer(shape, x, 0, 0.172)
     if (i === 1 || i === 4) {
@@ -102,18 +104,6 @@ function plates(shape: Sculpt) {
           6,
         )
       }
-    } else if (i === 3) {
-      for (let j = 0; j < 5; j++)
-        shape.box(
-          0xffdf91,
-          x - 0.091 + j * 0.043,
-          0.067,
-          0,
-          0.044,
-          0.084,
-          0.189,
-          [0, 0.034 * j, -0.16],
-        )
     } else {
       for (let j = 0; j < 7; j++) {
         const a = (tau * j) / 7
@@ -124,50 +114,6 @@ function plates(shape: Sculpt) {
       }
     }
   }
-}
-function kettle(shape: Sculpt, x: number, z: number) {
-  for (let i = 0; i < 2; i++) {
-    const y = i * 0.213,
-      k = i ? 0.804 : 1
-    shape.lathe(
-      0xc26d32,
-      x,
-      y,
-      z,
-      [
-        [0, 0],
-        [0.115 * k, 0.012],
-        [0.148 * k, 0.102],
-        [0.12 * k, 0.17],
-        [0.093 * k, 0.214],
-        [0, 0.214],
-      ],
-      16,
-    )
-    shape.ring(0xf4b457, x, y + 0.172, z, 0.118 * k, 0.012)
-    shape.ring(
-      0x36212a,
-      x - 0.123 * k,
-      y + 0.114,
-      z,
-      0.072 * k,
-      0.016,
-      [0, 0, 0],
-      11,
-    )
-    shape.stroke(
-      0xd68644,
-      0.023,
-      [
-        [x + 0.098 * k, y + 0.074, z],
-        [x + 0.173 * k, y + 0.108, z],
-        [x + 0.223 * k, y + 0.204, z],
-      ],
-      8,
-    )
-  }
-  shape.ball(0xde8840, x, 0.432, z, 0.092, 0.024, 0.092, undefined, 11)
-  shape.ball(0x3c2722, x, 0.472, z, 0.034, 0.037, 0.034, undefined, 8)
 }
 function tableware() {
   const setup = new Sculpt()
@@ -221,8 +167,15 @@ function tableware() {
   }
   const goods = new Sculpt()
   plates(goods)
-  kettle(goods, -2.205, -0.011)
+
   setup.add(goods.geometry(), 0xffffff, 0, 0.801, 0)
+  // The cat has pulled up a stool to watch the gull.
+  const chair = new Sculpt()
+  chair.rod(0x794028, [0, 0.015, 0], [0, 0.701, 0], 0.081)
+  chair.rod(0x70412d, [0, 0.01, 0], [0, 0.07, 0], 0.265, 0.247)
+  chair.rod(0xa9532a, [0, 0.632, 0], [0, 0.721, 0], 0.343, 0.33)
+  chair.rod(0x2e7872, [0, 0.723, 0], [0, 0.766, 0], 0.316, 0.312)
+  setup.add(chair.geometry(), 0xffffff, 2.565, 0, 0.854)
   return setup
 }
 
@@ -230,6 +183,7 @@ export function breakfast(
   scene: T.Scene,
   map: MapData,
   camera: T.PerspectiveCamera,
+  models: Miniatures,
 ) {
   const crown = new T.Vector3()
   const bubble: SpeechPosition = { x: 0, y: 0, label: 'chat.full1' }
@@ -237,23 +191,38 @@ export function breakfast(
   const root = group(scene, x, 1.21, z)
   root.rotation.y = -Math.PI / 2 - 0.201
   const setup = tableware().mesh(root, true)
+  const meal = models.batch()
+  meal.add('tea', -2.205, 0.802, -0.011, -1.14, 0.51)
+  for (const x of [-1.51, 0.743])
+    meal.add('breakfast', x, 0.803, 0, 0, 0.123, 0.475, 0.326)
+  meal.finish(root, 'Copper and porcelain', true)
+  const watcher = models.piece('ginger', 0.55)
+  watcher.position.set(2.565, 0.767, 0.85)
+  root.add(watcher)
   const contact = new T.Mesh(new T.PlaneGeometry(8.85, 4.6), shadowBrush())
   contact.rotation.x = -Math.PI * 0.5
   contact.position.y = 0.021
   root.add(contact)
-  const extra = Array.from({ length: 4 }, (_, i) => {
-    const model = new T.Mesh(neighbours(i), setup.material)
-    model.position.set(
+  // One draw for the neighbouring parties. Unlock a prefix on each arrival.
+  const cafe = new Sculpt(),
+    through = [0]
+  for (let i = 0; i < 4; i++) {
+    const table = neighbours(i)
+    cafe.add(
+      table,
+      0xffffff,
       -5.85 - (i % 2) * 3.54,
       0,
       -3.35 - Math.floor(i / 2) * 3.36,
+      1,
+      1,
+      1,
+      [0, [0.22, -0.28, -0.37, 0.14][i], 0],
     )
-    model.rotation.y = [0.22, -0.28, -0.37, 0.14][i]
-    model.castShadow = true
-    model.receiveShadow = true
-    root.add(model)
-    return model
-  })
+    through.push(through[i] + table.index!.count)
+    table.dispose()
+  }
+  const extra = cafe.mesh(root, true, setup.material)
   const people = Array.from({ length: 12 }, (_, i) => {
     if (i < 6) return guest(root, i, (i - 2.5) * 0.886, -0.962)
     const x = i % 2 ? 1 : -1
@@ -328,6 +297,9 @@ export function breakfast(
     const { s, time: t, phase, elapsed, save } = f
     root.visible = active || (s.along > 1350 && s.side < 35)
     if (!root.visible) return
+    const glance = save.reducedMotion ? 0 : Math.sin(t * 1.75)
+    watcher.rotation.y = -2.89 + 0.14 * glance
+    watcher.rotation.z = -0.034 * glance
     const n = s.simit
     const full = n === 12
     const mood = full ? 4 : n >= 8 ? 3 : n >= 4 ? 2 : n ? 1 : 0
@@ -350,7 +322,8 @@ export function breakfast(
         bubble.label = speech.label
       }
     }
-    for (let i = 0; i < extra.length; i++) extra[i].visible = i < save.arrivals
+    extra.visible = save.arrivals > 0
+    extra.geometry.setDrawRange(0, through[Math.min(4, save.arrivals)])
     uninvited.g.visible = active && (s.gullsOnTray > 0 || f.scene === 'table12')
     uninvited.g.rotation.y = -0.52 + 0.22 * Math.cos(t)
     uninvited.flap(t, 0.11, 0, 0.3 * Math.max(0, Math.sin(t * 4)) ** 5)

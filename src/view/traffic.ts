@@ -1,3 +1,4 @@
+import type { Miniatures } from '../world/miniatures'
 import { submarine } from './submarine'
 import { stern, slope, wakeLength } from '../sim/water'
 import { crossingTraffic } from '../sim/course'
@@ -382,41 +383,15 @@ function crest() {
       p.getZ(i),
     )
   g.computeVertexNormals()
-  water.add(g, 0x0a5b71)
+  water.add(g, 0x168597)
   return water.geometry()
 }
-// Small cabin launches cross at right angles to the delivery route.
-function launchBoat(color: number) {
+// Same seven-metre hull envelope for all three crossing boats. A red pennant
+// distinguishes moving traffic from the decorative hulls moored on shore.
+function launchWake() {
   const b = new Sculpt()
-  b.loft(
-    color,
-    [
-      [-0.4, 0.71, 2.35],
-      [0.59, 1.25, 3.5],
-      [0.79, 1.2, 3.46],
-    ],
-    14,
-    0.79,
-  )
-  b.loft(
-    white,
-    [
-      [0.52, 1.26, 3.5],
-      [0.78, 1.23, 3.52],
-      [0.82, 1.1, 3.3],
-    ],
-    14,
-    0.79,
-  )
-  b.box(white, 0, 1.09, -0.33, 1.82, 0.66, 3.13)
-  b.box(glass, 0, 1.63, -0.31, 1.74, 0.64, 2.99)
-  b.box(white, 0, 2.01, -0.31, 2.12, 0.17, 3.46)
-  for (const x of [-0.88, 0.88])
-    for (const z of [-1.76, -0.74, 0.33, 1.15])
-      b.box(white, x, 1.64, z, 0.074, 0.67, 0.085)
-  b.rod(navy, [0, 2, 0], [0, 3, 0], 0.04)
-  b.box(red, 0, 2.74, -0.32, 0.04, 0.33, 0.66)
-  b.ring(red, 0, 1.21, -1.92, 0.33, 0.11, [0, 0, 0])
+  b.rod(navy, [0, 0.24, -2.93], [0, 2.43, -2.93], 0.04)
+  b.box(red, 0, 2.19, -3.37, 0.034, 0.48, 0.89)
   for (const side of [-1, 1]) {
     b.stroke(0x9ae9e6, 0.058, [
       [0, 0.12, 3.55],
@@ -446,7 +421,7 @@ function launchBoat(color: number) {
   return b.geometry()
 }
 
-export function traffic(scene: T.Scene, map: MapData) {
+export function traffic(scene: T.Scene, map: MapData, models: Miniatures) {
   const r = map.route,
     heading = Math.atan2(r.left[0], r.left[1])
   const floats: T.Mesh[] = [],
@@ -494,8 +469,12 @@ export function traffic(scene: T.Scene, map: MapData) {
   const master = ferry(),
     ridge = crest()
   const dive = submarine(scene, heading)
+  const swell = matte.clone()
+  swell.transparent = true
+  swell.opacity = 0.9
+  swell.depthWrite = false
   const pair = () =>
-    [new T.Mesh(ridge, matte), new T.Mesh(ridge, matte)].map((w) => {
+    [new T.Mesh(ridge, swell), new T.Mesh(ridge, swell)].map((w) => {
       scene.add(w)
       return w
     })
@@ -535,12 +514,49 @@ export function traffic(scene: T.Scene, map: MapData) {
   const trafficWaves = crossingTraffic().map((b) =>
     b.kind === 'ferry' ? pair() : null,
   )
-  const launches = [red, 0x2b7d8c, gold].map(launchBoat)
+  const churn = launchWake()
+  const craft: [string, number, number][] = [
+    ['yacht', 3.48, 0.75],
+    ['cruiser', 2.23, 0.45],
+    ['trawler', 3.91, 0.82],
+  ]
+  // Make the weathered fishing launch readable in the bridge shadow.
+  // Three bright fenders hang on each side at the waterline.
+  const floatsOnRail = new Sculpt()
+  for (const side of [-1, 1])
+    for (const z of [-1.52, -0.22, 1.14]) {
+      const x = side * (z > 0 ? 1.13 : 1.21)
+      floatsOnRail.rod(white, [x * 0.91, 0.92, z], [x, 0.42, z], 0.033)
+      floatsOnRail.ball(0xff6726, x, 0.46, z, 0.153, 0.225, 0.153, undefined, 8)
+      floatsOnRail.rod(white, [x, 0.44, z], [x, 0.5, z], 0.156, 0.156, 8)
+    }
+  const fenders = floatsOnRail.geometry()
+  let hull: T.MeshStandardMaterial | undefined
   const crossings = crossingTraffic().map((b, i) => {
-    const m =
-      b.kind === 'ferry' ? master.clone() : new T.Mesh(launches[i % 3], matte)
-    scene.add(m)
-    return m
+    if (b.kind === 'ferry') {
+      const vessel = master.clone()
+      scene.add(vessel)
+      return vessel
+    }
+    const wake = new T.Mesh(churn, matte)
+    const [id, h, draft] = craft[i % 3]
+    const vessel = models.piece(id, h, 7, 2.49)
+    vessel.rotation.y = -Math.PI / 2
+    vessel.position.y = -draft
+    vessel.castShadow = false
+    if (id === 'trawler') {
+      if (!hull) {
+        hull = vessel.material.clone()
+        hull.color.setRGB(1.82, 1.61, 1.38)
+        hull.emissiveMap = hull.map
+        hull.emissive.setRGB(0.38, 0.34, 0.25)
+      }
+      vessel.material = hull
+      wake.add(new T.Mesh(fenders, matte))
+    }
+    wake.add(vessel)
+    scene.add(wake)
+    return wake
   })
   const postcard = master.clone()
   postcard.rotation.y = -0.23

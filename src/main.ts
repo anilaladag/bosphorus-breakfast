@@ -12,6 +12,7 @@ import { createBot, runBot } from './sim/bots'
 import type { BotKind, SimOptions, SimInput, SimState } from './sim/types'
 import { angle, dt } from './config'
 import { loadMap } from './world/mapData'
+import { loadMiniatures } from './world/miniatures'
 import { createWorld } from './world'
 import { createView } from './view'
 import { createUI } from './ui'
@@ -58,9 +59,9 @@ async function launch() {
     : context.getParameter(context.RENDERER)
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(60, innerWidth / innerHeight, 0.052, 7500)
-  const map = await loadMap()
-  const world = await createWorld(scene, map, renderer)
-  const view = createView(scene, map, camera)
+  const [map, models] = await Promise.all([loadMap(), loadMiniatures()])
+  const world = await createWorld(scene, map, renderer, models)
+  const view = createView(scene, map, camera, models)
   const renderSet = studio(renderer)
   const audio = createSound()
   const cycle: Quality[] = ['high', 'balanced', 'smooth']

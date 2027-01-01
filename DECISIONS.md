@@ -35,3 +35,13 @@
 - The second course's long first bend met a ferry at 377 m. Reverse that crossing on this course, and use the current speed sign for boat orientation on every course. Test 12 successive delivery numbers on each vehicle.
 - Keep the palace gardens. Shift the European bank from a blanket of trees to mixed blocks of flats, bay windows, retaining walls, cypresses, terracotta and flat roofs. The six Voyager textures cost five credits each. Pack the four elevations in pairs so the new details fit within the mobile rendering budget. Total project spend is 420 credits. No new 3D meshes were needed.
 - The first review found repeated orange blocks and angular launch foam. Add cooler shaded façades, different roof silhouettes and broken foam trails. Frame the theft in the cover. Keep the touch targets full size and move the phone dock camera closer.
+
+## 2027-01-01 · More life on the quays
+
+- The player allocated the remaining 1,380 existing Voyager credits to the city and characters. Keep each job below 60 credits and use no paid top-up.
+- Preserve the young courier's eyes, smile and joint animation. Fit the new curls and hats around the head pad. Retain the twelve guest expressions and change their clothes and hands.
+- Put vendors, pets and passengers in groups around the jetties. A ginger cat watches the gull from its own stool. Decorative boats stay near the shore, away from the slalom. The simulation remains unchanged.
+- Share two packed textures, combine nearby static objects and reserve detailed wheels, lights and vehicles for the bridge camera.
+
+- On the first pass the 1920 × 1080 scene with four occupied café tables used 923,985 triangles. The bridge now uses one distant silhouette per vehicle and only the flyover uses detailed lamps and windows. The neighbouring tables share one indexed mesh with a draw range tied to deliveries.
+- The three moving boats share the existing collision envelope and a red stern flag. Amber fenders keep the darkest hull legible beneath the bridge. The two finish flags point out the landing after the last gate.

@@ -36,7 +36,7 @@ After checkpoint 1 the interfaces in SPEC section 18 are frozen. If you can run 
 
 ## Art direction
 
-Use the daylight miniature direction in DECISIONS.md. Keep the sky blue and the simit lying flat on their tray. The HUD gives the exact count. Keep shop and bench placement faithful to contemporary Istanbul. Sky, textures, lighting, cameras and models may change. Preserve the logo, the humor, the guests and their deadpan faces. Judge the hero first, then bring every other view into the same visual language. Preserve the real endpoints. Test each of the four gate and traffic layouts with both vehicles. Keep Ortaköy densely built and the palace gardens wooded. Publish only after the redesign clearly improves the four baseline frames.
+Use the daylight miniature direction in DECISIONS.md. Keep the sky blue and the simit lying flat on their tray. The HUD gives the exact count. Keep shop and bench placement faithful to contemporary Istanbul. Sky, textures, lighting, cameras and models may change. Preserve the logo, the humor, the guests and their deadpan faces. Keep both local miniature sets self-contained. Preserve the animated faces when fitting accessories. Judge the hero first, then bring every other view into the same visual language. Preserve the real endpoints. Test each of the four gate and traffic layouts with both vehicles. Keep Ortaköy densely built and the palace gardens wooded. Publish only after the redesign clearly improves the four baseline frames.
 
 ## Seeing the game
 - Use Playwright with Chromium, plus the app's built-in browser for hands-on play. If Chromium cannot start inside the sandbox, request to run it outside. This is approved.

@@ -51,3 +51,7 @@ The player then asked for a speedometer, more variety on repeat crossings and a 
 I compared ink, folded paper and clay concepts for the rider and the breakfast table. The clay miniature made the gull's theft and the deadpan guests easiest to read. I built articulated characters, a blue procedural sky, moving reflections, contact shading and ferry-ticket controls. I kept the HUD as the authoritative simit count. The tray shows a loose stack. A short red signal warns of an incoming gull.
 
 I tested wind, input timing and gull spacing with deterministic pilots, reviewed the same scenes on two screens and captured the trailer in 720 fixed frames per orientation. [Project choices](DECISIONS.md), [asset experiments](docs/VOYAGER-ASSETS.md), [rendering research](docs/RENDERING.md) and [review results](docs/CRITIQUE.md) record the details.
+
+## Waterfront and character pass
+
+The player asked us to use the remaining 1,380 existing Voyager credits to improve the surroundings and characters. [Model prompts and production notes](docs/VOYAGER-ASSETS.md) cover the individual jobs. The original 60-credit limit per job still applied.

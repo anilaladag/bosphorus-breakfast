@@ -1,33 +1,47 @@
-# Voyager jobs (only if connected)
+# Voyager production notes
 
-Approved budget: **at most 900 credits in total, at most 60 per job.** Check `account_status` first and `estimate_generation` before each job. Stop at the budget. If there is no plan or there are no credits, skip this file without asking.
+## Waterfront miniatures
 
-Work down the list. Start the first eight in checkpoint 0 and do not wait. Use the default 3D model unless `recommend_model` clearly names a better one for game assets.
+The new art pass uses 28 text-only Tripo H3.5 models. Its allowance was the remaining 1,380 existing credits, with a maximum of 60 per job. The earlier releases had used 420. The final ledger matched all 28 quotes. The 26 detailed jobs used 50 credits each and the two standard jobs used 40 each, totalling 1,380. The balance was zero after settlement. No personal photos or geographic references were submitted.
 
-Add this to every 3D prompt: *"Game-ready, real proportions, matte natural materials, clean silhouette, single object, no ground plane, no text, no logos."*
+The first thirteen models, the kiosk and the scooter share `quayside.glb`. Everything else shares `crossing.glb`. Each contains one 1024 × 1024 WebP atlas. The two complete files weigh 1,695,304 bytes together. Offline processing with glTF Transform, sharp and meshoptimizer reduces geometry, remaps UV coordinates with a two-pixel gutter and compresses the buffers. The hair mesh is cropped around the existing animated face. The node named `couple` came back as a single man with a phone and plays a passerby. Height and placement are set in the scene. These are illustrative designs for this game.
 
-| # | File in `public/models/` | Prompt | Size |
-|---|---|---|---|
-| 1 | `rider.glb` | Friendly adult surfer standing on an invisible board, barefoot, knees slightly bent, one arm out for balance and one hand raised to the head, rolled sand-colored trousers, loose white shirt, coral life vest, short dark hair, generic face | 1.75 m high |
-| 2 | `gull.glb` | Yellow-legged gull gliding with fully spread wings, cheeky expressive eyes, gray wings with black tips, yellow beak with a red spot | 1.3 m wide |
-| 3 | `mosque.glb` | Ornate 19th century Ottoman baroque waterfront mosque, pale stone, square hall with one large dome, two slim minarets, very tall arched windows in two tiers, low two-storey entrance wing, small stone quay | 45 m high with minarets |
-| 4 | `ferry.glb` | Classic white Istanbul commuter ferry, dark lower hull, two passenger decks with many windows, wheelhouse, open rear deck, one plain yellow funnel | 60 m long |
-| 5 | `yali.glb` | Traditional Ottoman wooden waterside mansion, deep red-ochre timber, white window frames, two floors with projecting bays, wide eaves, stone boathouse arch at water level | 26 m wide |
-| 6 | `foil.glb` | Electric hydrofoil surfboard, off-white rounded deck, slim mast and wing below | 1.7 m long |
-| 7 | `guest.glb` | Friendly person sitting upright at a table, hands on the table, simple clothes, big readable eyebrows, generic face | 1.3 m high |
-| 8 | `boat.glb` | Small painted wooden fishing rowboat with one seated fisherman holding a long rod | 5 m long |
-| 9 | `jetski.glb` | Turquoise and gray personal watercraft | 3.3 m long |
-| 10 | Music, `public/music/theme.mp3` | Playful instrumental in Hicaz mode, 9/8 rhythm, oud and clarinet, light hand percussion, sunny morning by the sea, 60 seconds, loopable, no vocals | 60 s |
+Every prompt used a 4,800 face target and this ending.
 
-**Before a model goes into the game**
-- Over 20,000 triangles (mosque, ferry, mansion: 45,000) → `remesh_3d` if the budget allows, otherwise simplify locally with `@gltf-transform/cli`.
-- Textures at most 1024 px, WebP, meshopt compression, file under 2 MB each.
-- Correct size, origin at the base center, facing +z, standing on or floating at the right height.
-- The gull needs moving wings: split the mesh at the shoulders or keep the code-built gull. A stiff gull is worse than a simple moving one.
-- The rider may stay a single pose with leaning and springs. Keep the code-built rider if the model looks stiff from behind.
-- Simit are always drawn by code because their number changes.
+> Original hand crafted clay miniature from a sunny Istanbul stop motion comedy, rounded sculpted edges, tactile matte painted surfaces, vivid warm colors, clean silhouette and charming proportions. One isolated object, no base, no ground plane, no scenery, no shadows, no labels, no numbers, no text or logos.
 
-## Waterfront production assets
+| Node | Credits | Subject |
+| --- | ---: | --- |
+| simitcart | 50 | Classic Istanbul red wooden street simit cart on two black spoked wheels, brass trim, glass display case full of golden sesame bread rings, red and ivory striped scalloped canopy roof with tiny finials. No people, no lettering. |
+| fisher | 50 | Old Turkish fisherman in navy sailor cap, striped cream jersey, mustard waterproof bib overalls, grey mustache and boots, holding a small blue bucket full of silver fish at his side. Standing full body, gentle bored expression, chunky expressive face. |
+| teaman | 50 | Young Turkish tea seller in white rolled shirt, burgundy waistcoat, black pants, thick curled moustache, short black hair, standing proudly offering a small brass tray of Turkish tulip tea glasses at waist level. Full body. |
+| ginger | 50 | Round orange marmalade Istanbul street cat, sitting on its haunches looking up hungrily, stripe markings, round amber eyes, creamy bib, tail wrapped around paws, proud chubby cheeks. |
+| calico | 50 | Plump Istanbul calico cat with white black and ginger patches, loafing on all fours, forepaws tucked beneath its chest, tail curled, grumpy little face and round green eyes. |
+| flowers | 50 | A terracotta flower pot overflowing with scarlet red pink geranium blooms and round dark green leaves. Generous clusters of petals, loose stems spilling over the rim, one pot. |
+| corn | 50 | Turkish street vendor's traditional corn pushcart, vintage forest green painted metal with brass trim, two wheels, yellow and white scalloped canopy, stacks of yellow corn on the cob, bright green husks. No people. |
+| tourist | 50 | Full body figure of a female Istanbul tourist in a flowing deep teal summer dress, woven crossbody bag and cream wide brim straw hat, brown bobbed hair, looking through a small black camera held up in both hands, taking a picture, standing. |
+| local | 50 | Full body figure of an Istanbul grandmother in a lavender patterned headscarf, long royal blue buttoned coat, holding a market basket with leafy green onions, round glasses, standing with a knowing smile. |
+| baker | 50 | Full body figure of a sturdy Turkish baker standing hands on hips with round belly, short dark curls, thick black moustache, striped navy apron with flour dust over white shirt, warm olive complexion. Cheeky raised eyebrow. |
+| couple | 50 | Full body figure of a tall lanky young Istanbul man in a mint green overshirt, white tee and navy chinos and white sneakers, sunglasses and wavy brown hair. Standing holding a phone, an amused half grin. |
+| busker | 50 | Full body figure of a woman street musician in a saffron summer dress and white trainers playing a small wooden violin under her chin, curly dark hair in a bun. Standing. |
+| flowerlady | 50 | Full body figure of a Turkish flower seller in a deep pink patterned head scarf, dark green skirt and cream blouse hugging a generous bouquet of red and pink flowers. Smiling, standing. |
+| curls | 50 | Stylized hair piece ONLY for a young male puppet, dark chocolate black wavy hair, voluminous side-swept quiff sculpted of thick flowing locks with a few playful curls over the forehead, short taper at sides and back. Hair cap for a doll. Hollow underside. no head, no face, no neck. |
+| yacht | 50 | Sleek white luxury motor yacht, elegant flybridge, two levels, long sharp bow, wraparound dark blue curved windows, wooden aft swim deck and railings. Entire boat, no water. |
+| trawler | 50 | A Turkish fishing trawler seen in full, teal painted plank hull, red waterline, white cabin aft with small radar mast, orange round buoy fenders and coiled fishing nets, no water. |
+| kayik | 50 | A traditional Istanbul wooden rowing boat with weathered painted turquoise hull, golden varnished gunwales, four wooden benches, a pair of oars laid inside, coiled rope in the bow. Empty, no water. |
+| cruiser | 50 | Classic 1960s mahogany speedboat with a cream leather cockpit and a low curved windshield, varnished wood striped deck, chrome trim, red and white enamel detailing. Empty, no water. |
+| kiosk | 50 | Freestanding 19th century Istanbul waterfront ferry ticket booth in cream painted wood with dark teal trim, large ticket window, ornate carved brackets, wide overhanging hipped dark emerald roof and brass finial. No signs. |
+| yalibeyaz | 50 | A single beautiful 19th century Ottoman Bosphorus waterside mansion, wide symmetrical white painted clapboard, three storeys, elaborate projecting centre bay and two wings, tall rows of sash windows, pale turquoise shutters, low red tile hip roofs and wide carved eaves. No land or water. |
+| yalipink | 50 | One rose pink painted wooden Ottoman mansion on the Istanbul waterfront, two storeys, highly detailed white carved decorative trim, two projecting bays, dark sash windows, terracotta tile roofs, low stone base, pale green shutters. No land or water. |
+| beret | 50 | A navy woolen Greek fisherman's cap with short black visor, gold rope braid across the front band, a pair of brass buttons, flat slouchy top. Just the cap no head or stand. |
+| hat | 50 | Natural straw summer sunhat with a handsome dark navy ribbon around the brim, woven straw detail, small red and ivory striped feather on left, round crown, brim curling slightly upwards. Just the hat, no head or stand. |
+| tea | 50 | Traditional Turkish stacked double teapot with engraved warm hammered copper and brass pattern. A small lidded kettle fitted snugly atop a larger one, matching long curved spouts and large black handles. Single object. |
+| breakfast | 50 | A beautiful oval cobalt blue and white hand-painted Turkish porcelain platter heaped with sliced red tomatoes, cucumber discs, cubed feta cheese, black olives, parsley. No bread. Food arranged neatly on one low wide plate. |
+| moped | 50 | Vintage pale turquoise city scooter parked upright on kickstand, round headlight and brown leather seat with a wicker delivery crate on rear rack. No rider, no branding. |
+| taxi | 40 | Modern Istanbul golden yellow four door taxi sedan, black window trim, dark glass, small roof taxi lamp with no lettering. Complete car on four wheels. No brand. |
+| bus | 40 | Contemporary Istanbul city transit bus, yellow lower body, long band of black windows, white roof, twin glass passenger doors, one rigid bus. No lettering. |
+
+## Coast textures
 
 Six text-only jobs used Voyager GPT Image 2.6 Sunburst at 1024 × 1024. Each settled at 5 credits. No location photographs were input. Two paired WebP atlases supply the four wall elevations on existing meshes. The other two WebPs supply tiled roofs and the stone wall at the waterline. Together these files occupy 518,604 bytes.
 

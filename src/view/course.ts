@@ -76,6 +76,28 @@ export function slalom(scene: T.Scene, map: MapData) {
     scene.add(post, medal)
     return { post, medal }
   })
+  // Anchor the two checkered flags to the arrival circle.
+  const checkers = new Sculpt()
+  for (const sign of [-1, 1]) {
+    const x = sign * 15
+    checkers.rod(gold, [x, 0.1, 0], [x, 1.74, 0], 1.45, 0.76)
+    checkers.rod(ink, [x, 1.66, 0], [x, 9.63, 0], 0.19)
+    checkers.box(0xc43225, x - sign * 2.27, 7.83, 0, 5.19, 3.86, 0.16)
+    for (let a = 0; a < 6; a++)
+      for (let b = 0; b < 4; b++)
+        checkers.box(
+          (a + b) % 2 ? ink : cream,
+          x - sign * (a + 0.73) * 0.7,
+          6.78 + 0.7 * b,
+          0,
+          0.7,
+          0.7,
+          0.24,
+        )
+  }
+  const landing = checkers.mesh(scene, false, flat)
+  landing.position.set(map.route.finish[0], 0, map.route.finish[1])
+  landing.rotation.y = 0.85
   // Three floating arrows pick up the line out of a gate before the rider
   // has to steer. The next medal stays hidden until that gate is active.
   const arrows = new Sculpt()
@@ -122,6 +144,7 @@ export function slalom(scene: T.Scene, map: MapData) {
     const active =
       (f.phase === 'ride' || f.phase === 'pause' || f.phase === 'countdown') &&
       (f.hud || !f.scene)
+    landing.visible = active && s.along > map.route.leg1 - 47
     if (snap) burst = -1
     for (let i = 0; i < stations.length; i++) {
       const { post, medal } = stations[i]

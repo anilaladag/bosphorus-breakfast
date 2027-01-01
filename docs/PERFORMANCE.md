@@ -4,15 +4,15 @@ Tested with Chromium on ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecifie
 
 | Mode | Scene | Calls | Triangles | MiB | FPS | p90 ms |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| high 1920×1080 | hero | 133 | 695721 | 163 | 60.0 | 16.7 |
-| high 1920×1080 | bridge | 122 | 678985 | 163 | 60.0 | 16.7 |
-| high 1920×1080 | turn | 217 | 817333 | 163 | 60.0 | 16.7 |
-| high 1920×1080 | table12 | 236 | 835087 | 163 | 60.0 | 16.7 |
-| smooth 844×390 | hero | 122 | 633531 | 40 | 60.0 | 16.7 |
-| smooth 844×390 | bridge | 110 | 609199 | 40 | 60.0 | 16.7 |
-| smooth 844×390 | turn | 189 | 686397 | 40 | 60.0 | 16.7 |
-| smooth 844×390 | table12 | 219 | 690505 | 40 | 60.0 | 16.7 |
+| high 1920×1080 | hero | 136 | 657555 | 179 | 60.0 | 16.7 |
+| high 1920×1080 | bridge | 127 | 643077 | 179 | 59.7 | 16.7 |
+| high 1920×1080 | turn | 224 | 810021 | 179 | 60.0 | 16.7 |
+| high 1920×1080 | table12 | 241 | 831761 | 179 | 59.3 | 16.7 |
+| smooth 844×390 | hero | 126 | 596297 | 55 | 60.0 | 16.7 |
+| smooth 844×390 | bridge | 114 | 571965 | 55 | 60.0 | 16.7 |
+| smooth 844×390 | turn | 194 | 646865 | 55 | 60.0 | 16.7 |
+| smooth 844×390 | table12 | 222 | 655685 | 55 | 60.0 | 16.7 |
 
-With 35 ms latency and a 20 Mbit/s limit the high-quality title was ready in 1,169 ms. Music loads separately on interaction. Run `node scripts/measure.mjs` against the preview server to reproduce.
+With 35 ms latency and a 20 Mbit/s limit the high-quality title was ready in 2,852 ms. Music loads separately on interaction. The full build is 4,938,762 bytes. Run `node scripts/measure.mjs` against the preview server to reproduce.
 
-The additional café tables appear with saved deliveries. With all four occupied tables visible the 1920 × 1080 result view used 244 calls, 870,863 triangles and about 163 MiB. Run `node scripts/check-tables.mjs` against the preview server to check the first and fourth delivery at five sizes.
+The additional café tables appear with saved deliveries. With all four occupied tables visible the 1920 × 1080 result view used 243 calls, 867,537 triangles and about 179 MiB. Run `node scripts/check-tables.mjs` against the preview server to check the first and fourth delivery at five sizes.

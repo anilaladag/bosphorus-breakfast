@@ -1,3 +1,4 @@
+import type { Miniatures } from './miniatures'
 import { leaves } from './foliage'
 import * as T from 'three'
 import type { MapData } from './mapData'
@@ -322,7 +323,12 @@ function hipRoof() {
   return geo
 }
 
-export function terrain(scene: T.Scene, map: MapData, tex: Surfaces) {
+export function terrain(
+  scene: T.Scene,
+  map: MapData,
+  tex: Surfaces,
+  models: Miniatures,
+) {
   const edges = coastline(map)
   coast(scene, map, tex, edges)
   const sample = landscape(scene, map, tex, edges)
@@ -361,6 +367,26 @@ export function terrain(scene: T.Scene, map: MapData, tex: Surfaces) {
     for (const [x, z] of polygon) register(x, z, 10)
   register(...(map.places.yali as [number, number]), 17)
   register(...(map.places.breakfastTable as [number, number]), 12)
+  // Align the long fronts with the local tangent of the shoreline.
+  // Reserve their plots before filling the hill, including space for eaves.
+  const plots: [number, number, number, number, number, number, string][] = [
+    [-1373, -327, -0.51, 10.5, 14, 23, 'yalipink'],
+    [-1305, -396, -1.01, 14.2, 14, 30, 'yalibeyaz'],
+    [-1095, -501, -1.43, 11.2, 14, 26, 'yalipink'],
+    [-169, 144, 1.63, 14.9, 15, 30, 'yalibeyaz'],
+  ]
+  const shoreline = models.batch()
+  for (const [x, z, yaw, h, w, d, id] of plots) {
+    const y = Math.max(1.24, sample(x, z))
+    register(x, z, d * 0.55)
+    a.box(0xb2a18e, x, y * 0.5 - 0.25, z, w + 0.5, y + 0.5, d + 0.5, yaw)
+    shoreline.add(id, x, y - 0.04, z, yaw, h, w, d)
+  }
+  shoreline.add('yacht', -1320, -1.79, -362, 0.56, 7.2, 22, 6.68)
+  shoreline.add('trawler', -1068, -1.08, -487, 0.18, 6.52, 12.63, 4.7)
+  shoreline.add('cruiser', -1363, -0.55, -317, 1.06, 1.81, 7.1, 2.48)
+  shoreline.add('yacht', -173, -1.33, 124, 3.08, 6.67, 19.4, 6.12)
+  shoreline.finish(scene, 'Waterfront villas and boats')
   function add(
     houses: Builder,
     x: number,
@@ -382,6 +408,13 @@ export function terrain(scene: T.Scene, map: MapData, tex: Surfaces) {
       ? 0xfff9ea
       : palettes[Math.floor(rnd() * palettes.length)]
     const depth = Math.hypot(w, d) * 0.47
+    if (
+      houses === a &&
+      plots.some(
+        ([px, pz, , , , d]) => Math.hypot(px - x, pz - z) < d * 0.49 + depth,
+      )
+    )
+      return
     const bottom = Math.max(
       -0.3,
       Math.min(

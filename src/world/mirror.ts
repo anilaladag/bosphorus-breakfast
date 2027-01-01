@@ -16,7 +16,7 @@ export function mirror(scene: T.Scene, renderer: T.WebGLRenderer) {
       scene.traverse((o) => {
         if (
           o instanceof T.Light ||
-          /^(Ortaköy Mosque|Beylerbeyi yalı|Bosphorus crossing|Istanbul façades|Waterfront gardens|Stone coping|Quay|Ferry hull)/.test(
+          /^(Ortaköy Mosque|Beylerbeyi yalı|Bosphorus crossing|Istanbul façades|Waterfront gardens|Waterfront villas|Stone coping|Quay|Moored|Ferry hull)/.test(
             o.name,
           )
         )

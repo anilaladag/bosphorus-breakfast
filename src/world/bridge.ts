@@ -1,8 +1,9 @@
+import type { Miniatures } from '../world/miniatures'
 import * as T from 'three'
 import { Builder, block, lit, random } from './build'
 import type { MapData } from './mapData'
 
-export function bridge(scene: T.Scene, map: MapData) {
+export function bridge(scene: T.Scene, map: MapData, models: Miniatures) {
   const b = map.bridge
   const [x, z] = b.deckStart,
     [u, v] = b.deckEnd
@@ -151,6 +152,8 @@ export function bridge(scene: T.Scene, map: MapData) {
   ]
   const wheel = new T.CylinderGeometry(0.5, 0.5, 1, 8)
   const details = new Builder('Side windows and wheel arches')
+  const foreground = models.batch()
+  const ordinary = new Builder('Traffic seen from the water')
   const next = Array.from({ length: 6 }, () => 3 + rnd() * 6)
   for (let i = 0; i < 1350; i++) {
     const lane = i % 6,
@@ -166,9 +169,28 @@ export function bridge(scene: T.Scene, map: MapData) {
     if (next[lane] > span) continue
     const color = bus ? 0xffbe21 : palette[Math.floor(rnd() * palette.length)]
     const y = deckAt(z) + 1.68
-    traffic.push(x, y, z, side === 1 ? 0 : Math.PI)
-    traffic.box(color, 0, h * 0.29, 0, width, h * 0.58, length)
-    traffic.box(
+    // The opening camera passes the middle lanes at deck height. Keep
+    // their original silhouettes for the distant views from the water.
+    const showcase = z > 687 && z < 860 && (bus || (!van && color === 0xf8ac2b))
+    ordinary.box(color, x, y + 0.47 * h, z, width, 0.94 * h, length)
+    // The front of the taxi points along Z, the bus along X.
+    if (showcase) {
+      foreground.add(
+        bus ? 'bus' : 'taxi',
+        x,
+        y,
+        z,
+        bus ? (-side * Math.PI) / 2 : side === 1 ? 0 : Math.PI,
+        bus ? h : 1.69,
+        bus ? length : width,
+        bus ? width : length,
+      )
+      continue
+    }
+    const row = traffic
+    row.push(x, y, z, side === 1 ? 0 : Math.PI)
+    row.box(color, 0, h * 0.29, 0, width, h * 0.58, length)
+    row.box(
       glass,
       0,
       h * 0.73,
@@ -177,7 +199,7 @@ export function bridge(scene: T.Scene, map: MapData) {
       h * 0.42,
       bus ? length * 0.99 : length * 0.68,
     )
-    traffic.box(
+    row.box(
       color,
       0,
       h * 0.965,
@@ -186,8 +208,11 @@ export function bridge(scene: T.Scene, map: MapData) {
       h * 0.1,
       bus ? length : length * 0.59,
     )
+    row.pop()
+    if (Math.abs(z - span * 0.4) >= 380) continue
+    details.push(x, y, z, side === 1 ? 0 : Math.PI)
     for (const s of [-1, 1]) {
-      traffic.box(
+      details.box(
         0xff2a11,
         s * width * 0.36,
         h * 0.38,
@@ -199,7 +224,7 @@ export function bridge(scene: T.Scene, map: MapData) {
         lit,
       )
       if (bus || van)
-        traffic.box(
+        details.box(
           0xffebad,
           s * width * 0.36,
           h * 0.38,
@@ -211,57 +236,57 @@ export function bridge(scene: T.Scene, map: MapData) {
           lit,
         )
     }
-    if (Math.abs(z - span * 0.4) < 380) {
-      details.push(x, y, z, side === 1 ? 0 : Math.PI)
-      for (const sign of [-1, 1]) {
-        details.box(
-          0xe5e4d6,
+    for (const sign of [-1, 1]) {
+      details.box(
+        0xe5e4d6,
+        0,
+        0.27,
+        sign * length * 0.5,
+        width * 0.95,
+        0.145,
+        0.15,
+      )
+      details.box(0xded4a9, 0, 0.58, sign * length * 0.503, 0.62, 0.144, 0.09)
+      for (const k of [-1, 1]) {
+        details.piece(
+          wheel,
+          0x213039,
+          sign * width * 0.48,
+          0.199,
+          k * length * 0.31,
+          0.714,
+          0.183,
+          0.714,
           0,
-          0.27,
-          sign * length * 0.5,
-          width * 0.95,
-          0.145,
-          0.15,
+          0,
+          Math.PI / 2,
         )
-        details.box(0xded4a9, 0, 0.58, sign * length * 0.503, 0.62, 0.144, 0.09)
-        for (const k of [-1, 1]) {
-          details.piece(
-            wheel,
-            0x213039,
-            sign * width * 0.48,
-            0.199,
-            k * length * 0.31,
-            0.714,
-            0.183,
-            0.714,
-            0,
-            0,
-            Math.PI / 2,
-          )
-        }
-        for (let j = 0; j < (bus ? 7 : 2); j++)
-          details.box(
-            color,
-            sign * width * 0.467,
-            h * 0.752,
-            (j - (bus ? 3 : 0.5)) * (bus ? 1.47 : length * 0.29),
-            0.094,
-            h * 0.354,
-            0.125,
-          )
       }
-      if (!bus && !van && color === 0xf8ac2b)
-        details.box(0xffdc4a, 0, h * 1.09, 0.26, 0.72, 0.196, 0.31, 0, lit)
-      details.pop()
+      for (let j = 0; j < (bus ? 7 : 2); j++)
+        details.box(
+          color,
+          sign * width * 0.467,
+          h * 0.752,
+          (j - (bus ? 3 : 0.5)) * (bus ? 1.47 : length * 0.29),
+          0.094,
+          h * 0.354,
+          0.125,
+        )
     }
-    traffic.pop()
+    if (!bus && !van && color === 0xf8ac2b)
+      details.box(0xffdc4a, 0, h * 1.09, 0.26, 0.72, 0.196, 0.31, 0, lit)
+    details.pop()
   }
   const cars = new T.Group()
   group.add(cars)
-  const [bodies] = traffic.finish(cars)
   const close = new T.Group()
   cars.add(close)
+  const [bodies] = traffic.finish(close)
   details.finish(close)
+  foreground.finish(close, 'Rush hour')
+  const far = new T.Group()
+  ordinary.finish(far)
+  cars.add(far)
   // A chamfered silhouette for the close-up. Distant traffic uses the box batch.
   const outline = new T.Shape()
   outline.moveTo(-0.47, -0.5)
@@ -284,9 +309,10 @@ export function bridge(scene: T.Scene, map: MapData) {
     .center()
     .rotateY(Math.PI / 2)
   toy.computeVertexNormals()
+  bodies.geometry = toy
   return (t: number, high: boolean) => {
-    bodies.geometry = high ? toy : block
     close.visible = high
+    far.visible = !high
     cars.position.z = 1.08 * Math.sin(t * 0.42)
   }
 }
