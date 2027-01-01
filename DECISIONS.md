@@ -51,3 +51,9 @@
 - A full high-DPI ride showed slow frames well past the old two-second check. Sample every two seconds and require sustained slow frames across both halves. Honour deliberate quality changes and stop redrawing the paused 3D scene.
 - Limit render pixels by quality and draw the sky after opaque geometry at far depth. Skip invisible distant reflections, reuse a rotation in the lens shader and scale the sample count with quality. Leave the UI at native resolution.
 - Index shoreline edges in 64-metre rows. Check against the original polygon test at vertices, just to either side and across the map. Keep the simulation step, timing, collision equations and route data unchanged.
+
+## 2027-01-01 · Ride instruments
+
+- Enlarge speed, score and navigation while leaving the central water clear. Group the tea clock and money above the dial, and anchor breakfast messages below the score so a long streak cannot push text over another control.
+- Use the existing wake bonus to turn the speed dial gold. The arc and needle both follow rounded water speed on a shared 0–90 km/h scale. Show the streak on a separate ticket and briefly highlight a successful gate. Suppress motion when reduced motion is enabled.
+- Keep the effects in the HTML overlay. Only update the arc and needle when the displayed number changes. No change to physics or the WebGL scene.

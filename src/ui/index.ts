@@ -89,19 +89,38 @@ function routeName(f: Frame, run: number) {
 }
 function hud(f: Frame) {
   const t = words(f.save.lang)
-  return `<div class="cargo" role="img">${('<span>' + ring + '</span>').repeat(12)}</div>
-    <div class="points"><div class="route-name">${routeName(f, f.s.options.runNumber)}</div><strong></strong><small></small></div>
-    <div class="gate-flash" role="status"></div>
+  return `<div class="manifest">
+      <div class="cargo" role="img">${('<span>' + ring + '</span>').repeat(12)}</div>
+      <div class="points">
+        <div class="route-name">${routeName(f, f.s.options.runNumber)}</div><em></em>
+        <strong></strong><small></small>
+      </div>
+      <div class="message" role="status" hidden>${tea}<span></span></div>
+    </div>
     <div class="foil-height${f.scene === 'gulls' ? ' side-view' : ''}" role="meter" aria-label="${t('lift.height')}" aria-valuemin="0" aria-valuemax="100">
       <b></b><i></i><strong></strong>${icon('foam')}
     </div>
-    <div class="compass">${icon('arrow')}<span></span></div>
-    <div class="clock">${tea}<span aria-label="${t('hud.time')}" class="seconds"></span>
-      <span aria-label="${t('hud.money')}" class="money">₺${f.save.money}</span>
-    <div class="speed" aria-label="${t('hud.speed')}"><svg viewBox="0 0 32 22" aria-hidden="true"><path d="M3 19a13 13 0 1 1 26 0" fill="none" stroke="currentColor" stroke-width="4"/><path d="M16 20V7" stroke="#ffbe24" stroke-linecap="round" stroke-width="3"/><circle cx="16" cy="19" r="3" fill="#ffbe24"/></svg><b></b>${t('hud.unit')}</div></div>
+    <div class="compass">${icon('arrow')}<span></span>
+      <div class="gate-flash" role="status"></div>
+    </div>
+    <div class="instruments">
+      <div class="clock">${tea}<span aria-label="${t('hud.time')}" class="seconds"></span>
+        <span aria-label="${t('hud.money')}" class="money">₺${f.save.money}</span>
+      </div>
+      ${f.touch ? button('pause', t('hud.pause'), icon('pause'), 'pause-button') : ''}
+      <div class="speed" aria-label="${t('hud.speed')}">
+        <svg viewBox="0 0 48 32" aria-hidden="true" fill="none" stroke-linecap="round">
+          <path d="M4 26a20 20 0 0 1 40 0" stroke="#6687ac" stroke-width="6"/>
+          <path class="sweep" d="M4 26a20 20 0 0 1 40 0" stroke="currentColor" stroke-width="6" pathLength="90" stroke-dasharray="90"/>
+          <path d="M10 26h2m2-10 1.5 1.5M24 12v2m10 2-1.5 1.5M38 26h-2" stroke="#fff" stroke-width="2"/>
+          <path class="needle" d="M24 26V9" stroke="#ffb33c" stroke-width="4"/>
+          <circle cx="24" cy="26" r="4" fill="#fff"/>
+        </svg>
+        <b></b>${t('hud.unit')}
+      </div>
+    </div>
     <div class="hint" role="status"></div>
-    <div class="message" role="status" hidden>${tea}<span></span></div>
-    ${f.touch ? button('shoo', t('hud.shoo'), icon('hand'), 'shoo') + button('pause', t('hud.pause'), icon('pause'), 'pause-button') : '<div class="shoo key">' + icon('hand') + '<kbd>E</kbd></div>'}`
+    ${f.touch ? button('shoo', t('hud.shoo'), icon('hand'), 'shoo') : '<div class="shoo key">' + icon('hand') + '<kbd>E</kbd></div>'}`
 }
 function result(f: Frame) {
   const t = words(f.save.lang)
@@ -219,9 +238,13 @@ export function createUI(
     lastLine = ''
   let speed = -1,
     speedText: HTMLElement,
+    dial: HTMLElement,
+    boosting = false,
+    sweep: SVGPathElement,
     needle: SVGPathElement
   let gateIndex = -1,
     points: HTMLElement,
+    gates: HTMLElement,
     chain: HTMLElement,
     flash: HTMLElement,
     flashUntil = 0
@@ -383,9 +406,13 @@ export function createUI(
         gateIndex = -1
         speed = -1
         speedText = query('.speed b')
-        needle = root.querySelector<SVGPathElement>('.speed path:nth-child(2)')!
+        dial = query('.speed')
+        boosting = false
+        sweep = dial.querySelector<SVGPathElement>('.sweep')!
+        needle = dial.querySelector<SVGPathElement>('.needle')!
         points = query('.points strong')
-        chain = query('.points small')
+        gates = query('.points small')
+        chain = query('.points em')
         flash = query('.gate-flash')
         compass = query('.compass span')
         pointer = query('.compass svg')
@@ -447,10 +474,15 @@ export function createUI(
     if (speed !== kmh) {
       speed = kmh
       speedText.textContent = String(kmh)
+      sweep.setAttribute('stroke-dashoffset', String(90 - Math.min(kmh, 90)))
       needle.setAttribute(
         'transform',
-        'rotate(' + (Math.min(kmh, 90) * 2 - 90) + ' 16 19)',
+        'rotate(' + (Math.min(kmh, 90) * 2 - 90) + ' 24 26)',
       )
+    }
+    if (boosting !== (s.boost > 0)) {
+      boosting = s.boost > 0
+      dial.classList.toggle('boost', boosting)
     }
     const ready = Math.floor(100 * (1 - s.shooCooldown / shooDelay))
     if (shooProgress !== ready) {
@@ -492,9 +524,8 @@ export function createUI(
       gateIndex = s.nextGate
       metres = -1
       points.textContent = t('slalom.points', { n: s.points })
-      chain.textContent =
-        t('slalom.gates', { n: s.gatesHit }) +
-        (s.chain > 1 ? ' · ' + t('slalom.streak', { n: s.chain }) : '')
+      gates.textContent = t('slalom.gates', { n: s.gatesHit })
+      chain.textContent = s.chain > 1 ? t('slalom.streak', { n: s.chain }) : ''
       compass.parentElement!.classList.toggle('aim', !!gate)
       query('.foil-height').classList.toggle('final-turn', !gate)
       const hit = f.events.find(
@@ -505,6 +536,15 @@ export function createUI(
           hit.type === 'gate' ? '+' + hit.points : t('slalom.miss')
         flash.classList.toggle('miss', hit.type === 'missGate')
         flashUntil = f.time + 1.05
+        if (hit.type === 'gate' && !save.reducedMotion)
+          points.animate(
+            [
+              { scale: 1 },
+              { scale: 1.1, color: '#ffdc6c', offset: 0.32 },
+              { scale: 1 },
+            ],
+            { duration: 360, easing: 'ease-out' },
+          )
         if (!save.reducedMotion)
           flash.animate(
             [

@@ -338,3 +338,46 @@ test('breakfast messages stay out of the way and guests take turns', async ({
   await expect(note).toBeHidden()
   await verify()
 })
+
+test('ride instruments remain legible on narrow screens and at full speed', async ({
+  browser,
+  baseURL,
+}) => {
+  for (const touch of [true, false]) {
+    const page = await browser.newPage({ baseURL, hasTouch: touch })
+    await page.goto('./?scene=hero&lang=tr')
+    await page.waitForFunction(() => window.__READY__)
+    const sizes = touch ? [[320, 568], [568, 320], [844, 390]] : [[1440, 900]]
+    for (const [width, height] of sizes) {
+      await page.setViewportSize({ width, height })
+      const hud = await page.evaluate(async () => {
+        await document.fonts.ready
+        const size = (selector: string) =>
+          parseFloat(getComputedStyle(document.querySelector(selector)!).fontSize)
+        const boxes = [
+          '.cargo', '.points', '.speed', '.clock', '.compass', '.shoo', '.pause-button',
+        ]
+          .map((s) => document.querySelector(s)?.getBoundingClientRect())
+          .filter((r): r is DOMRect => !!r?.width)
+        return {
+          speed: size('.speed b'),
+          score: size('.points strong'),
+          fits: boxes.every((a, i) =>
+            a.left >= 0 && a.right <= innerWidth &&
+            a.top >= 0 && a.bottom <= innerHeight &&
+            boxes.slice(i + 1).every((b) =>
+              a.left >= b.right || b.left >= a.right ||
+              a.top >= b.bottom || b.top >= a.bottom,
+            ),
+          ),
+        }
+      })
+      expect(hud.speed).toBeGreaterThanOrEqual(touch ? 24 : 34)
+      expect(hud.score).toBeGreaterThanOrEqual(16)
+      expect(hud.fits, `${width} × ${height}`).toBe(true)
+      await expect(page.locator('.speed')).toContainText('65km/sa')
+      await expect(page.locator('.sweep')).toHaveAttribute('stroke-dashoffset', '25')
+    }
+    await page.close()
+  }
+})

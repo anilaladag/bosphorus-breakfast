@@ -239,8 +239,8 @@ Everything is made with Web Audio at run time. One master limiter. No downloads.
 
 **HUD** (nothing else during the ride):
 - Top left: 12 small simit rings. Lost ones become outlines. The last 3 pulse once.
-- Top right: a tea glass whose steam and color fade from 0 to 140 s, with the time below. Under it the money.
-- The arrow shows the next gate and its distance. After the last gate it points to the pier. Display the course, points, gates hit and the streak under the simit count. Show speed through the water below the clock, rounded to the nearest km/h. Show the next course or retry at breakfast. Show the final score and personal record at the table.
+- Top right: a tea glass whose steam and color fade from 0 to 140 s, with the time and money beside it.
+- The arrow shows the next gate and its distance. After the last gate it points to the pier. Display the course, points, gates hit and the streak under the simit count. Show speed through the water below the clock, rounded to the nearest km/h. The dial turns gold during a wake boost. The score pulses on a gate hit, with a separate streak badge from the second consecutive hit. Keep the color changes without the pulses in reduced motion. Show the next course or retry at breakfast. Show the final score and personal record at the table.
 - A vertical foil gauge tracks lift and highlights the safe height for the current hazard. Show rising, falling, release and safe cues with icons and localized text. Three small gold chevrons beyond a gate indicate the next turn.
 - Touch uses the hand and pause buttons. On desktop show the hand with E during a dive, when a bird is perched or while the gesture is recharging.
 

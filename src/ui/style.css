@@ -279,20 +279,32 @@ body #boot {
 #game-ui .rotate {
   display: none;
 }
-#game-ui .cargo,
-#game-ui .clock,
-#game-ui .compass,
-#game-ui .pause-button {
+/* Let the two instrument stacks grow with the score and the translated copy. */
+#game-ui .manifest,
+#game-ui .instruments,
+#game-ui .compass {
   position: absolute;
   top: var(--pad);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(6px, 1vmin, 11px);
+  font-weight: 800;
+  font-size: clamp(14px, 2.1vmin, 24px);
+}
+#game-ui .manifest {
+  left: var(--pad);
+  align-items: flex-start;
+}
+#game-ui .instruments {
+  right: var(--pad);
+  align-items: flex-end;
 }
 #game-ui .cargo {
   display: grid;
   grid-template-columns: repeat(12, 1em);
   gap: 0.11em;
-  left: var(--pad);
   align-items: center;
-  font-size: clamp(18px, 2.15vw, 40px);
+  font-size: clamp(15px, 2.3vw, 43px);
   filter: drop-shadow(0 1px 1px #0a1d45c0);
 }
 #game-ui .cargo span {
@@ -313,25 +325,25 @@ body #boot {
 #game-ui .lost .simit {
   visibility: hidden;
 }
-#game-ui .clock,
-#game-ui .compass {
-  font-weight: 800;
-  text-shadow: var(--stroke);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.2em;
-  font-size: clamp(17px, 2.7vmin, 36px);
-}
 #game-ui .clock {
-  right: var(--pad);
-  top: calc(var(--pad) - 0.4em);
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  justify-items: end;
+  column-gap: 0.22em;
+  line-height: 1;
+  text-shadow: var(--stroke);
+}
+#game-ui .seconds {
+  font-size: 1.43em;
 }
 #game-ui .tea {
   width: 2.2em;
   display: block;
 }
 #game-ui .clock .tea {
+  grid-row: span 2;
+  width: 2.12em;
   filter: drop-shadow(0 2px 3px #0a1d4555);
 }
 #game-ui .tea .steam {
@@ -347,11 +359,14 @@ body #boot {
 #game-ui .compass {
   left: 50%;
   transform: translateX(-50%);
-  font-size: clamp(15px, 2.3vmin, 28px);
+  align-items: center;
+  gap: 0.12em;
+  font-size: clamp(17px, 2.8vmin, 33px);
+  white-space: nowrap;
 }
 #game-ui .compass .icon {
-  width: 1.7em;
-  height: 1.7em;
+  width: 1.85em;
+  height: 1.85em;
   filter: drop-shadow(0 2px 1px var(--ink)) drop-shadow(0 0 2px var(--ink));
 }
 #game-ui .compass.missed .icon {
@@ -364,8 +379,14 @@ body #boot {
   }
 }
 #game-ui .pause-button {
-  right: calc(var(--pad) + 4.5em);
-  top: calc(var(--pad) - 4px);
+  position: absolute;
+  right: calc(100% + 0.25em);
+  top: -0.4em;
+  padding: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--panel) 49%, #fff 51% 53%, transparent 55%);
 }
 #game-ui .pause-button .icon {
   width: 1.6em;
@@ -614,16 +635,7 @@ body #boot {
     font-size: 17px;
     bottom: 10%;
   }
-  #game-ui .clock {
-    font-size: 15px;
-  }
   #game-ui .tools {
-    top: 0;
-  }
-  #game-ui .clock .tea {
-    width: 1.9em;
-  }
-  #game-ui .pause-button {
     top: 0;
   }
   #game-ui p.earned {
@@ -672,10 +684,6 @@ body #boot {
   }
 }
 @media (max-width: 680px) {
-  #game-ui .cargo {
-    grid-template-columns: repeat(6, 1em);
-    font-size: clamp(15px, 4vw, 21px);
-  }
   #game-ui .dock {
     width: max(340px, 50%);
   }
@@ -708,8 +716,8 @@ body #boot {
   #game-ui.touch .tools {
     top: 1.15em;
   }
-  #game-ui.touch :is(.cargo, .clock, .compass, .pause-button, .skip) {
-    margin-top: 1.3em;
+  #game-ui.touch :is(.manifest, .instruments, .compass, .skip) {
+    margin-top: 20px;
   }
   #game-ui .phone {
     font-size: clamp(13px, 4.2vw, 21px);
@@ -732,9 +740,6 @@ body #boot {
 @media (max-width: 380px) {
   #game-ui .tools button {
     padding: 0.4em;
-  }
-  #game-ui .pause-button {
-    right: 3.55em;
   }
   #game-ui .result .actions .icon {
     display: none;
@@ -1085,24 +1090,51 @@ body #boot {
   font-weight: 800;
   font-size: clamp(15px, 2.65vmin, 24px);
 }
-#game-ui .points {
-  position: absolute;
-  left: var(--pad);
-  top: calc(var(--pad) + clamp(18px, 2.15vw, 40px) + 8px);
-  font-size: var(--small);
-  display: flex;
-  align-items: center;
-  gap: 0.54em;
-  background: var(--print);
+#game-ui .points,
+#game-ui .speed,
+#game-ui .compass span {
+  background: linear-gradient(#163f7e, #0b2758);
   color: var(--paper);
   text-shadow: none;
+  border: 1.5px solid var(--paper);
+  box-shadow: 0 2px 0 var(--ink), 0 3px 8px #0a1d4540;
+  border-radius: 0.65em;
+}
+#game-ui .points {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 0.15em 0.6em;
+  align-items: center;
   padding: 0.35em 0.65em;
-  border: 1px solid var(--paper);
-  border-radius: 7px;
+  line-height: 1.1;
+}
+#game-ui .route-name {
+  color: #ffda70;
+  grid-column: 1 / -1;
+  grid-row: 1;
+}
+#game-ui .points:has(em:not(:empty)) .route-name {
+  grid-column: 1;
+}
+#game-ui .points em {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: start;
+  font: inherit;
+  font-size: 0.91em;
+  border-radius: 0.28em;
+  padding: 0.09em 0.32em;
+  color: var(--ink);
+  background: var(--gold);
+}
+#game-ui .points em:empty {
+  display: none;
 }
 #game-ui .points strong {
   color: var(--mint);
   font-weight: 800;
+  font-size: 1.32em;
+  transform-origin: left;
 }
 #game-ui .points small {
   font-size: 1em;
@@ -1114,7 +1146,7 @@ body #boot {
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
-  top: 24%;
+  top: calc(100% + 0.18em);
   color: var(--mint);
   font-weight: 800;
   font-size: clamp(26px, 5vmin, 65px);
@@ -1123,19 +1155,35 @@ body #boot {
   text-shadow: var(--stroke);
   white-space: nowrap;
 }
+#game-ui .gate-flash:not(.miss, :empty)::before,
+#game-ui .gate-flash:not(.miss, :empty)::after {
+  content: '';
+  position: absolute;
+  width: 0.43em;
+  height: 0.52em;
+  background: #fff4ac;
+  clip-path: polygon(50% 0, 64% 36%, 100% 50%, 64% 63%, 50% 100%, 36% 63%, 0 50%, 36% 36%);
+}
+#game-ui .gate-flash::before {
+  right: 108%;
+  bottom: 10%;
+}
+#game-ui .gate-flash::after {
+  left: 108%;
+  top: 8%;
+}
 #game-ui .gate-flash.miss {
   font-size: clamp(17px, 3vmin, 34px);
   color: var(--paper);
 }
 #game-ui .compass span {
-  background: var(--panel);
-  border: 1px solid #ebf8ffbd;
   border-radius: 2em;
-  padding: 0.18em 0.62em;
-  text-shadow: none;
-  font-weight: 800;
+  padding: 0.15em 0.6em;
 }
-#game-ui .compass.aim {
+#game-ui .compass.aim span {
+  color: #ffdc6c;
+}
+#game-ui .compass.aim .icon {
   color: #ffdc6c;
 }
 #game-ui .gate-summary {
@@ -1145,32 +1193,6 @@ body #boot {
 }
 #game-ui .gate-summary b {
   color: var(--sea);
-}
-@media (max-width: 680px) {
-  #game-ui .points {
-    top: calc(var(--pad) + 56px);
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.1em;
-  }
-  #game-ui .points small {
-    border: none;
-    padding: 0;
-  }
-  #game-ui .compass {
-    font-size: 13px;
-  }
-  #game-ui .compass span {
-    white-space: nowrap;
-  }
-}
-@media (orientation: portrait) {
-  #game-ui.touch .points {
-    top: calc(var(--pad) + 1.3em + clamp(38px, 9vw, 54px));
-  }
-  #game-ui .points small {
-    max-width: 98px;
-  }
 }
 @media (max-height: 480px) and (orientation: landscape) {
   #game-ui .story-actions {
@@ -1541,7 +1563,6 @@ body #boot {
 
 /* Short notes from the table and the two speakers at the end. */
 #game-ui :is(.message, .reply) {
-  position: absolute;
   background: #fffdf4;
   color: var(--ink);
   border: 2px solid var(--ink);
@@ -1560,8 +1581,6 @@ body #boot {
   display: flex;
   gap: 0.55em;
   align-items: center;
-  top: calc(var(--pad) + clamp(18px, 2.15vw, 40px) + 3.4em);
-  left: var(--pad);
   max-width: min(31vw, 19em);
   padding: 0.42em 0.85em 0.42em 0.56em;
   border-radius: 5px 16px 16px;
@@ -1612,13 +1631,11 @@ body #boot {
     max-width: 58vw;
   }
   #game-ui .message:not([hidden]) {
-    top: calc(var(--pad) + 10em);
-    max-width: 56vw;
+    max-width: 42vw;
   }
 }
 @media (max-width: 680px) and (orientation: landscape) {
   #game-ui .message:not([hidden]) {
-    top: calc(var(--pad) + 105px);
     max-width: 29vw;
     font-size: 13px;
   }
@@ -1655,40 +1672,127 @@ body #boot {
     font-size: 1.13em;
   }
 }
-#game-ui .points {
-  display: grid;
-  grid-template-columns: auto auto;
-  gap: 0.17em 0.55em;
-}
-#game-ui .route-name {
-  grid-column: 1/-1;
-  font-weight: 800;
-  color: #ffda70;
-}
 #game-ui .speed {
-  position: absolute;
-  right: 0;
-  top: calc(100% + 0.4em);
-  white-space: nowrap;
-  color: var(--paper);
+  position: relative;
   display: flex;
-  align-items: baseline;
-  padding: 0.31em 0.59em;
-  gap: 0.27em;
-  border-radius: 8px;
-  background: var(--print);
-  border: 1px solid var(--paper);
-  font-size: var(--small);
-  text-shadow: none;
+  align-items: center;
+  gap: 0.28em;
+  padding: 0.31em 0.64em;
   line-height: 1;
+  font-weight: 800;
+  border-radius: 2em 0.62em 0.62em 2em;
 }
 #game-ui .speed svg {
-  width: 1.32em;
+  width: 2.65em;
   color: var(--mint);
 }
 #game-ui .speed b {
-  font-size: 1.29em;
-  font-variant-numeric: tabular-nums;
+  font-size: clamp(27px, 4.6vmin, 54px);
+  min-width: 2ch;
+  text-align: center;
+  letter-spacing: -0.04em;
+}
+#game-ui .speed.boost {
+  color: var(--ink);
+  background: linear-gradient(#ffe590, #ffbd33);
+  border-color: #fff7c8;
+}
+#game-ui .boost svg {
+  color: var(--ink);
+}
+#game-ui .boost .needle {
+  stroke: var(--coral);
+}
+#game-ui .boost::before {
+  content: '';
+  position: absolute;
+  right: 103%;
+  width: 1.45em;
+  height: 0.2em;
+  border-radius: 1em;
+  background: var(--gold);
+  box-shadow: 0.6em -0.5em 0 -0.03em var(--paper), 0.45em 0.5em 0 -0.03em var(--paper);
+}
+#game-ui:not(.calm) .speed.boost {
+  animation: surge 0.38s ease-out;
+  transform-origin: right;
+}
+@keyframes surge {
+  40% { transform: scale(1.09); }
+}
+@media (max-width: 730px) {
+  #game-ui .manifest,
+  #game-ui .instruments {
+    font-size: 13px;
+  }
+  #game-ui .compass {
+    font-size: 15px;
+  }
+  #game-ui .cargo {
+    grid-template-columns: repeat(6, 1em);
+    font-size: clamp(14px, 4vw, 18px);
+  }
+}
+@media (max-width: 600px) {
+  #game-ui .points {
+    font-size: 12.5px;
+    grid-template-columns: auto;
+    padding: 0.4em 0.55em;
+  }
+  #game-ui .points small {
+    border: none;
+    padding: 0;
+  }
+  #game-ui .points em {
+    grid-column: 1;
+    grid-row: 4;
+  }
+  #game-ui .speed {
+    padding: 0.25em 0.38em;
+    font-size: 12px;
+  }
+  #game-ui .speed b {
+    font-size: 25px;
+  }
+}
+@media (max-width: 540px) {
+  #game-ui .pause-button {
+    position: static;
+    order: 1;
+  }
+  #game-ui .compass {
+    font-size: clamp(12px, 3.6vw, 16px);
+  }
+  #game-ui .instruments {
+    gap: 8px;
+  }
+  #game-ui .speed {
+    margin-top: 10px;
+  }
+  #game-ui .manifest {
+    max-width: 32vw;
+  }
+  #game-ui .points {
+    padding-inline: 0.38em;
+  }
+  #game-ui .clock {
+    font-size: 12px;
+  }
+  #game-ui .clock .money {
+    font-size: 12px;
+  }
+}
+@media (max-width: 389px) {
+  #game-ui .compass span {
+    padding-inline: 0.32em;
+  }
+  #game-ui .gate-flash {
+    top: calc(100% + 44px);
+    font-size: 21px;
+  }
+  #game-ui .gate-flash.miss {
+    font-size: 14px;
+  }
 }
 #game-ui .route-next {
   display: flex;
@@ -1700,11 +1804,6 @@ body #boot {
   border-radius: 0.4em;
   padding: 0.34em 0.55em;
   margin: 0 0 0.62em;
-}
-@media (max-width: 680px) {
-  #game-ui .points {
-    display: flex;
-  }
 }
 @media (max-height: 480px) and (orientation: landscape) {
   #game-ui .route-next {
