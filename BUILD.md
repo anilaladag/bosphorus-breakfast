@@ -34,7 +34,7 @@ If a checkpoint runs over its end time by more than 5 minutes, use its **Cut** l
 Files: `src/config.ts`, `src/core/*`, `src/sim/*`, `src/world/mapData.ts`, `src/world/route.ts`, `tests/*`. Simple shapes and flat colors.
 
 - [ ] **Map data.** Tests: the fixed points of SPEC section 18; `toRoute` inverts `toWorld` within 0.01 for 200 random points; start, turn, finish, all buoys, boats and line ends are in water; mansion and table are on land; the curve in SPEC 9.12 stays in water after its first 10 %.
-- [ ] **Simulation without dangers**, exactly SPEC section 5. Tests: released from 0.55 m reaches the water; held from 0.55 m crashes; a crash while immune (set the state directly, normal flight cannot reach it that fast) counts as a crash but costs no simit; 10 minutes of random input gives no NaN and height always within 0 to 1.
+- [ ] **Simulation without dangers**, exactly SPEC section 5. Tests: Letting go at 0.55 m reaches the water. Holding up at 0.55 m levels off safely and costs no simit, with or without immunity. Ten minutes of random input gives no NaN and height always within 0 to 1.
 - [ ] **Bots.** The first five rows of the table in SPEC section 8.
 - [ ] **Same result at any frame rate.** One input recording fed at 30, 60 and 144 frames per second ends within 0.5 m and 0.1 s.
 - [ ] **Playable greybox.** Land, water, building boxes, bridge, mosque block, capsule rider on a board, chase camera, keyboard and touch input, visible current streaks, `R` restarts.

@@ -431,15 +431,26 @@ body #boot {
 #game-ui .shoo.key:not([hidden]) {
   display: grid;
   place-items: center;
-  width: 54px;
-  height: 54px;
+  width: 76px;
+  height: 76px;
+  grid-template-columns: 32px 24px;
+  grid-template-rows: 34px 21px;
+  justify-content: center;
+  align-content: center;
+  font: 850 15px Bricolage;
   bottom: 20%;
 }
+#game-ui .shoo.key .icon {
+  width: 30px;
+  height: 30px;
+}
+#game-ui .shoo.key span {
+  grid-column: 1 / -1;
+}
 #game-ui .shoo.key kbd {
-  position: absolute;
-  bottom: -0.5em;
-  right: -0.4em;
-  padding: 0.15em 0.38em;
+  grid-row: 1;
+  grid-column: 2;
+  padding: 0.1em 0.28em;
   background: var(--paper);
   color: var(--ink);
   border-radius: 6px;
@@ -1241,11 +1252,7 @@ body #boot {
   width: 12px;
   border-radius: 5px;
   border: 2px solid var(--ink);
-  background: linear-gradient(
-    to top,
-    #368ca4 30%,
-    #65d5ba 30%
-  );
+  background: linear-gradient(to top, #368ca4 30%, #65d5ba 30%);
   box-shadow:
     0 0 0 1px #f5fbffcc,
     0 3px 5px #08202f88;
@@ -1256,6 +1263,9 @@ body #boot {
 #game-ui.ride:not(.touch) .foil-height {
   left: max(65px, calc(50% - clamp(90px, 18vmin, 235px)));
   top: 70%;
+}
+#game-ui.ride:not(.touch):has(.shoo:not([hidden])) .foil-height {
+  left: max(32.5%, calc(50% - clamp(110px, 30vmin, 370px)));
 }
 #game-ui.ride:not(.touch) .foil-height strong {
   left: auto;
@@ -2358,7 +2368,12 @@ body #boot {
   height: 0.9em;
 }
 #game-ui .rotate {
-  top: 3.55em;
+  top: auto;
+  bottom: max(4%, env(safe-area-inset-bottom));
+  padding: 0.46em 0.9em;
+  border-radius: 1em;
+  background: var(--print);
+  text-shadow: none;
   max-width: 94%;
   font-size: 14px;
   line-height: 1.08;
@@ -2545,4 +2560,13 @@ body #boot {
   font-size: clamp(14px, 2vmin, 24px);
   line-height: 1.1;
   margin-bottom: 0.35em;
+}
+@media (min-width: 1000px) and (min-height: 600px) {
+  #game-ui .panel.dock .shop-row button :is(span, small),
+  #game-ui .panel.dock :is(button, h3, p, .balance),
+  #game-ui
+    .panel.result
+    :is(.gate-summary, .trip-stats, .route-next, .score, .offer, .saved, p) {
+    font-size: clamp(16px, 1.85vmin, 26px);
+  }
 }

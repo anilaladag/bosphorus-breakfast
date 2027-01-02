@@ -87,6 +87,9 @@ function gulls(s: SimState, i: SimInput, dt: number) {
     }
 }
 function impact(s: SimState, kind: 'buoy' | 'boat' | 'land' | 'ferry') {
+  // The board controls the turn here. Keep the hull outside the obstacle,
+  // but do not charge for a collision the rider cannot steer around.
+  if (s.recovering) return
   if (!s.immune) {
     s.simit -= 3
     s.events.push({ type: 'collision', with: kind })

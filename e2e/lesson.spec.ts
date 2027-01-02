@@ -71,7 +71,7 @@ test('skip still teaches three actions, UP stays safe for ten seconds, hand appe
 }) => {
   await start(page)
   const hint = page.locator('.hint')
-  await expect(hint).toContainText('Hold the UP button')
+  await expect(hint).toContainText('Hold UP to go up')
   const hand = page.locator('.shoo')
   await expect(hand).toBeHidden()
   const up = page.locator('.up-button')

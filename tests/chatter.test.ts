@@ -18,7 +18,7 @@ test('keep the lesson quiet and send at most one reminder on later runs', () => 
   f.s.options.lesson = true
   expect(chat.update(f)).toBe('')
   f.s.options.lesson = false
-  f.hint = 'hint.simit'
+  f.hint = 'hint.wake'
   expect(chat.update(f)).toBe('')
   f.hint = ''
   expect(chat.update(f)).toBe('chat.where')

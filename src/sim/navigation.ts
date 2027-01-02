@@ -28,7 +28,9 @@ export function navigation(
   if (!s.options.hazards || s.lesson === 'rise' || s.lesson === 'turn')
     return manual
   const gates = courseFor(s.options.runNumber).gates
-  const gate = gates[s.nextGate]
+  let index = s.nextGate
+  while (gates[index] && gates[index].along <= s.along) index++
+  const gate = gates[index]
   const route = s.map.route
   const target = gate ?? toRoute(s.map, route.finish[0], route.finish[1])
   const dx = target.along - s.along,
@@ -38,7 +40,7 @@ export function navigation(
   s.awayTime = dx * a + dz * b < 0 ? s.awayTime + dt : 0
   // Follow the shape of this course, including the bend to the pier.
   // Between flags the player has room to avoid traffic and miss a gate.
-  const previous = gates[s.nextGate - 1]
+  const previous = gates[index - 1]
   const from = previous?.along ?? 0
   const lateral = previous?.side ?? 0
   const start = gate ? from : route.leg1

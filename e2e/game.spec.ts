@@ -444,7 +444,7 @@ test('first deposit buys a shirt and previews never spend money', async ({
   await page.waitForFunction(() => window.__READY__)
   await bot(page, 'expert')
   await phase(page, 'result')
-  await expect(page.locator('.offer')).toContainText('Vapur')
+  await expect(page.locator('.offer')).toContainText('Denizci tişörtünü dene')
   await page.locator('.offer').click()
   const purchase = page.locator('[data-action="purchase"]')
   await expect(purchase).toContainText('100 ₺')
@@ -547,5 +547,23 @@ test('keyboard can reverse a full turn in under 300 ms', async ({ page }) => {
     )
     expect((await state(page)).yawRate * sign).toBeGreaterThan(1)
     await page.keyboard.up(key)
+  }
+})
+
+test('the desktop gull action names the key and action in both languages', async ({
+  page,
+}) => {
+  for (const lang of ['en', 'tr']) {
+    await page.goto('./?scene=attack&lang=' + lang)
+    await page.waitForFunction(() => window.__READY__)
+    const action = page.locator('.shoo.key')
+    await expect(action).toBeVisible()
+    await expect(action.locator('span')).toHaveText(
+      lang === 'en' ? 'SCARE' : 'KOV',
+    )
+    await expect(action.locator('kbd')).toHaveText('E')
+    const box = await page.getByRole('meter').boundingBox()
+    const width = page.viewportSize()!.width
+    expect(box!.x + box!.width).toBeLessThan(width * 0.37)
   }
 })

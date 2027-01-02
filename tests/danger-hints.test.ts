@@ -88,3 +88,36 @@ test('two encounters persist across saves while finish always returns', () => {
     expect(save).toMatchObject({ arrivals: 4, money: 512, tray: 'copper' })
   }
 })
+
+test('each hazard teaches twice across saved rides, line and navigation keep working', () => {
+  for (const [route, key] of [
+    ['buoy', 'buoy'],
+    ['crossing', 'ferry'],
+    ['crossing', 'boat'],
+    ['expert', 'wake'],
+    ['expert', 'current'],
+    ['expert', 'sub'],
+    ['lines', 'line'],
+    ['outbound', 'shore'],
+    ['outbound', 'wrongWay'],
+    ['expert', 'finish'],
+  ] as const) {
+    let save = readSave(null)
+    const seen = []
+    for (let n = 0; n < 3; n++) {
+      let firstSave = ''
+      pilot(
+        route,
+        false,
+        (f) => {
+          if (f.hint === 'hint.' + key) firstSave ||= JSON.stringify(f.save)
+        },
+        save,
+      )
+      seen.push(!!firstSave)
+      save = readSave(firstSave || JSON.stringify(save))
+    }
+    const repeated = ['line', 'finish', 'shore', 'wrongWay'].includes(key)
+    expect(seen, key).toEqual([true, true, repeated])
+  }
+})

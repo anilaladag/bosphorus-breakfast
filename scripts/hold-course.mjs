@@ -97,6 +97,7 @@ async function check(touch, lesson) {
       { t: start.time, direction: side },
     )
     console.log({ touch, lesson, side, ...result })
+    assert.equal(result.bread, 12)
     assert.ok(result.max < 196 && result.low >= -60 && result.high <= 1620)
     if (touch) await send('touchEnd', point)
     else await p.keyboard.up(key)

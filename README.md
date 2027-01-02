@@ -12,7 +12,7 @@ Open **How to play** from the title screen or pause menu. See the [keyboard guid
 
 Read the story at your own pace. Press Space, tap the screen or use **Next** to advance one scene. Enter, Escape and **Skip** take you straight to the board.
 
-**Ride four courses.** Each delivery changes the gate positions and boat traffic. First Ferry teaches alternating turns. Grand Sweep opens with a wide arc. Undertow runs across the current twice. Knot Rush links tight changes of direction. After four deliveries the courses repeat with stronger currents and more hazards. Losing or restarting keeps the current course. The number under the tea glass shows your speed through the water.
+**Ride four courses.** Each delivery changes the gate positions and boat traffic. First Ferry teaches alternating turns. Wide Turn opens with a wide arc. Strong Water runs across the current twice. Tight Turns links tight changes of direction. After four deliveries the courses repeat with stronger currents and more hazards. Losing or restarting keeps the current course. The number under the tea glass shows your speed through the water.
 
 The breakfast party checks in during quiet stretches. At the table, two guests react to the delivery. Their exchange depends on how much breakfast survived and whether a gull came along.
 
@@ -24,13 +24,13 @@ Look for the cat waiting beside the fisherman on the Beylerbeyi jetty. Another h
 
 **First trip.** Go up, turn, then ride between the yellow flags. The first ride teaches these actions once per save, even if you skip the story. The gauge beside the rider shows board height in centimetres. On touch screens it stays at the left edge. Hold UP to stay in the green. You can keep it held on every delivery. Let go to go down. Follow the arrow if you drift away. The board turns back at the edge of the course. Only the first gull attack slows down briefly. Later attacks use the hand and the gauge.
 
-Let go before a gull reaches you or wave it away. A wave costs no bread and takes 2.6 seconds to recharge. Watch for the two arms of the V behind the ferry. Rise over both for a boost. Between gates six and seven listen for a sonar ping and steer around the bubbles. Follow the arrow through the fishing lines and turn right at the mosque. Each missing ring changes the reception at the table.
+Let go before a gull reaches you or wave it away. A wave costs no bread and takes 2.6 seconds to recharge. Watch for the two arms of the V behind the ferry. Go up over both for a boost. Between gates six and seven listen for a sonar ping and steer around the bubbles. Follow the arrow through the fishing lines and turn right at the mosque. Each missing ring changes the reception at the table.
 
 | Action | Keyboard | Touch |
 | --- | --- | --- |
 | Start or go up | Space, W or ↑ to go up. Space starts the game | Tap to start. Hold UP to go up |
-| Settle | Release | Let go of UP |
-| Steer | A / D or ← / → | Hold an arrow for a quick turn or drag on the water for finer steering. On your first ride only, release to aim toward the next flags. Use a second finger for UP. |
+| Go down | Let go | Let go of UP |
+| Steer | A / D or ← / → | Hold an arrow for a quick turn or drag on the water for finer steering. On your first ride only, let go to aim toward the next flags. Use a second finger for UP. |
 | Shoo gulls | E or F | Tap SCARE above UP |
 | Escape fishing line | Tap Space four times | Tap UP four times |
 | Pause | P or Escape | Pause button |
@@ -40,8 +40,8 @@ Let go before a gull reaches you or wave it away. A wave costs no bread and take
 
 | Dock tab | What you can buy with delivery earnings |
 |---|---|
-| Rides | A ₺800 jet ski reaches 76 km/h instead of 65 and resists the current. Kalkan (₺1,400) holds 76 km/h with half the jet ski’s current drift. Şimşek (₺2,200) reaches 81 km/h for time trials. Tulip and Ferry paint cost ₺150 each. |
-| Style | Swap the free Moda jacket for the Ferry jersey (₺100) or the hooded Poyraz jacket (₺200). Hats cost ₺150. |
+| Vehicles | A ₺800 jet ski reaches 76 km/h instead of 65 and resists the current. Kalkan (₺1,400) holds 76 km/h with half the jet ski’s current drift. Şimşek (₺2,200) reaches 81 km/h for time trials. Tulip and Ferry paint cost ₺150 each. |
+| Clothes | Swap the free Moda jacket for the Sailor shirt (₺100) or the Raincoat (₺200). Hats cost ₺150. |
 | Gear | A copper tray (₺300) carries 15 simit and a brass tray (₺600) carries 18. Mint and rose wake colours cost ₺150 each. |
 
 The twelve guests share the extras. Each simit delivered after your first trip earns ₺20, plus a hot tea bonus for a fast crossing. Paint, clothes, hats and foam colours are cosmetic. You can switch back to anything you own for free.
@@ -86,6 +86,16 @@ node scripts/ride-profile.mjs
 node scripts/trailer.mjs
 node scripts/trailer.mjs --vertical
 ```
+
+The delivery checks below use browser controls and a clean browser profile. The long steering check holds each direction for 90 seconds of game time, then lets the expert finish. The full ride uses only keyboard or touch input. It reads the game state to steer. Run these checks separately from performance measurements.
+
+```sh
+node scripts/hold-course.mjs
+node scripts/full-ride.mjs
+node scripts/lesson-layout.mjs
+```
+
+For the bilingual layout check with live hazard frames, start the development server on port 5173 and run `node scripts/lesson-layout.mjs --clarity`. Only the local test browser receives the frame viewer.
 
 The built site is static. Serve the contents of `dist/` over HTTP or HTTPS. The production game loads its assets from its own origin. WebGL 2 is required.
 

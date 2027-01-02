@@ -47,7 +47,7 @@ Breakfast is ready in Ortaköy, on the European side of Istanbul. The tea is bre
 
 - **boot.** Loads in the background behind a plain deep-teal screen with the name and a thin progress line. Playable in 10 s on 20 Mbit. If WebGL2 is missing, show `error.webgl` with no crash.
 - **title.** The live scene, camera slowly orbiting the cover position. Name, tagline, "Press SPACE or tap to start". Small: language, sound, credits. First input starts audio.
-- **How to play.** Show an optional illustrated guide under Start and beside the pause heading. Use the current language and input device. Explain steering, lift, gulls, fishing lines, scoring and wakes on one ticket. Open it without advancing the game. Closing returns focus to the menu button. Start and Continue use the usual opening and countdown.
+- **How to play.** Show an optional illustrated guide under Start and beside the pause heading. Use the current language and input device. Use the same lift, steering, flags, gull and fishing instructions as the ride. Open it without advancing the game. Closing returns focus to the menu button. Start and Continue use the usual opening and countdown.
 - **opening.** Show the phone call, then the bridge jam, then the boathouse with the gate instructions. Wait on each view until the player presses Space, taps or uses Next. Keep ambient movement and sounds. Launch into the chase camera on the third advance. Enter, Escape and Skip bypass the entire opening. Retries go straight into play.
 - **ride.** Section 5 and 6. HUD visible. Pause with Esc, or automatically when the tab is hidden or the window loses focus. Resuming shows a 3-2-1 count of 0.5 s each.
 - **result.** On arrival the camera cuts to the table (camera G) in 0.6 s. The simit fly from the tray to the table one by one, 0.12 s apart, with a rising note each. Guests react by mood (section 10.6). Then the result card. On failure: 0.8 s of the empty tray and gulls flying off, then the same table with mood 0.
@@ -62,7 +62,7 @@ Breakfast is ready in Ortaköy, on the European side of Istanbul. The tea is bre
 
 | Action | Keyboard | Touch (landscape) |
 |---|---|---|
-| Rise / sink | Hold / release **Space** (also W, Up, left mouse button) | Hold / release **UP** (compact face, 96 px minimum hit area) |
+| Go up / go down | Hold / let go of **Space** (also W, Up, left mouse button) | Hold / let go of **UP** (compact face, 96 px minimum hit area) |
 | Steer | A, D or Left, Right | Hold a left or right button, slide between the arrows or drag on either half of the water. Leaving the arrow pad releases that turn. Full turn at 90 px. Only on the first ride, turn gently toward the next flags on release. |
 | Shoo gulls | E or F | SCARE above UP, only during an attack or with a gull on the tray |
 | Again / pause / sound | R / Esc or P / M | Buttons at the top, at least 48 px |
@@ -87,7 +87,7 @@ Fixed step `dt = 1/120`. Deterministic. Lives in `src/sim/`, no Three.js, no DOM
 
 **Current** pushes along `route.currentDir`. Strength: 1.0 m/s, or 0.4 when `along < 80` or `along > leg1`. Inside a band add `(core − 1.0) × sqrt(1 − distanceToCenter / halfWidth)`. Core is 4.0 on run 1 (section 7). Multiplied by the vehicle's current factor.
 
-**Leaving the lane.** Track the line between the previous and next flags. The safety margin on each side narrows from 46 to 30 m near a gate. Show a warning 6 m before this limit or after 3 seconds moving away. Turn smoothly back at the limit or before reaching land.
+**Leaving the lane.** Track the line between the previous and next flags. The safety margin on each side narrows from 46 to 30 m near a gate. Show a warning 6 m before this limit or after 3 seconds moving away. Turn smoothly back at the limit or before reaching land. A forced turn cannot cost simit on contact with an obstacle.
 
 | Constant | Foil | Jet ski |
 |---|---|---|
@@ -161,7 +161,7 @@ Test values: `payout(false, 9, 84) = 240`, `payout(false, 9, 112.5) = 210`, `pay
 
 **Shop, in the dock:** jet ski 800, twin-hull Kalkan 1400 (21 m/s, current 0.4, wind 0.25, damping 2.7), racing Şimşek 2200 (22.5 m/s, jet ski handling, ferry lead 565 m). Board colors "Sesame" (free), "Tulip" 150, "Ferry" 150. Hats "None" (free), "Fisherman" 150, "Straw" 150. The hat sits under the tray. Buying twice is impossible. Money never goes below 0.
 
-The first deposit covers the Ferry jersey (100). Moda is free and Poyraz costs 200. The default wood tray holds 12. Copper costs 300 and holds 15. Brass costs 600 and holds 18. Delivering more than 12 serves seconds, with the same pay per simit. The default foam wake is free. Mint and rose cost 150 each. A contextual offer on the receipt opens the corresponding preview. Re-equipping is free. Leaving the preview without buying keeps the equipped item.
+The first deposit covers the Sailor shirt (100). Moda is free and the Raincoat costs 200. The default wood tray holds 12. Copper costs 300 and holds 15. Brass costs 600 and holds 18. Delivering more than 12 serves seconds, with the same pay per simit. The default foam wake is free. Mint and rose cost 150 each. A contextual offer on the receipt opens the corresponding preview. Re-equipping is free. Leaving the preview without buying keeps the equipped item.
 
 After each successful delivery, show one more occupied café table on the Ortaköy quay, up to four beside the main table. Each has two seated neighbours, tea glasses and a shared plate. Leave the twelve main faces clear.
 

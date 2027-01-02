@@ -128,7 +128,11 @@ function hud(f: Frame) {
       </div>
       <button class="up-button" type="button"><span>${icon('arrow')}${t('hud.up')}</span></button>` +
           button('shoo', t('hud.shoo'), icon('hand') + t('hud.shoo'), 'shoo')
-        : '<div class="shoo key">' + icon('hand') + '<kbd>E</kbd></div>'
+        : '<div class="shoo key">' +
+          icon('hand') +
+          '<span>' +
+          t('hud.shoo') +
+          '</span><kbd>E</kbd></div>'
     }`
 }
 function result(f: Frame) {

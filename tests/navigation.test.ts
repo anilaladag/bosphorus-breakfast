@@ -194,3 +194,14 @@ test('following the slalom toward the pier needs no safety override', () => {
       expect(s.status).toBe('arrived')
     }
 })
+
+test('a forced return past the buoy does not charge the rider for the turn', () => {
+  // Accelerate straight ahead as on a phone, then let go of UP and hold left.
+  const s = createSim(options, map)
+  while (s.along < 114) stepSim(s, input, dt)
+  const coast = { ...input, lift: false }
+  for (let n = 0; n < 6; n++) stepSim(s, coast, dt)
+  for (let n = 0; n < 10800; n++) stepSim(s, { ...coast, steer: -0.82 }, dt)
+  expect(s.along).toBeGreaterThan(535)
+  expect(s.simit).toBe(12)
+})

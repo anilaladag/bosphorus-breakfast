@@ -109,3 +109,9 @@ An independent reviewer saw only the opening and first 11 seconds of riding. The
 - Follow the course between flags. Warn 6 m before a correction, or after 3 s moving away. Use a 30–46 m margin on either side, with room for traffic. The narrowest margin is at the flags. Anticipate land and steer around the headland before the last pier.
 - Check projected vessel positions, moving wakes, land and other hazards in live play. Persist the first two encounters per kind using the existing hint list. Line escapes, shore and finish remain available on every ride.
 - Removing height crashes changed the old simulated novice average to 8.775. For the new tests, the novice lowers the board for the first dive in a flock and uses the hand for later dives. The hold-only pilot no longer presses the hand key. These simulation pilots do not control human players. Keep the same 100-run thresholds.
+
+## 2027-01-02 · Clarity checks
+
+- On the return arc at the 533 m buoy, touch steering could cost three simit while the guard had control. Keep solid obstacles solid but remove the impact penalty during that forced turn. Keep normal collisions, gulls and waves unchanged.
+- Put the three-second orientation hint over the water at the bottom of the portrait title. Group the hand, key and translated verb inside the desktop action. During attacks the meter shifts toward the left third. Use a 16 px floor for the shop and receipt on desktop, including the optional gull message.
+- Read both control schemes from the same translations as the guide. Verify exposure counts with saves taken at the first warning, since one ride can pass multiple buoys.
