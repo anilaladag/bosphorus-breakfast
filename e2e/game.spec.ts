@@ -179,7 +179,7 @@ for (const touch of [false, true]) {
         const up = (await page.locator('.up-button').boundingBox())!
         await expect(get('shoo')).toBeHidden()
         const points = [
-          { x: 110, y: 300, id: 1 },
+          { x: 110, y: 245, id: 1 },
           { x: up.x + up.width / 2, y: up.y + up.height / 2, id: 2 },
         ]
         await client.send('Input.dispatchTouchEvent', {
@@ -290,9 +290,11 @@ for (const touch of [false, true]) {
         expect(1 + (((await state(page)).options.runNumber - 1) % 4)).toBe(
           number,
         )
-        await expect(
-          page.locator('.ride :is(.route-name,.speed,.money,.foil-height)'),
-        ).toHaveCount(0)
+        await expect(page.locator('.ride :is(.route-name,.money)')).toHaveCount(
+          0,
+        )
+        await expect(page.locator('.ride .speed')).toBeVisible()
+        await expect(page.locator('.ride .foil-height')).toBeVisible()
       }
       await verifyRequests()
     })
@@ -383,6 +385,9 @@ test('ride instruments remain legible on narrow screens and at full speed', asyn
           '.cargo',
           '.points',
           '.up-button',
+          '.steer-buttons',
+          '.speed',
+          '.foil-height',
           '.clock',
           '.compass',
           '.shoo',
@@ -415,9 +420,9 @@ test('ride instruments remain legible on narrow screens and at full speed', asyn
       expect(hud.score).toBeGreaterThanOrEqual(16)
       expect(hud.fits, `${width} × ${height}`).toBe(true)
       expect(Math.round((await state(page)).speed * 3.6)).toBe(65)
-      await expect(
-        page.locator('.speed,.sweep,.foil-height,.route-name,.money'),
-      ).toHaveCount(0)
+      await expect(page.locator('.sweep,.route-name,.money')).toHaveCount(0)
+      await expect(page.locator('.speed')).toHaveText('65km/sa')
+      await expect(page.getByRole('meter')).toBeVisible()
       await expect(page.locator('.points')).toHaveText('0/12 bayrak')
       await expect(page.locator('.pause-button')).toBeVisible()
     }

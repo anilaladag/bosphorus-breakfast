@@ -63,3 +63,9 @@ it('keeps the original land test at shoreline vertices, bucket boundaries and of
     polygons[0].length / 4,
   )
 })
+
+it('reduces automatic phone rendering while keeping explicit quality intact', () => {
+  expect(renderScale(390, 844, 3, 'balanced', true)).toBe(1.25)
+  expect(renderScale(390, 844, 3, 'balanced')).toBe(1.5)
+  expect(renderScale(390, 844, 3, 'smooth', true)).toBe(1)
+})

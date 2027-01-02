@@ -69,6 +69,7 @@ async function launch() {
   const budget = new FrameBudget()
   let manualQuality =
     quality === 'high' || quality === 'balanced' || quality === 'smooth'
+  let reducedBuffer = false
   let pausedFrame = false
   let cssWidth = 0,
     cssHeight = 0
@@ -77,12 +78,14 @@ async function launch() {
     budget.reset()
     camera.aspect = innerWidth / innerHeight
     camera.updateProjectionMatrix()
-    const ratio = renderScale(
-      innerWidth,
-      innerHeight,
-      devicePixelRatio,
-      save.quality,
-    )
+    const ratio =
+      renderScale(
+        innerWidth,
+        innerHeight,
+        devicePixelRatio,
+        save.quality,
+        touch && !manualQuality,
+      ) * (reducedBuffer ? 0.85 : 1)
     if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio)
     // setPixelRatio already resizes the backing buffer at the current CSS size.
     if (cssWidth !== innerWidth || cssHeight !== innerHeight) {
@@ -228,11 +231,13 @@ async function launch() {
         save.reducedMotion = !save.reducedMotion
         break
       case 'quality':
+        reducedBuffer = false
         manualQuality = true
         save.quality = cycle[(cycle.indexOf(save.quality) + 1) % cycle.length]
         resize()
         break
       case 'reset':
+        reducedBuffer = false
         manualQuality = false
         Object.assign(save, readSave(null, save.lang, touch, reduced))
         resize()
@@ -374,11 +379,6 @@ async function launch() {
     if (f.phase === 'ride') {
       f.lift = controls.read().lift
       f.steer = controls.input.steer
-      f.thumb = controls.turns < 2 && !save.hintsSeen.includes('thumb')
-      if (!f.thumb && !save.hintsSeen.includes('thumb')) {
-        save.hintsSeen.push('thumb')
-        persist(save)
-      }
       alpha = clock.tick(delta * (autopilot ? 1 : hints.rate(f)), advance)
       if (f.s.status !== 'riding') arrive()
     } else if (f.phase === 'countdown' && f.elapsed >= 1.5) change('ride')
@@ -397,11 +397,12 @@ async function launch() {
     if (live) {
       if (
         !manualQuality &&
-        save.quality !== 'smooth' &&
+        (save.quality !== 'smooth' || (touch && !reducedBuffer)) &&
         (f.phase === 'ride' || f.phase === 'title') &&
         budget.observe(ms)
       ) {
-        save.quality = save.quality === 'high' ? 'balanced' : 'smooth'
+        if (save.quality === 'smooth') reducedBuffer = true
+        else save.quality = save.quality === 'high' ? 'balanced' : 'smooth'
         resize()
       }
       // Reuse the preserved canvas while paused. Guide, mute and language

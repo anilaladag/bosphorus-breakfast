@@ -9,10 +9,11 @@ export function renderScale(
   height: number,
   dpr: number,
   quality: Quality,
+  autoTouch = false,
 ) {
   return Math.min(
     dpr,
-    density[quality],
+    autoTouch && quality === 'balanced' ? 1.25 : density[quality],
     Math.sqrt(pixels[quality] / Math.max(1, width * height)),
   )
 }

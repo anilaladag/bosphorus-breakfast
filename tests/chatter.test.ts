@@ -12,9 +12,12 @@ function ride() {
   f.s.time = 9
   return f
 }
-test('wait for a quiet stretch and send each reminder at most once per run', () => {
+test('keep the lesson quiet and send at most one reminder on later runs', () => {
   const chat = new RideChat(),
     f = ride()
+  f.s.options.lesson = true
+  expect(chat.update(f)).toBe('')
+  f.s.options.lesson = false
   f.hint = 'hint.simit'
   expect(chat.update(f)).toBe('')
   f.hint = ''
@@ -27,6 +30,8 @@ test('wait for a quiet stretch and send each reminder at most once per run', () 
   expect(chat.update(f)).toBe('')
   f.s.along = 464
   f.s.time += 15
+  expect(chat.update(f)).toBe('')
+  f.restart++
   expect(chat.update(f)).toBe('chat.hurry')
   f.s.dives.push({ at: f.s.time + 0.94, flock: 0, done: false })
   expect(chat.update(f)).toBe('')
@@ -34,6 +39,8 @@ test('wait for a quiet stretch and send each reminder at most once per run', () 
   expect(chat.update(f)).toBe('')
   f.s.along = 872
   f.s.time += 23
+  expect(chat.update(f)).toBe('')
+  f.restart++
   expect(chat.update(f)).toBe('chat.pot')
   f.restart++
   f.s.time = 8
@@ -96,10 +103,14 @@ test('a second delivery has fresh messages in both languages', () => {
   f.s.time += 10
   chat.update(f)
   f.s.along = 490
+  expect(chat.update(f)).toBe('')
+  f.restart++
   labels.push(chat.update(f))
   f.s.time += 20
   chat.update(f)
   f.s.along = 860
+  expect(chat.update(f)).toBe('')
+  f.restart++
   labels.push(chat.update(f))
   expect(labels).toEqual(['chat.tea', 'chat.cheese', 'chat.ferry'])
   for (const label of labels)

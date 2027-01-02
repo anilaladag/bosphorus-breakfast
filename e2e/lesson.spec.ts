@@ -81,7 +81,7 @@ test('skip still teaches three actions, UP stays safe for ten seconds, hand appe
   ) => cd.send('Input.dispatchTouchEvent', { type, touchPoints })
   const t = (await state(page)).time
   await send('touchStart', press)
-  await expect(hint).toContainText('Slide your finger')
+  await expect(hint).toContainText('Use the arrows or swipe')
   await page.waitForFunction(
     (t) => window.__GAME_DEBUG__.getState().time >= t + 10,
     t,
@@ -90,7 +90,7 @@ test('skip still teaches three actions, UP stays safe for ten seconds, hand appe
   expect(before.crashes).toBe(0)
   expect(before.height).toBeGreaterThan(0.6)
   expect(before.dives).toHaveLength(0)
-  await expect(hint).toContainText('Slide your finger')
+  await expect(hint).toContainText('Use the arrows or swipe')
   await send('touchStart', press, drag)
   drag.x -= 42
   await send('touchMove', press, drag)
@@ -116,4 +116,49 @@ test('skip still teaches three actions, UP stays safe for ten seconds, hand appe
   await page.locator('[data-action=skip]').tap()
   await expect(page.locator('.up-button')).toBeVisible()
   await expect(hint).toBeEmpty()
+})
+
+test('two thumbs can hold UP and turn either way, then restart without replaying the lesson', async ({
+  page,
+}) => {
+  await start(page)
+  const cd = await page.context().newCDPSession(page)
+  const at = async (selector: string, id: number) => {
+    const r = (await page.locator(selector).boundingBox())!
+    return { x: r.x + r.width / 2, y: r.y + r.height / 2, id }
+  }
+  const up = await at('.up-button', 1)
+  const speed = await page.locator('.speed').innerText()
+  await cd.send('Input.dispatchTouchEvent', {
+    type: 'touchStart',
+    touchPoints: [up],
+  })
+  await page.waitForFunction(
+    () => window.__GAME_DEBUG__.getState().height > 0.3,
+  )
+  expect(
+    Number(await page.getByRole('meter').getAttribute('aria-valuenow')),
+  ).toBeGreaterThan(20)
+  await expect.poll(() => page.locator('.speed').innerText()).not.toBe(speed)
+  for (const steer of [-1, 1]) {
+    const turn = await at('[data-turn="' + steer + '"]', 2)
+    await cd.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [up, turn],
+    })
+    expect((await state(page)).inputs).toMatchObject({ lift: true, steer })
+    await cd.send('Input.dispatchTouchEvent', {
+      type: 'touchEnd',
+      touchPoints: [turn],
+    })
+    expect((await state(page)).inputs).toMatchObject({ lift: true, steer: 0 })
+  }
+  await cd.send('Input.dispatchTouchEvent', {
+    type: 'touchCancel',
+    touchPoints: [],
+  })
+  expect((await state(page)).inputs).toMatchObject({ lift: false, steer: 0 })
+  await start(page)
+  await expect(page.locator('.hint')).toBeEmpty()
+  expect((await state(page)).options.lesson).toBe(false)
 })

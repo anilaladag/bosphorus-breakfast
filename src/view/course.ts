@@ -147,10 +147,10 @@ export function slalom(scene: T.Scene, map: MapData) {
     for (let i = 0; i < stations.length; i++) {
       const { post } = stations[i]
       const distance = gates[i].along - s.along
-      post.visible = active && distance > -3 && distance < 214
+      // The camera trails the board. Keep the overhead flags upright until it passes.
+      post.visible = active && distance > -10 && distance < 214
       if (!post.visible) continue
       post.position.y = 0.115 * Math.sin(t * 2.3 + i)
-      post.scale.y = Math.min(1, Math.max(0, 1 + distance / 3))
     }
     const gate = gates[s.nextGate]
     for (let j = 0; j < path.length; j++) {

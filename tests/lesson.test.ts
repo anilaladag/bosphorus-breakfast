@@ -39,7 +39,7 @@ test('an unhurried lesson waits for each input and a real flag crossing before d
   s.along = 180
   expect(stepSim(s, idle, dt)).toContainEqual({ type: 'gullWarn' })
 })
-test('old saves learn once and each new hazard slows once, even with old hints seen', () => {
+test('a first ride teaches once, with only one slowdown at the first gull', () => {
   const save = readSave(
     JSON.stringify({
       arrivals: 7,
@@ -56,6 +56,7 @@ test('old saves learn once and each new hazard slows once, even with old hints s
   const h = new Hints()
   h.update(f)
   expect(f.hint).toBe('hint.riseTouch')
+  expect(save.hintsSeen).toContain('lesson-v2')
   f.s.lesson = 'turn'
   h.update(f)
   expect(f.hint).toBe('hint.steerTouch')
@@ -65,6 +66,7 @@ test('old saves learn once and each new hazard slows once, even with old hints s
   f.s.lesson = undefined
   f.s.gatesHit = 1
   h.update(f)
+  expect(f.hint).toBe('hint.balanceTouch')
   const loaded = readSave(JSON.stringify(save))
   expect(loaded.hintsSeen).toContain('lesson-v2')
   expect(loaded).toMatchObject({
@@ -95,13 +97,20 @@ test('old saves learn once and each new hazard slows once, even with old hints s
     f.time += 5
     setup()
     h.update(f)
-    expect(f.hint).toContain('hint.' + key)
-    expect(h.rate(f)).toBe(0.4)
+    expect(f.hint).toBe(key === 'gull' ? 'hint.gullTouch' : '')
+    expect(h.rate(f)).toBe(key === 'gull' ? 0.4 : 1)
     f.time += 3.01
     h.update(f)
     expect(h.rate(f)).toBe(1)
     f.s.dives = []
     f.s.caught = 0
     f.s.subTime = -1
+  }
+  for (const next of [h, new Hints()]) {
+    f.s.options.lesson = next === h
+    f.s.dives = [{ done: false, at: f.s.time + 1, flock: 0 }]
+    next.update(f)
+    expect(f.hint).toBe('')
+    expect(next.rate(f)).toBe(1)
   }
 })

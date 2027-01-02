@@ -55,3 +55,7 @@ I tested wind, input timing and gull spacing with deterministic pilots, reviewed
 ## Waterfront and character pass
 
 The player asked us to use the remaining 1,380 existing Voyager credits to improve the surroundings and characters. [Model prompts and production notes](docs/VOYAGER-ASSETS.md) cover the individual jobs. The original 60-credit limit per job still applied.
+
+## Mobile controls
+
+The player asked for smaller controls, dedicated left and right buttons, live speed and height, a single first-ride lesson, a first-gull tip and smoother phone play. They noticed the pennants seemed to fall after a gate.

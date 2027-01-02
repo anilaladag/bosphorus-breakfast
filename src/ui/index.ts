@@ -1,3 +1,4 @@
+import { gaugeUI } from './guidance'
 import { teach } from './lesson'
 import { capacity, catalogue, dockGoal, sizes } from '../core/save'
 import { instructions } from './guide'
@@ -109,15 +110,22 @@ function hud(f: Frame) {
       <div class="message" role="status" hidden>${tea}<span></span></div>
     </div>
     <div class="compass">${icon('arrow')}<span></span></div>
+    <div class="foil-height" role="meter" aria-label="${t('lift.height')}" aria-valuemin="0" aria-valuemax="100">
+      <b></b><i></i><strong></strong><small></small>${icon('foam')}
+    </div>
     <div class="instruments">
+      <div class="speed" aria-label="${t('hud.speed')}"><b></b>${t('hud.unit')}</div>
       <div class="clock">${tea}<span aria-label="${t('hud.time')}" class="seconds"></span></div>
       ${button('pause', t('hud.pause'), icon('pause'), 'pause-button')}
     </div>
     <div class="hint" role="status"></div>
     ${
       f.touch
-        ? `<div class="thumb-pad" aria-hidden="true">‹ <i></i> ›</div>
-      <button class="up-button" type="button">${icon('arrow')}${t('hud.up')}</button>` +
+        ? `<div class="steer-buttons">
+        <button type="button" data-turn="-1" aria-label="${t('hud.left')}">${icon('arrow')}</button>
+        <button type="button" data-turn="1" aria-label="${t('hud.right')}">${icon('arrow')}</button>
+      </div>
+      <button class="up-button" type="button"><span>${icon('arrow')}${t('hud.up')}</span></button>` +
           button('shoo', t('hud.shoo'), icon('hand') + t('hud.shoo'), 'shoo')
         : '<div class="shoo key">' + icon('hand') + '<kbd>E</kbd></div>'
     }`
@@ -319,6 +327,9 @@ export function createUI(
     redraw = true,
     visible = true,
     restart = -1
+  let gauge: ReturnType<typeof gaugeUI>,
+    speed: HTMLElement,
+    lastSpeed = -1
   let shoo: HTMLElement,
     shooProgress = -1
   const chat = new RideChat()
@@ -522,6 +533,9 @@ export function createUI(
           ? '<div class="rotate">' + words(save.lang)('rotate.hint') + '</div>'
           : '')
       if (phase === 'ride') {
+        gauge = gaugeUI(query('.foil-height'), save.lang)
+        speed = query('.speed b')
+        lastSpeed = -1
         cargo = query('.cargo')
         shoo = query('.shoo')
         shooProgress = -1
@@ -603,8 +617,13 @@ export function createUI(
       s.gullsOnTray > 0 ||
       s.dives.some((d) => !d.done && d.at - s.time <= diveLead)
     shoo.classList.toggle('urgent', gull && ready === 100)
-    shoo.hidden = !gull
-    if (f.touch) query('.thumb-pad').hidden = f.thumb === false
+    if (shoo.hidden === gull) shoo.hidden = !gull
+    gauge(s)
+    const kmh = Math.round(3.6 * s.speed)
+    if (lastSpeed !== kmh) {
+      lastSpeed = kmh
+      speed.textContent = String(kmh)
+    }
     if (count !== s.simit) {
       const pulse = count > s.simit && s.simit <= 3
       count = s.simit

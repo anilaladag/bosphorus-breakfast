@@ -18,6 +18,7 @@ export function heightCue(s: SimState) {
 export function gaugeUI(el: HTMLElement, lang: 'en' | 'tr') {
   const t = words(lang)
   const label = el.querySelector('strong')!
+  const reading = el.querySelector('small')!
   const needle = el.querySelector('i')!
   let previous = '',
     height = -1
@@ -31,11 +32,15 @@ export function gaugeUI(el: HTMLElement, lang: 'en' | 'tr') {
           ? ''
           : next === 'high' || next === 'low'
             ? icon('check')
-            : icon('arrow') + t(`lift.${next}`)
+            : icon('arrow')
+      if (next === 'down' || next === 'up' || next === 'release')
+        label.setAttribute('aria-label', t(`lift.${next}`))
+      else label.removeAttribute('aria-label')
     }
     const value = Math.round(s.height * 100)
     if (value !== height) {
       height = value
+      reading.textContent = value + ' cm'
       needle.style.bottom = value + '%'
       el.setAttribute('aria-valuenow', String(value))
     }

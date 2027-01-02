@@ -24,7 +24,7 @@ export class RideChat {
       this.index = 0
       this.line = ''
     }
-    if (f.phase !== 'ride' || !f.hud || f.scene) return ''
+    if (f.phase !== 'ride' || !f.hud || f.scene || s.options.lesson) return ''
     while (this.index < reminders.length && s.along > reminders[this.index][1])
       this.index++
     if (
@@ -56,7 +56,8 @@ export class RideChat {
       if (s.time >= this.until) this.line = ''
       return this.line
     }
-    this.line = reminders[this.index++][s.options.runNumber % 2 ? 2 : 3]
+    this.line = reminders[this.index][s.options.runNumber % 2 ? 2 : 3]
+    this.index = reminders.length
     this.until = s.time + 2.65
     return this.line
   }

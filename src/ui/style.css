@@ -1234,9 +1234,10 @@ body #boot {
 /* The pointer travels from sea level to the breach height. */
 #game-ui .foil-height {
   position: absolute;
-  left: calc(50% - clamp(72px, 19vmin, 185px));
-  top: 61%;
-  height: clamp(60px, 13vmin, 138px);
+  left: max(31px, 4vw);
+  top: 52%;
+  transform: translateY(-50%);
+  height: clamp(68px, 18vh, 156px);
   width: 12px;
   border-radius: 5px;
   border: 2px solid var(--ink);
@@ -1278,7 +1279,8 @@ body #boot {
 #game-ui .foil-height strong {
   position: absolute;
   top: 50%;
-  right: 19px;
+  left: 21px;
+  white-space: nowrap;
   transform: translateY(-50%);
   display: flex;
   align-items: center;
@@ -1326,20 +1328,42 @@ body #boot {
 #game-ui .foil-height:is([data-cue='up'], [data-cue='high']) {
   background: linear-gradient(to top, #44e0c6 90%, #f15335 90%);
 }
-@media (orientation: landscape) {
-  #game-ui .foil-height.final-turn {
-    left: calc(50% - 38vmin);
-  }
-  #game-ui .foil-height.side-view {
-    left: calc(50% - 26vmin);
+#game-ui .foil-height small {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 9px);
+  transform: translateX(-50%);
+  border-radius: 8px;
+  font-size: clamp(13px, 2vmin, 21px);
+  padding: 3px 6px;
+  background: var(--print);
+  color: white;
+  font-weight: 800;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+#game-ui.ride .speed {
+  margin: 0;
+  padding: 0.28em 0.5em;
+  border-radius: 12px;
+  font-size: clamp(13px, 1.9vmin, 20px);
+  font-variant-numeric: tabular-nums;
+}
+#game-ui.ride .speed b {
+  font-size: 1.85em;
+  color: var(--mint);
+}
+@media (max-width: 760px) {
+  #game-ui.ride .speed {
+    position: absolute;
+    top: calc(100% + 5px);
+    right: 0;
   }
 }
-@media (max-width: 420px) {
-  #game-ui .foil-height {
-    left: calc(50% - 67px);
-  }
-  #game-ui .foil-height strong {
-    right: 14px;
+@media (max-height: 430px) {
+  #game-ui.ride .foil-height {
+    top: 48%;
+    height: 61px;
   }
 }
 
@@ -1992,7 +2016,16 @@ body #boot {
   --up-size: clamp(96px, 15vmin, 126px);
   --edge: clamp(12px, 3.5vmin, 32px);
 }
-#game-ui .up-button,
+#game-ui .up-button {
+  position: absolute;
+  right: var(--edge);
+  bottom: var(--edge);
+  width: var(--up-size);
+  height: var(--up-size);
+  padding: 0;
+  touch-action: none;
+}
+#game-ui .up-button span,
 #game-ui.touch .shoo {
   position: absolute;
   border: 3px solid var(--paper);
@@ -2013,12 +2046,21 @@ body #boot {
     0 4px 0 var(--ink),
     0 5px 16px #0b265a77;
 }
+#game-ui .up-button span {
+  position: static;
+  width: 82%;
+  height: 82%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: clamp(14px, 2vmin, 20px);
+}
 #game-ui .up-button .icon {
   width: 46%;
   height: 46%;
   color: var(--mint);
 }
-#game-ui .up-button.pressed {
+#game-ui .up-button.pressed span {
   background: var(--mint);
   color: var(--ink);
   text-shadow: none;
@@ -2027,11 +2069,11 @@ body #boot {
   color: inherit;
 }
 #game-ui.touch .shoo {
-  --hand: clamp(72px, 11vmin, 88px);
+  --hand: clamp(62px, 10vmin, 76px);
   width: var(--hand);
   height: var(--hand);
   font-size: 14px;
-  bottom: calc(var(--edge) + var(--up-size) + 16px);
+  bottom: calc(var(--edge) + var(--up-size) + 6px);
   right: calc(var(--edge) + (var(--up-size) - var(--hand)) / 2);
   background:
     radial-gradient(circle, var(--print) 61%, transparent 63%),
@@ -2044,27 +2086,39 @@ body #boot {
   width: 44%;
   height: 44%;
 }
-#game-ui .thumb-pad:not([hidden]) {
+#game-ui .steer-buttons {
   position: absolute;
-  bottom: calc(var(--edge) + 17px);
-  left: var(--edge);
-  width: clamp(112px, 28vmin, 178px);
-  height: 56px;
-  background: #0a235d55;
-  border: 2px solid #fffc;
-  border-radius: 40px;
   display: flex;
-  align-items: center;
-  justify-content: space-evenly;
-  font-size: 40px;
-  color: white;
-  opacity: 0.65;
+  gap: clamp(7px, 2vmin, 15px);
+  left: var(--edge);
+  bottom: calc(var(--edge) + 14px);
 }
-#game-ui .thumb-pad i {
-  border-radius: 50%;
-  height: 36px;
-  width: 36px;
-  background: #fffc;
+#game-ui .steer-buttons button {
+  width: clamp(56px, 16vmin, 78px);
+  aspect-ratio: 1;
+  padding: 0;
+  background: #0b2c59d9;
+  color: white;
+  border: 2px solid var(--paper);
+  border-radius: 45%;
+  box-shadow: 0 3px 0 var(--ink);
+  touch-action: none;
+}
+#game-ui .steer-buttons .icon {
+  width: 56%;
+  height: 56%;
+  transform: rotate(-90deg);
+}
+#game-ui [data-turn='1'] .icon {
+  transform: rotate(90deg);
+}
+#game-ui.turn-step .steer-buttons button {
+  border-color: var(--mint);
+}
+#game-ui .steer-buttons button.pressed {
+  color: var(--ink);
+  background: var(--mint);
+  transform: translateY(2px);
 }
 #game-ui [hidden] {
   display: none !important;
@@ -2323,7 +2377,7 @@ body #boot {
     padding: 0.2em 0.25em;
   }
   #game-ui .hint:not(:empty) {
-    top: 23%;
+    top: max(23%, 149px);
     max-width: 92%;
     font-size: clamp(16px, 4vw, 19px);
   }
@@ -2431,22 +2485,6 @@ body #boot {
 #game-ui .manifest .cargo span {
   filter: none;
 }
-#game-ui.turn-step.touch .thumb-pad {
-  opacity: 0.95;
-  background: var(--print);
-}
-#game-ui.turn-step.touch:not(.calm) .thumb-pad i {
-  animation: slide-pad 1.3s ease-in-out infinite alternate;
-  background: var(--mint);
-}
-@keyframes slide-pad {
-  from {
-    transform: translateX(-45%);
-  }
-  to {
-    transform: translateX(45%);
-  }
-}
 #game-ui.calm .hint b {
   animation: none;
 }
@@ -2456,6 +2494,34 @@ body #boot {
   }
 }
 @media (max-width: 349px) {
-  #game-ui .points { padding-inline: 2px; letter-spacing: -.04em }
-  #game-ui .compass span { padding-inline: 4px; letter-spacing: -.03em }
+  #game-ui .points {
+    padding-inline: 2px;
+    letter-spacing: -0.04em;
+  }
+  #game-ui .compass span {
+    padding-inline: 4px;
+    letter-spacing: -0.03em;
+  }
+}
+
+@media (orientation: landscape) and (max-width: 760px) {
+  #game-ui.ride .instruments {
+    flex-direction: row;
+    gap: 4px;
+  }
+  #game-ui.ride .hint:not(:empty) {
+    top: 72px;
+    max-width: 58%;
+  }
+}
+@media (max-height: 340px) {
+  #game-ui .panel.dock .shop-row {
+    margin-top: 3px;
+  }
+  #game-ui .panel.dock .shop-row button {
+    padding-block: 1px;
+  }
+  #game-ui .panel.dock .departments {
+    margin-top: 2px;
+  }
 }

@@ -80,3 +80,11 @@ The lesson waits in calm water for lift and turn, then ends on an actual flag cr
 Use the result card for route, vehicle speed, points and money. Keep only the flag count, cargo, direction, timer and pause during play, with temporary instructions and feedback. Update the existing browser assertions for the relocated instruments, the title-only rotation message, the four guide pictures and the separate UP target. Keep the original retry, scoring, persistence and keyboard checks.
 
 An independent reviewer saw only the opening and first 11 seconds of riding. They understood both control schemes, the 12 flag pairs and the gulls. Their comments led to the destination on the title, a sliding thumb marker and higher contrast on points. The review tested images, not human reaction times.
+
+## 2027-01-02 · Mobile controls and first ride
+
+- Restore live speed and a left-side height gauge in centimetres. Keep the compact UP face inside the original hit area. Independent steering pointers allow both thumbs to work at once. Keep water drag and keyboard steering.
+- Save the lesson at entry so restarting cannot replay it. Teach the first gull independently. Restrict slow motion to that encounter. Use small arrows at the gauge for later hazards. Keep the first ride free of breakfast messages and limit later rides to one quiet stretch.
+- The camera trails the board. Leave gate geometry upright for ten metres after crossing so the pennants pass overhead.
+- Cap automatic Balanced touch rendering at 1.25 device pixels per CSS pixel. If Smooth still misses its frame budget, reduce the buffer once more. Explicit quality choices and HUD resolution stay intact.
+- Keep the application draft and both local trailers free of personal inspiration credits.

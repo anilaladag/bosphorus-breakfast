@@ -9,7 +9,7 @@ export function teach(f: Frame) {
   if (!k) return ''
   const t = words(f.save.lang)
   const turn = k.startsWith('hint.steer')
-  const up = k.startsWith('hint.rise')
+  const up = k.startsWith('hint.rise') || k.startsWith('hint.balance')
   const flags = k === 'open.gates'
   const gull = k.startsWith('hint.gull')
   const key = turn ? 'A D' : up ? t('guide.space') : '↑'

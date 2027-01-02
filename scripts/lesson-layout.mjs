@@ -25,6 +25,8 @@ try {
         ? [
             [390, 844],
             [360, 640],
+            [320, 568],
+            [568, 320],
             [844, 390],
             [768, 1024],
           ]
@@ -58,7 +60,7 @@ try {
           const errors = await page.evaluate(() => {
             const problems = []
             const check =
-              'button,.hint,.compass,.cargo,.clock,.points,.thumb-pad,.rotate,.intro p,.intro h1,.reply,.panel,.dock p,.pictures li'
+              'button,.hint,.compass,.cargo,.clock,.points,.speed,.foil-height,.foil-height strong,.foil-height small,.rotate,.intro p,.intro h1,.reply,.panel,.dock p,.pictures li'
             const shown = Array.from(document.querySelectorAll(check)).filter(
               (x) => x.getBoundingClientRect().width && !x.hidden,
             )
@@ -70,7 +72,8 @@ try {
                 a.right > innerWidth + 0.5 ||
                 a.top < -0.5 ||
                 a.bottom > innerHeight + 0.5 ||
-                el.scrollWidth > el.clientWidth + 2 ||
+                (!el.matches('.foil-height') &&
+                  el.scrollWidth > el.clientWidth + 2) ||
                 (el.scrollHeight > el.clientHeight + 2 &&
                   getComputedStyle(el).overflowY !== 'visible')
               )

@@ -5,7 +5,15 @@ export class Controls {
   keys = new Set<string>()
   lifting = new Set<number>()
   steering = -1
-  turns = 0
+  private turns = new Map<number, HTMLElement>()
+  private direction = 0
+  private updateDirection() {
+    this.direction = 0
+    for (const button of this.turns.values()) {
+      button.classList.add('pressed')
+      this.direction += Number(button.dataset.turn)
+    }
+  }
   private moved = false
   private assisted = false
 
@@ -16,6 +24,9 @@ export class Controls {
     this.assisted = false
     this.keys.clear()
     this.lifting.clear()
+    for (const button of this.turns.values()) button.classList.remove('pressed')
+    this.turns.clear()
+    this.direction = 0
     this.steering = -1
     this.drag = 0
     Object.assign(this.input, {
@@ -30,6 +41,7 @@ export class Controls {
       i = this.input
     i.steer = clamp(
       this.drag +
+        this.direction +
         Number(k.has('KeyD') || k.has('ArrowRight')) -
         Number(k.has('KeyA') || k.has('ArrowLeft')),
       -1,
@@ -44,7 +56,7 @@ export class Controls {
     return i
   }
   // Keep the raw input for lessons. Apply turn assistance only to a
-  // released drag, so it can never complete the lesson by itself.
+  // released touch, so it can never complete the lesson by itself.
   private drive = { ...this.input }
   forRide(s: SimState) {
     const raw = this.read()
@@ -57,10 +69,10 @@ export class Controls {
       this.assisted = false
       return raw
     }
-    if (this.steering === -1 && !this.assisted && s.lesson !== 'flags')
-      return raw
+    const turning = this.steering !== -1 || this.turns.size > 0
+    if (!turning && !this.assisted && s.lesson !== 'flags') return raw
     const i = Object.assign(this.drive, raw)
-    if (this.steering !== -1) i.steer *= 0.39
+    if (turning) i.steer *= 0.39
     else {
       const g = courseFor(s.options.runNumber).gates[s.nextGate]
       if (g) {
@@ -107,12 +119,16 @@ export class Controls {
     canvas.oncontextmenu = (e) => e.preventDefault()
     window.addEventListener('pointerdown', (e) => {
       const up = (e.target as Element).closest?.('.up-button')
-      if (!up && e.target !== canvas) return
+      const turn = (e.target as Element).closest<HTMLElement>('[data-turn]')
+      if (!up && !turn && e.target !== canvas) return
       e.preventDefault()
       if (e.button !== 0 || action('tap')) return
-      const owner = up ?? canvas
+      const owner = turn ?? up ?? canvas
       owner.setPointerCapture(e.pointerId)
-      if (up || e.pointerType === 'mouse') {
+      if (turn) {
+        this.turns.set(e.pointerId, turn)
+        this.updateDirection()
+      } else if (up || e.pointerType === 'mouse') {
         if (!this.read().lift) this.input.liftPressed = true
         this.lifting.add(e.pointerId)
         up?.classList.add('pressed')
@@ -127,11 +143,17 @@ export class Controls {
       const dx = e.clientX - this.base
       this.drag = Math.sign(dx) * clamp((Math.abs(dx) - 6) / 84, 0, 1) || 0
       if (!this.moved && Math.abs(dx) >= 18) {
-        this.turns++
         this.moved = true
       }
     }
     const end = (e: PointerEvent) => {
+      const turn = this.turns.get(e.pointerId)
+      if (turn) {
+        this.turns.delete(e.pointerId)
+        turn.classList.remove('pressed')
+        this.updateDirection()
+        this.assisted = true
+      }
       if (this.lifting.delete(e.pointerId) && !this.lifting.size)
         document.querySelector('.up-button')?.classList.remove('pressed')
       if (e.pointerId === this.steering) {

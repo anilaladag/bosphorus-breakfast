@@ -54,16 +54,16 @@ The hand never rests: **hold Space to rise, let go to sink.** Too low drags in t
 - **Again** (R, Space or Enter) starts a new run in under 1.5 s from the click to moving. No scene rebuild: reset state and reuse objects.
 - **dock.** Camera A with the vehicle in front of the boathouse. Three shop tabs pair vehicles with paint, outfits with hats, and trays with wake colours. Players can preview vehicles, trays and outfits before buying. Ride starts with the equipped items. Returning players can also reach the dock from the title.
 
-**Breakfast messages.** The table sends up to three brief messages below the score on quiet stretches. Hints and hazards take priority. The messages change on alternate deliveries. At the result, two guests take turns reacting to the remaining bread or to the uninvited gull. Their speech bubbles follow the speakers. Never delay replay, the dock or sharing. Keep the clean photograph free of overlays.
+**Breakfast messages.** The table stays quiet on the tutorial ride. Later rides get at most one short message below the score on a quiet stretch. Hints and hazards take priority. The messages change on alternate deliveries. At the result, two guests take turns reacting to the remaining bread or to the uninvited gull. Their speech bubbles follow the speakers. Never delay replay, the dock or sharing. Keep the clean photograph free of overlays.
 
-**Hints.** Each hint appears once ever (saved), at most 2.5 s, one line, at the lower third. Order: `rise`, `release` (first time above 0.7 m), `steer` (2 s later), `simit` (at along 90), `gull` (first warning), `current` (20 m before band 1), `wake` (at along 520), `line` (when caught), `finish` (at along 1380). If two are due, the danger wins.
+**Hints.** Save the tutorial when the first ride begins. Teach lift, steering, a first gate and how to balance for speed. On the first gull attack, explain how to scare the gull or release lift to duck. Remember this separately if the first ride ended early. Later threats use the gauge and the hand. Keep the guide available from the title and pause menus.
 
 ## 4. Controls
 
 | Action | Keyboard | Touch (landscape) |
 |---|---|---|
-| Rise / sink | Hold / release **Space** (also W, Up, left mouse button) | Hold / release **UP** (96 px minimum) |
-| Steer | A, D or Left, Right | Slide on either half of the water. Full turn at 90 px. On release turn gently toward the next flags. |
+| Rise / sink | Hold / release **Space** (also W, Up, left mouse button) | Hold / release **UP** (compact face, 96 px minimum hit area) |
+| Steer | A, D or Left, Right | Hold a left or right button or slide on either half of the water. Full turn at 90 px. On release turn gently toward the next flags. |
 | Shoo gulls | E or F | SCARE above UP, only during an attack or with a gull on the tray |
 | Again / pause / sound | R / Esc or P / M | Buttons at the top, at least 48 px |
 
@@ -138,7 +138,7 @@ Events are emitted by the simulation and consumed by view, sound and HUD.
 Buoys radius 2.2 m, boats 4 m, ferry as a capsule (half length 26, radius 6), land polygons. Effect: 3 simit unless immune, speed 3, pushed out to the edge of the obstacle, heading turned 25° away from it, 1.5 s immunity. At land: moved back 6 m and turned up to 40° toward open water. Simit never goes below 0.
 
 ### 6.5 Missing the pier
-If `along > 1580`, or `along > 1517` with `side > 0`, and not arrived: once per run an extra flock starts, `hint.finish` shows, and the finish arrow pulses.
+If `along > 1580`, or `along > 1517` with `side > 0`, and not arrived: once per run an extra flock starts, the finish arrow pulses.
 
 ### 6.6 Wind
 Pushes toward (+0.707 x, −0.707 z), so against the current, to the rider's right. Strength × (0.5 + 0.5·sin(0.7·t)). Flags, foam streaks and the rider's shirt show it.
@@ -242,9 +242,9 @@ Everything is made with Web Audio at run time. One master limiter. No downloads.
 **HUD** (nothing else during the ride):
 - Top left: one ring for each of the 12, 15 or 18 simit on the starting tray. Lost ones become outlines. The last 3 pulse once.
 - The first lesson waits for lift, turn and a flag crossing before dangers. Skip only skips the story. Existing players see it once. UP levels out on the first two deliveries. Tests can disable this setting.
-- During each first danger slow to 40% for up to three seconds. Give one short instruction with an icon above the rider.
-- During play show simit, flags passed, one arrow with distance, time and pause. Move route, speed, money and points to results. The arrow points to the pier after the last flags.
-- Join the yellow flags with pennants. Mark the gap with arrows on the water. A pass gives a flash, points and sound.
+- On the first gull attack only, slow to 40% for up to three seconds. Give one short instruction with an icon above the rider.
+- During play show simit, flags passed, one arrow with distance, time, speed and pause. Keep a height meter on the left with a moving needle, centimetres and directional cues. Show route, money and total points on results. The arrow points to the pier after the last flags.
+- Join the yellow flags with pennants. Keep the posts at full height until behind the chase camera. Mark the gap with arrows on the water. A pass gives a flash, points and sound.
 
 **Result card**, lower left, never over the table: mood line, `9 / 12 simit`, time, money earned as one line, buttons **Again** (focused), **Share**, **Dock**.
 
@@ -268,7 +268,7 @@ The arrow "→" is not in the font: draw it as a small line icon in the same wei
 | Sea detail | Full | Full | Reduced |
 | Highlights | Full | Simplified | Simplified |
 
-Start at Balanced on touch devices and High elsewhere. Measure every two seconds during the title and every ride. Step down if more than 10% of frames exceed 19 ms in each half of the window. Ignore isolated spikes and pauses. A manual quality selection takes priority for the current session. Never step up during a ride. Limit the backing buffer to 2.40, 1.55 and 0.96 megapixels respectively while keeping the HUD at native resolution.
+Start at Balanced on touch devices and High elsewhere. Measure every two seconds during the title and every ride. Step down if more than 10% of frames exceed 19 ms in each half of the window. Ignore isolated spikes and pauses. A manual quality selection takes priority for the current session. Never step up during a ride. Limit the backing buffer to 2.40, 1.55 and 0.96 megapixels respectively while keeping the HUD at native resolution. Automatic Balanced on touch caps pixel ratio at 1.25. Under sustained load at Smooth, allow a further 15% drop in each buffer dimension on touch devices.
 
 Budgets on High at 1920 × 1080: at most 250 draw calls, 900,000 triangles, 220 MB GPU textures and buffers, download at most 25 MB, first play within 10 s on 20 Mbit. Targets: 60 fps on a normal laptop, 30 fps on a mid-range phone in Smooth. No per-frame allocation in the main loop. 10 restarts must not grow `renderer.info.memory`.
 
