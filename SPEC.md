@@ -63,11 +63,11 @@ The hand never rests: **hold Space to rise, let go to sink.** Too low drags in t
 | Action | Keyboard | Touch (landscape) |
 |---|---|---|
 | Rise / sink | Hold / release **Space** (also W, Up, left mouse button) | Hold / release **UP** (compact face, 96 px minimum hit area) |
-| Steer | A, D or Left, Right | Hold a left or right button or slide on either half of the water. Full turn at 90 px. On release turn gently toward the next flags. |
+| Steer | A, D or Left, Right | Hold a left or right button, slide between the arrows or drag on either half of the water. Leaving the arrow pad releases that turn. Full turn at 90 px. On release turn gently toward the next flags. |
 | Shoo gulls | E or F | SCARE above UP, only during an attack or with a gull on the tray |
 | Again / pause / sound | R / Esc or P / M | Buttons at the top, at least 48 px |
 
-No brake, no camera control. `event.repeat` is ignored. Blur and hidden tabs release all inputs. Cancelling a pointer releases only that finger. `preventDefault` on Space, arrows and touch moves over the canvas. Gamepad is not needed.
+No brake, no camera control. `event.repeat` is ignored. Blur and hidden tabs release all inputs. Cancelling a pointer releases only that finger. Reconcile missed releases with the remaining native touches. `preventDefault` on Space, arrows and touch moves over the canvas. Gamepad is not needed.
 
 ## 5. Ride simulation
 
@@ -243,7 +243,7 @@ Everything is made with Web Audio at run time. One master limiter. No downloads.
 - Top left: one ring for each of the 12, 15 or 18 simit on the starting tray. Lost ones become outlines. The last 3 pulse once.
 - The first lesson waits for lift, turn and a flag crossing before dangers. Skip only skips the story. Existing players see it once. UP levels out on the first two deliveries. Tests can disable this setting.
 - On the first gull attack only, slow to 40% for up to three seconds. Give one short instruction with an icon above the rider.
-- During play show simit, flags passed, one arrow with distance, time, speed and pause. Keep a height meter on the left with a moving needle, centimetres and directional cues. Show route, money and total points on results. The arrow points to the pier after the last flags.
+- During play show simit, flags passed, one arrow with distance, time, speed and pause. Keep a height meter beside the rider on desktop and near the left edge on touch screens, with a moving needle, centimetres and directional cues. Show route, money and total points on results. The arrow points to the pier after the last flags.
 - Join the yellow flags with pennants. Keep the posts at full height until behind the chase camera. Mark the gap with arrows on the water. A pass gives a flash, points and sound.
 
 **Result card**, lower left, never over the table: mood line, `9 / 12 simit`, time, money earned as one line, buttons **Again** (focused), **Share**, **Dock**.

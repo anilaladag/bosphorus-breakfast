@@ -1,5 +1,9 @@
 import { test, expect, type Page } from '@playwright/test'
 const state = (p: Page) => p.evaluate(() => window.__GAME_DEBUG__.getState())
+async function point(page: Page, selector: string, id: number) {
+  const r = (await page.locator(selector).boundingBox())!
+  return { x: r.x + r.width / 2, y: r.y + r.height / 2, id }
+}
 async function start(p: Page) {
   await p.goto('./?lang=en')
   await p.waitForFunction(() => window.__READY__)
@@ -123,11 +127,7 @@ test('two thumbs can hold UP and turn either way, then restart without replaying
 }) => {
   await start(page)
   const cd = await page.context().newCDPSession(page)
-  const at = async (selector: string, id: number) => {
-    const r = (await page.locator(selector).boundingBox())!
-    return { x: r.x + r.width / 2, y: r.y + r.height / 2, id }
-  }
-  const up = await at('.up-button', 1)
+  const up = await point(page, '.up-button', 1)
   const speed = await page.locator('.speed').innerText()
   await cd.send('Input.dispatchTouchEvent', {
     type: 'touchStart',
@@ -141,7 +141,7 @@ test('two thumbs can hold UP and turn either way, then restart without replaying
   ).toBeGreaterThan(20)
   await expect.poll(() => page.locator('.speed').innerText()).not.toBe(speed)
   for (const steer of [-1, 1]) {
-    const turn = await at('[data-turn="' + steer + '"]', 2)
+    const turn = await point(page, '[data-turn="' + steer + '"]', 2)
     await cd.send('Input.dispatchTouchEvent', {
       type: 'touchStart',
       touchPoints: [up, turn],
@@ -161,4 +161,81 @@ test('two thumbs can hold UP and turn either way, then restart without replaying
   await start(page)
   await expect(page.locator('.hint')).toBeEmpty()
   expect((await state(page)).options.lesson).toBe(false)
+})
+
+test('turn follows a sliding thumb and releases outside the pad without interrupting UP', async ({
+  page,
+}) => {
+  await start(page)
+  const cd = await page.context().newCDPSession(page)
+  const up = await point(page, '.up-button', 1)
+  const left = await point(page, '[data-turn="-1"]', 2)
+  const right = await point(page, '[data-turn="1"]', 2)
+  await cd.send('Input.dispatchTouchEvent', {
+    type: 'touchStart',
+    touchPoints: [up, left],
+  })
+  expect((await state(page)).inputs).toMatchObject({ lift: true, steer: -1 })
+  for (const [finger, steer] of [
+    [right, 1],
+    [{ ...left, y: left.y - 100 }, 0],
+    [left, -1],
+  ] as const) {
+    await cd.send('Input.dispatchTouchEvent', {
+      type: 'touchMove',
+      touchPoints: [up, finger],
+    })
+    // Chromium may coalesce successive moves until the next animation frame.
+    await expect
+      .poll(async () => (await state(page)).inputs, {
+        timeout: 500,
+        intervals: [16],
+      })
+      .toMatchObject({ lift: true, steer })
+    await expect(page.locator('[data-turn].pressed')).toHaveCount(
+      Math.abs(steer),
+    )
+  }
+  await cd.send('Input.dispatchTouchEvent', {
+    type: 'touchCancel',
+    touchPoints: [],
+  })
+  expect((await state(page)).inputs).toMatchObject({ lift: false, steer: 0 })
+  await expect(page.locator('.pressed')).toHaveCount(0)
+})
+
+test('native touch list clears missed pointer releases independently', async ({
+  page,
+}) => {
+  // Simulate a browser dropping the end of its pointer stream.
+  await page.addInitScript(() => {
+    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'])
+      window.addEventListener(type, (e) => e.stopImmediatePropagation(), true)
+  })
+  await start(page)
+  const cd = await page.context().newCDPSession(page)
+  const up = await point(page, '.up-button', 1)
+  const left = await point(page, '[data-turn="-1"]', 2)
+  for (const released of [left, up]) {
+    await cd.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [up, left],
+    })
+    expect((await state(page)).inputs).toMatchObject({ lift: true, steer: -1 })
+    await cd.send('Input.dispatchTouchEvent', {
+      type: 'touchEnd',
+      touchPoints: [released],
+    })
+    expect((await state(page)).inputs).toMatchObject({
+      lift: released !== up,
+      steer: released === left ? 0 : -1,
+    })
+    await expect(page.locator('.pressed')).toHaveCount(1)
+    await cd.send('Input.dispatchTouchEvent', {
+      type: 'touchCancel',
+      touchPoints: [],
+    })
+    expect((await state(page)).inputs).toMatchObject({ lift: false, steer: 0 })
+    await expect(page.locator('.pressed')).toHaveCount(0)
+  }
 })

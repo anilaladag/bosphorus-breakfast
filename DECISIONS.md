@@ -88,3 +88,8 @@ An independent reviewer saw only the opening and first 11 seconds of riding. The
 - The camera trails the board. Leave gate geometry upright for ten metres after crossing so the pennants pass overhead.
 - Cap automatic Balanced touch rendering at 1.25 device pixels per CSS pixel. If Smooth still misses its frame budget, reduce the buffer once more. Explicit quality choices and HUD resolution stay intact.
 - Keep the application draft and both local trailers free of personal inspiration credits.
+
+## 2027-01-02 · Touch release and desktop height
+
+- While one thumb holds UP, the other can slide between arrows and off the pad. Track each touch separately and check the remaining native contacts when a release or cancellation arrives. This also clears stale pressed states if the browser drops a pointer event.
+- Keep the mobile instrument layout. On desktop, position the height gauge just left of the rider and direct its cues outward so they stay clear of the tray.

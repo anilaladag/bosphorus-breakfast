@@ -5,11 +5,15 @@ export class Controls {
   keys = new Set<string>()
   lifting = new Set<number>()
   steering = -1
-  private turns = new Map<number, HTMLElement>()
+  private turns = new Map<number, HTMLElement | null>()
+  // Touch identifiers and pointer ids need not match. Native touches
+  // keep their original target even when a thumb moves to the other arrow.
+  private touches = new Map<number, HTMLElement>()
   private direction = 0
   private updateDirection() {
     this.direction = 0
     for (const button of this.turns.values()) {
+      if (!button) continue
       button.classList.add('pressed')
       this.direction += Number(button.dataset.turn)
     }
@@ -23,8 +27,12 @@ export class Controls {
   release = () => {
     this.assisted = false
     this.keys.clear()
+    if (this.lifting.size)
+      document.querySelector('.up-button')?.classList.remove('pressed')
     this.lifting.clear()
-    for (const button of this.turns.values()) button.classList.remove('pressed')
+    this.touches.clear()
+    for (const button of this.turns.values())
+      button?.classList.remove('pressed')
     this.turns.clear()
     this.direction = 0
     this.steering = -1
@@ -112,59 +120,108 @@ export class Controls {
       pause()
     }
     window.addEventListener('blur', blur)
+    window.addEventListener('pagehide', blur)
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) blur()
     })
     canvas.style.touchAction = 'none'
     canvas.oncontextmenu = (e) => e.preventDefault()
-    window.addEventListener('pointerdown', (e) => {
-      const up = (e.target as Element).closest?.('.up-button')
-      const turn = (e.target as Element).closest<HTMLElement>('[data-turn]')
-      if (!up && !turn && e.target !== canvas) return
-      e.preventDefault()
-      if (e.button !== 0 || action('tap')) return
-      const owner = turn ?? up ?? canvas
-      owner.setPointerCapture(e.pointerId)
-      if (turn) {
-        this.turns.set(e.pointerId, turn)
-        this.updateDirection()
-      } else if (up || e.pointerType === 'mouse') {
-        if (!this.read().lift) this.input.liftPressed = true
-        this.lifting.add(e.pointerId)
-        up?.classList.add('pressed')
-      } else if (this.steering === -1) {
-        this.moved = false
-        this.steering = e.pointerId
-        this.base = e.clientX
-      }
-    })
-    canvas.onpointermove = (e) => {
-      if (this.steering !== e.pointerId) return
-      const dx = e.clientX - this.base
-      this.drag = Math.sign(dx) * clamp((Math.abs(dx) - 6) / 84, 0, 1) || 0
-      if (!this.moved && Math.abs(dx) >= 18) {
-        this.moved = true
-      }
-    }
-    const end = (e: PointerEvent) => {
-      const turn = this.turns.get(e.pointerId)
-      if (turn) {
-        this.turns.delete(e.pointerId)
-        turn.classList.remove('pressed')
+    const end = (id: number) => {
+      this.touches.delete(id)
+      const turn = this.turns.get(id)
+      if (this.turns.delete(id)) {
+        turn?.classList.remove('pressed')
         this.updateDirection()
         this.assisted = true
       }
-      if (this.lifting.delete(e.pointerId) && !this.lifting.size)
+      if (this.lifting.delete(id) && !this.lifting.size)
         document.querySelector('.up-button')?.classList.remove('pressed')
-      if (e.pointerId === this.steering) {
+      if (id === this.steering) {
         this.assisted ||= this.moved
         this.steering = -1
         this.drag = 0
       }
     }
-    window.addEventListener('pointerup', end)
-    window.addEventListener('pointercancel', end)
-    window.addEventListener('lostpointercapture', end)
+    const finish = (e: PointerEvent) => end(e.pointerId)
+    window.addEventListener('pointerup', finish, true)
+    window.addEventListener('pointercancel', finish, true)
+    window.addEventListener('lostpointercapture', finish, true)
+
+    // A system gesture can interrupt the pointer stream. Only clear
+    // controls whose fingers have gone, preserving the other thumb.
+    const reconcile = (event: TouchEvent) => {
+      for (const [id, origin] of this.touches) {
+        let held = false
+        for (const touch of event.touches) {
+          if (origin.contains(touch.target as Node)) {
+            held = true
+            break
+          }
+        }
+        if (!held) end(id)
+      }
+    }
+    window.addEventListener('touchend', reconcile, {
+      capture: true,
+      passive: true,
+    })
+    window.addEventListener('touchcancel', reconcile, {
+      capture: true,
+      passive: true,
+    })
+    window.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'touch' && e.isPrimary)
+        for (const id of this.touches.keys()) end(id)
+      const up = (e.target as Element).closest<HTMLElement>('.up-button')
+      const turn = (e.target as Element).closest<HTMLElement>('[data-turn]')
+      if (!up && !turn && e.target !== canvas) return
+      e.preventDefault()
+      if (e.button !== 0 || action('tap')) return
+      const owner = turn ?? up ?? canvas
+      const id = e.pointerId
+      end(id)
+      owner.setPointerCapture(id)
+      if (e.pointerType === 'touch') this.touches.set(id, owner)
+      if (turn) {
+        this.turns.set(id, turn)
+        this.updateDirection()
+      } else if (up || e.pointerType === 'mouse') {
+        if (!this.read().lift) this.input.liftPressed = true
+        this.lifting.add(id)
+        up?.classList.add('pressed')
+      } else if (this.steering === -1) {
+        this.moved = false
+        this.steering = id
+        this.base = e.clientX
+      }
+    })
+    window.addEventListener('pointermove', (e) => {
+      const id = e.pointerId
+      if (!e.buttons) {
+        if (this.lifting.has(id) || this.turns.has(id) || this.steering === id)
+          end(id)
+        return
+      }
+      if (this.turns.has(id)) {
+        // Pointer capture keeps delivering moves to the original arrow.
+        // Follow the thumb across the pad, with neutral water outside it.
+        const next =
+          document
+            .elementFromPoint(e.clientX, e.clientY)
+            ?.closest<HTMLElement>('[data-turn]') ?? null
+        const previous = this.turns.get(id)
+        if (previous !== next) {
+          previous?.classList.remove('pressed')
+          this.turns.set(id, next)
+          this.updateDirection()
+        }
+        return
+      }
+      if (this.steering !== id) return
+      const dx = e.clientX - this.base
+      this.drag = Math.sign(dx) * clamp((Math.abs(dx) - 6) / 84, 0, 1) || 0
+      if (Math.abs(dx) >= 18) this.moved = true
+    })
     canvas.addEventListener('touchmove', (e) => e.preventDefault(), {
       passive: false,
     })

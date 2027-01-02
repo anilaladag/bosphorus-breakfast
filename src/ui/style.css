@@ -1254,6 +1254,15 @@ body #boot {
   opacity: 0.84;
   text-shadow: none;
 }
+/* In the chase view keep the meter beside the rider, with cues outside. */
+#game-ui.ride:not(.touch) .foil-height {
+  left: max(65px, calc(50% - clamp(90px, 18vmin, 235px)));
+  top: 70%;
+}
+#game-ui.ride:not(.touch) .foil-height strong {
+  left: auto;
+  right: 21px;
+}
 #game-ui .foil-height i {
   position: absolute;
   bottom: 0;
@@ -2011,7 +2020,7 @@ body #boot {
   }
 }
 
-/* A pointer belongs to its original control until it lifts. */
+/* Lift stays captured. Steering follows the thumb between arrows. */
 #game-ui.ride.touch {
   --up-size: clamp(96px, 15vmin, 126px);
   --edge: clamp(12px, 3.5vmin, 32px);
@@ -2114,6 +2123,10 @@ body #boot {
 }
 #game-ui.turn-step .steer-buttons button {
   border-color: var(--mint);
+}
+/* A browser may keep :active on the first button in a multi-touch gesture. */
+#game-ui .steer-buttons button:enabled:active:not(.pressed) {
+  transform: none;
 }
 #game-ui .steer-buttons button.pressed {
   color: var(--ink);

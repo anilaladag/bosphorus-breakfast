@@ -22,7 +22,7 @@ Look for the cat waiting beside the fisherman on the Beylerbeyi jetty. Another h
 
 [![A gull dives ahead of a gold slalom gate](docs/slalom/gulls.png)](https://bosphorus-breakfast.anilaladag.chatgpt.site/)
 
-**First trip.** Go up, turn, then ride between the yellow flags. The first ride teaches these actions once per save, even if you skip the story. The left gauge reads board height in centimetres. Tap and release UP to keep the needle in the green and watch your speed at the top right. On the first two deliveries you can hold UP safely. After that, let go before you go too high. Only the first gull attack slows down briefly. Later attacks use the hand and the gauge.
+**First trip.** Go up, turn, then ride between the yellow flags. The first ride teaches these actions once per save, even if you skip the story. The gauge beside the rider shows board height in centimetres. On touch screens it stays at the left edge. Tap and release UP to keep the needle in the green and watch your speed at the top right. On the first two deliveries you can hold UP safely. After that, let go before you go too high. Only the first gull attack slows down briefly. Later attacks use the hand and the gauge.
 
 Let go before a gull reaches you or wave it away. A wave costs no bread and takes 2.6 seconds to recharge. Watch for the two arms of the V behind the ferry. Rise over both for a boost. Between gates six and seven listen for a sonar ping and steer around the bubbles. Follow the arrow through the fishing lines and turn right at the mosque. Each missing ring changes the reception at the table.
 
@@ -30,7 +30,7 @@ Let go before a gull reaches you or wave it away. A wave costs no bread and take
 | --- | --- | --- |
 | Start or rise | Space, W or ↑ to rise. Space starts the game | Tap to start. Hold UP to go up |
 | Settle | Release | Let go of UP |
-| Steer | A / D or ← / → | Hold the left or right arrow, or slide on the water. Use a second finger for UP. |
+| Steer | A / D or ← / → | Slide between the arrows or drag on the water. Use a second finger for UP. |
 | Shoo gulls | E or F | Tap SCARE above UP |
 | Escape fishing line | Tap Space four times | Tap UP four times |
 | Pause | P or Escape | Pause button |

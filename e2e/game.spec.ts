@@ -423,6 +423,13 @@ test('ride instruments remain legible on narrow screens and at full speed', asyn
       await expect(page.locator('.sweep,.route-name,.money')).toHaveCount(0)
       await expect(page.locator('.speed')).toHaveText('65km/sa')
       await expect(page.getByRole('meter')).toBeVisible()
+      const meter = (await page.getByRole('meter').boundingBox())!
+      if (touch) expect(meter.x).toBeLessThan(width * 0.12)
+      else {
+        expect(meter.x).toBeGreaterThan(width * 0.32)
+        expect(meter.x).toBeLessThan(width * 0.45)
+        expect(meter.y + meter.height / 2).toBeGreaterThan(height * 0.61)
+      }
       await expect(page.locator('.points')).toHaveText('0/12 bayrak')
       await expect(page.locator('.pause-button')).toBeVisible()
     }
