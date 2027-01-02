@@ -30,7 +30,7 @@ Let go before a gull reaches you or wave it away. A wave costs no bread and take
 | --- | --- | --- |
 | Start or rise | Space, W or ↑ to rise. Space starts the game | Tap to start. Hold UP to go up |
 | Settle | Release | Let go of UP |
-| Steer | A / D or ← / → | Slide between the arrows or drag on the water. Use a second finger for UP. |
+| Steer | A / D or ← / → | Hold an arrow for a quick turn or drag on the water for finer steering. Release to aim toward the next flags. Use a second finger for UP. |
 | Shoo gulls | E or F | Tap SCARE above UP |
 | Escape fishing line | Tap Space four times | Tap UP four times |
 | Pause | P or Escape | Pause button |

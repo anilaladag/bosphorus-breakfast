@@ -93,3 +93,8 @@ An independent reviewer saw only the opening and first 11 seconds of riding. The
 
 - While one thumb holds UP, the other can slide between arrows and off the pad. Track each touch separately and check the remaining native contacts when a release or cancellation arrives. This also clears stale pressed states if the browser drops a pointer event.
 - Keep the mobile instrument layout. On desktop, position the height gauge just left of the rider and direct its cues outward so they stay clear of the tray.
+
+## 2027-01-02 · Steering response
+
+- The old 20.11°/s touch limit was lower than the maximum 21.66°/s gate correction. Set the touch arrows to 42.28°/s and water drag to 37.13°/s. Raise keyboard turns from 51.57°/s to 57.75°/s. Keep gate assistance on release and never blend it into active steering.
+- Raise angular acceleration from 6 to 8 rad/s² so a full reversal stays under 300 ms. During the initial lift prompt only, limit heading to ±45° so a new player can still approach the first gate. Vehicle speed and gate positions are unchanged.

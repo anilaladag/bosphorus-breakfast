@@ -1,6 +1,10 @@
 import { courseFor } from '../sim/course'
 import type { SimState } from '../sim/types'
 import { angle, clamp } from '../config'
+// Multipliers on the board's base turn rate. Keep drag slightly finer
+// than the arrows and leave the automatic correction at its old strength.
+const steeringGain = { keyboard: 1.12, arrow: 0.82, drag: 0.72 }
+
 export class Controls {
   keys = new Set<string>()
   lifting = new Set<number>()
@@ -75,12 +79,15 @@ export class Controls {
       this.keys.has('ArrowRight')
     ) {
       this.assisted = false
-      return raw
+      const i = Object.assign(this.drive, raw)
+      i.steer *= steeringGain.keyboard
+      return i
     }
     const turning = this.steering !== -1 || this.turns.size > 0
     if (!turning && !this.assisted && s.lesson !== 'flags') return raw
     const i = Object.assign(this.drive, raw)
-    if (turning) i.steer *= 0.39
+    if (turning)
+      i.steer *= this.direction ? steeringGain.arrow : steeringGain.drag
     else {
       const g = courseFor(s.options.runNumber).gates[s.nextGate]
       if (g) {

@@ -81,7 +81,7 @@ Fixed step `dt = 1/120`. Deterministic. Lives in `src/sim/`, no Three.js, no DOM
 3. **Height.** `lift = up − 0.35 × gullsOnTray`. `a = (held and no stall ? lift : −down) − damping × vy`. Integrate `vy`, then `height`. At `height ≤ 0`: height 0, `vy = max(0, vy)`.
 4. **Crash.** `height > 1.00`: height 0, `vy` 0, speed 8, stall 0.6 s, costs 1 simit unless immune, then 1.5 s immunity.
 5. **Speed target.** Below 0.10 m: 10. From 0.10 to 0.30 m: linear to full speed. Above: full speed (foil 18). Caught in a line: × 0.35. Boost: + 2. Speed moves to the target with +6 / −9 m/s².
-6. **Heading.** `yawRate` moves toward `−steer × 0.9` rad/s at 6 rad/s² (steer −1 is left). Heading integrates `yawRate`.
+6. **Heading.** `yawRate` moves toward `−steer × 0.9` rad/s at 8 rad/s² (negative steer turns left). Scale manual inputs by 1.12 for keyboard, 0.82 for touch arrows and 0.72 for water drag. Apply the existing unscaled gate correction only on release. Limit heading to ±45° during the introductory lift instruction. Heading integrates `yawRate`.
 7. **Position** += forward × speed + current + wind.
 8. Dangers (section 6). 9. Arrival: within 25 m of `route.finish` → `arrived`.
 
@@ -102,7 +102,7 @@ These numbers were checked in an independent simulation: expert 81 s without dan
 - From rest, the board leaves the water 0.3 to 0.5 s after pressing.
 - A press of 0.25 s at 0.5 m raises the peak by 5 to 20 cm. No press ever feels ignored: tilt, hum and spray react within 2 frames.
 - Hovering at 0.55 m needs a tap rhythm of roughly 1 to 2 presses per second.
-- Full left to full right turn takes 0.3 s to start and never spins.
+- A full left to full right reversal reaches the opposite turn rate within 0.3 s.
 
 ## 6. Dangers
 

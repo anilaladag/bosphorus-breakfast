@@ -528,3 +528,24 @@ test('a larger tray pays extra and the new look survives a touch restart', async
   await check()
   await page.close()
 })
+
+test('keyboard can reverse a full turn in under 300 ms', async ({ page }) => {
+  await page.goto('./?lang=en')
+  await page.waitForFunction(() => window.__READY__)
+  await page.keyboard.press('Space')
+  await page.keyboard.press('Enter')
+  await phase(page, 'ride')
+  for (const [key, sign] of [
+    ['ArrowRight', -1],
+    ['a', 1],
+  ] as const) {
+    await page.keyboard.down(key)
+    const t = (await state(page)).time
+    await page.waitForFunction(
+      (t) => window.__GAME_DEBUG__.getState().time >= t,
+      t + 0.27,
+    )
+    expect((await state(page)).yawRate * sign).toBeGreaterThan(1)
+    await page.keyboard.up(key)
+  }
+})

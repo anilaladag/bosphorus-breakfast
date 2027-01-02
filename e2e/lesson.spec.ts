@@ -239,3 +239,40 @@ test('native touch list clears missed pointer releases independently', async ({
     await expect(page.locator('.pressed')).toHaveCount(0)
   }
 })
+
+test('touch steering reaches full turn promptly, reverses and yields to a new command', async ({
+  page,
+}) => {
+  await start(page)
+  const cd = await page.context().newCDPSession(page)
+  const up = await point(page, '.up-button', 1)
+  const left = await point(page, '[data-turn="-1"]', 2)
+  const right = await point(page, '[data-turn="1"]', 3)
+  const send = (
+    type: 'touchStart' | 'touchMove' | 'touchEnd' | 'touchCancel',
+    ...touchPoints: (typeof up)[]
+  ) => cd.send('Input.dispatchTouchEvent', { type, touchPoints })
+  const after = async (seconds: number) => {
+    const t = (await state(page)).time
+    await page.waitForFunction(
+      (t) => window.__GAME_DEBUG__.getState().time >= t,
+      t + seconds,
+    )
+    return (await state(page)).yawRate
+  }
+  await send('touchStart', up)
+  await page.waitForFunction(
+    () => window.__GAME_DEBUG__.getState().lesson === 'turn',
+  )
+  await send('touchStart', up, left)
+  expect(await after(0.15)).toBeGreaterThan(0.7)
+  await send('touchEnd', left)
+  await send('touchStart', up, right)
+  expect(await after(0.25)).toBeLessThan(-0.7)
+  await send('touchEnd', right)
+  const drag = { x: 100, y: 405, id: 4 }
+  await send('touchStart', up, drag)
+  await send('touchMove', up, { ...drag, x: 10 })
+  expect(await after(0.25)).toBeGreaterThan(0.6)
+  await send('touchCancel')
+})

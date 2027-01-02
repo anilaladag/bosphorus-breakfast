@@ -105,7 +105,7 @@ export function stepSim(s: SimState, i: SimInput, dt: number): SimEvent[] {
       (s.caught ? 0.35 : 1) +
     (s.boost ? 2 : 0)
   s.speed = approach(s.speed, target, dt * (target > s.speed ? 6 : 9))
-  s.yawRate = approach(s.yawRate, -i.steer * 0.9, dt * 6)
+  s.yawRate = approach(s.yawRate, -i.steer * 0.9, dt * 8)
   s.heading = angle(s.heading + s.yawRate * dt)
   if (Math.abs(s.side) > 260 || s.along < -40 || s.along > 1700) {
     const toward = Math.atan2(-s.side, clamp(s.along + 80, 0, 1500) - s.along)
@@ -130,7 +130,9 @@ export function stepSim(s: SimState, i: SimInput, dt: number): SimEvent[] {
   // The board still responds to both axes while it waits.
   if (s.lesson) {
     waveHand(s, i, dt)
-    s.heading = clamp(s.heading, -1.32, 1.32)
+    // Keep the first flags ahead while a new rider is still learning lift.
+    const maxHeading = s.lesson === 'rise' ? Math.PI / 4 : 1.32
+    s.heading = clamp(s.heading, -maxHeading, maxHeading)
     s.along = Math.max(0, s.along)
     if (s.lesson !== 'flags') {
       s.along = Math.min(s.along, 48)
