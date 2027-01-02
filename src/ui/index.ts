@@ -70,6 +70,7 @@ function overlay(f: Frame, mode: Overlay) {
       <div class="pair"><h2 id="guide-title">${icon('book')}${t('guide.title')}</h2>${button('dismiss', t('guide.close'), icon('close'))}</div>
       <div id="guide-goal">${ring}${t('guide.goal', { max: capacity(f.save) })}</div>
       ${instructions(f.save.lang, f.touch)}
+      <p class="guide-line">${icon('hook')}${t(f.touch ? 'hint.lineTouch' : 'hint.line', { n: 4 })}</p>
       <div class="pair guide-footer"><span>${f.touch ? icon('pause') : '<kbd>Esc</kbd>'}${t('guide.pause')}</span>${button(paused ? 'resume' : 'start', play, icon('play') + play, 'primary')}</div>
     </section></div>`
   }
@@ -574,13 +575,14 @@ export function createUI(
     }
     if (phase === 'title' && f.elapsed >= 3 && f.touch)
       query('.rotate')?.remove()
-    if (hint && f.hint !== lastHint) {
-      lastHint = f.hint
+    const hintKey = f.hint.startsWith('hint.line') ? f.hint + s.presses : f.hint
+    if (hint && hintKey !== lastHint) {
+      lastHint = hintKey
       root.classList.toggle('turn-step', f.hint === 'hint.steerTouch')
       hint.innerHTML = teach(f)
       hint.classList.toggle(
         'danger',
-        /^hint\.(gull|line|wake|current|sub|boat|buoy|ferry|shore|release)/.test(
+        /^hint\.(gull|line|wake|current|sub|boat|buoy|ferry|shore|wrongWay)/.test(
           f.hint,
         ),
       )
@@ -618,6 +620,7 @@ export function createUI(
       s.dives.some((d) => !d.done && d.at - s.time <= diveLead)
     shoo.classList.toggle('urgent', gull && ready === 100)
     if (shoo.hidden === gull) shoo.hidden = !gull
+    compass.parentElement!.classList.toggle('wrong-way', !!s.wrongWay)
     gauge(s)
     const kmh = Math.round(3.6 * s.speed)
     if (lastSpeed !== kmh) {

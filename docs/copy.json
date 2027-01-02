@@ -18,8 +18,8 @@
     "hint.gullTouch": "Gull! Tap SCARE or let go of UP to duck",
     "hint.current": "The water is pushing you left. Turn right!",
     "hint.wake": "Big wave! Go up!",
-    "hint.line": "You are stuck! Press SPACE 4 times",
-    "hint.lineTouch": "You are stuck! Tap UP 4 times",
+    "hint.line": "Fishing line! Press SPACE ×{n}",
+    "hint.lineTouch": "Fishing line! Tap UP ×{n}",
     "hint.finish": "Turn right. Breakfast is there!",
     "hud.shoo": "SCARE",
     "hud.pause": "Pause",
@@ -183,12 +183,13 @@
     "hint.boat": "Boat ahead! Turn away!",
     "hint.buoy": "Buoy ahead! Turn away!",
     "hint.ferry": "Ferry ahead! Turn away!",
-    "hint.shore": "Turn away from the shore",
+    "hint.shore": "Too close to land! Turn away!",
     "hint.gullsEat": "Gulls eat your simit!",
     "hud.left": "Turn left",
     "hud.right": "Turn right",
     "hint.balance": "For speed, tap SPACE to stay in the green",
-    "hint.balanceTouch": "For speed, tap UP to stay in the green"
+    "hint.balanceTouch": "For speed, tap UP to stay in the green",
+    "hint.wrongWay": "Wrong way! Follow the arrow"
   },
   "tr": {
     "app.name": "Bosphorus Breakfast",
@@ -209,8 +210,8 @@
     "hint.gullTouch": "Martı! KOV’a dokun ya da YÜKSEL’i bırakıp alçal",
     "hint.current": "Akıntı seni sola itiyor. Sağa dön!",
     "hint.wake": "Dalga geliyor! Yüksel!",
-    "hint.line": "Oltaya takıldın! BOŞLUK'a 4 kez bas",
-    "hint.lineTouch": "Oltaya takıldın! YÜKSEL'e 4 kez dokun",
+    "hint.line": "Oltaya takıldın! BOŞLUK’a {n} kez bas",
+    "hint.lineTouch": "Oltaya takıldın! YÜKSEL’e {n} kez dokun",
     "hint.finish": "Sağa dön, sofra orada!",
     "hud.shoo": "KOV",
     "hud.pause": "Duraklat",
@@ -374,11 +375,12 @@
     "hint.boat": "Önünde tekne var! Yana dön!",
     "hint.buoy": "Şamandıraya dikkat! Yana dön!",
     "hint.ferry": "Vapura dikkat! Yana dön!",
-    "hint.shore": "Kıyıdan uzaklaş",
+    "hint.shore": "Kıyıya çok yaklaştın! Uzaklaş!",
     "hint.gullsEat": "Martılar simitlerini yer!",
     "hud.left": "Sola dön",
     "hud.right": "Sağa dön",
     "hint.balance": "Hızlanmak için BOŞLUK’a basıp bırak. İbreyi yeşilde tut.",
-    "hint.balanceTouch": "Hızlanmak için YÜKSEL’e basıp bırak. İbreyi yeşilde tut."
+    "hint.balanceTouch": "Hızlanmak için YÜKSEL’e basıp bırak. İbreyi yeşilde tut.",
+    "hint.wrongWay": "Yanlış yön! Oku takip et"
   }
 }

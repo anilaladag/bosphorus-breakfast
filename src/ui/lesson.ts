@@ -50,7 +50,7 @@ export function teach(f: Frame) {
     '" aria-hidden="true">' +
     image +
     '</b><span>' +
-    t(k as Label) +
+    t(k as Label, { n: 4 - f.s.presses }) +
     '</span>'
   )
 }

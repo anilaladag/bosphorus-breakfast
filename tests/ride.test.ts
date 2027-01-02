@@ -58,7 +58,7 @@ test('coastline and landmarks', () => {
     expect(onLand(map, w.x, w.z)).toBe(false)
   }
 })
-test('fall, crash, and protected crash', () => {
+test('holding or letting go of lift never damages the tray', () => {
   for (const lift of [false, true])
     for (const immune of [false, true]) {
       const s = createSim(o, map)
@@ -66,9 +66,9 @@ test('fall, crash, and protected crash', () => {
       s.immune = immune ? 1.5 : 0
       for (let i = 0; i < 120 && !s.crashes; i++)
         stepSim(s, { ...idle, lift }, dt)
-      expect(s.height).toBe(0)
-      expect(s.crashes).toBe(+lift)
-      expect(s.simit).toBe(lift && !immune ? 11 : 12)
+      expect(s.height).toBe(lift ? 1 : 0)
+      expect(s.crashes).toBe(0)
+      expect(s.simit).toBe(12)
     }
 })
 test('ten minutes finite and bounded', () => {
@@ -101,8 +101,10 @@ test('bot baselines', () => {
   expect(straight.status).not.toBe('arrived')
   expect(straight.closestToFinish).toBeGreaterThan(60)
   expect(low.time).toBeGreaterThanOrEqual(125)
-  expect(high.time - expert.time).toBeGreaterThanOrEqual(25)
-  expect(high.crashes).toBeGreaterThan(20)
+  expect(high.status).toBe('arrived')
+  expect(high.simit).toBe(12)
+  expect(high.time).toBeLessThanOrEqual(95)
+  expect(high.crashes).toBe(0)
   expect(jet.status).toBe('arrived')
   expect(expert.time - jet.time).toBeGreaterThanOrEqual(5)
   expect(expert.time - jet.time).toBeLessThanOrEqual(15)

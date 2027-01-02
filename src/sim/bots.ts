@@ -99,8 +99,9 @@ export function createBot(
     history[n] = s.height + 0.35 * s.vy
     n = (n + 1) % history.length
     let goal = 0.58
-    for (const d of s.dives)
-      if (!d.done && d.warned) {
+    // A beginner responds to the first warning of a flock, then uses the hand.
+    for (const [diveIndex, d] of s.dives.entries())
+      if (!d.done && d.warned && (!novice || diveIndex % 4 === 0)) {
         if (d.at !== warning) {
           warning = d.at
           reaction = s.time + (novice ? random() * 0.65 : 0)
@@ -110,6 +111,7 @@ export function createBot(
     if (o.hazards && (!novice || o.seed % 2 === 0))
       if (wakeAhead(s, 30)) goal = 0.8
     input.shooPressed =
+      kind !== 'alwaysLift' &&
       !s.shooCooldown &&
       s.gullsOnTray > 0 &&
       s.time - s.lastLand >= (novice ? 1.6 : 0.5)

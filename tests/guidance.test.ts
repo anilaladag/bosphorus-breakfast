@@ -14,7 +14,7 @@ test('dive advice changes on the same threshold as a gull landing', () => {
   s.dives[0].done = true
   expect(heightCue(s)).toBe('cruise')
 })
-test('advice covers both crests and warns before a breach', () => {
+test('advice covers both crests and keeps the top of the gauge safe', () => {
   const s = ride()
   s.ferries[0].side = 26 + 15 / 0.22
   s.along = 590
@@ -25,7 +25,7 @@ test('advice covers both crests and warns before a breach', () => {
   expect(heightCue(s)).toBe('high')
   s.height = 0.91
   s.vy = 0.9
-  expect(heightCue(s)).toBe('release')
+  expect(heightCue(s)).toBe('high')
   s.height = 0.44
   s.vy = 0
   s.along = 651

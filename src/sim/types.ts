@@ -27,6 +27,10 @@ export interface SimState {
   points: number
   traffic: ReturnType<typeof import('./course').crossingTraffic>
   missed: boolean
+  wrongWay: boolean
+  nearShore: boolean
+  recovering: boolean
+  awayTime: number
   flocks: number
   meals: number[]
   lastLand: number

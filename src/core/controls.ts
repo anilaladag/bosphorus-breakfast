@@ -84,7 +84,10 @@ export class Controls {
       return i
     }
     const turning = this.steering !== -1 || this.turns.size > 0
-    if (!turning && !this.assisted && s.lesson !== 'flags') return raw
+    // The first ride spans all gates. Restarting ends it even if the
+    // player has yet to deliver breakfast and runNumber is still 1.
+    const guide = s.options.lesson && (this.assisted || s.lesson === 'flags')
+    if (!turning && !guide) return raw
     const i = Object.assign(this.drive, raw)
     if (turning)
       i.steer *= this.direction ? steeringGain.arrow : steeringGain.drag

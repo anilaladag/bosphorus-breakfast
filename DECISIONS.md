@@ -98,3 +98,14 @@ An independent reviewer saw only the opening and first 11 seconds of riding. The
 
 - The old 20.11°/s touch limit was lower than the maximum 21.66°/s gate correction. Set the touch arrows to 42.28°/s and water drag to 37.13°/s. Raise keyboard turns from 51.57°/s to 57.75°/s. Keep gate assistance on release and never blend it into active steering.
 - Raise angular acceleration from 6 to 8 rad/s² so a full reversal stays under 300 ms. During the initial lift prompt only, limit heading to ±45° so a new player can still approach the first gate. Vehicle speed and gate positions are unchanged.
+
+## 2027-01-02 · Manual steering after the first ride
+
+- Use the first-ride lesson flag for gate assistance. It lasts through the whole first attempt. A restart or reload ends the benefit even if no delivery has been completed. Keep the route arrow and manual steering speeds unchanged.
+
+## 2027-01-02 · Safer deliveries
+
+- The board now levels off instead of crashing. Keep the first two deliveries at 76 cm and cap later ones at 100 cm. There is no danger band at the top. No changes to vehicle speed, payout or inventory.
+- Follow the course between flags. Warn 6 m before a correction, or after 3 s moving away. Use a 30–46 m margin on either side, with room for traffic. The narrowest margin is at the flags. Anticipate land and steer around the headland before the last pier.
+- Check projected vessel positions, moving wakes, land and other hazards in live play. Persist the first two encounters per kind using the existing hint list. Line escapes, shore and finish remain available on every ride.
+- Removing height crashes changed the old simulated novice average to 8.775. For the new tests, the novice lowers the board for the first dive in a flock and uses the hand for later dives. The hold-only pilot no longer presses the hand key. These simulation pilots do not control human players. Keep the same 100-run thresholds.

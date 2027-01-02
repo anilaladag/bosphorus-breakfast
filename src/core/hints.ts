@@ -1,3 +1,4 @@
+import { Alerts } from './alerts'
 import type { Frame } from './frame'
 import { persist } from './save'
 import { diveLead } from '../config'
@@ -5,6 +6,7 @@ import { diveLead } from '../config'
 // One short lesson per save. Keep the gull separate so quitting the
 // first ride early doesn't cost the player their first attack warning.
 export class Hints {
+  private alerts = new Alerts()
   private balanceUntil = 0
   private slowUntil = 0
   private gullDone = false
@@ -18,6 +20,18 @@ export class Hints {
   update(f: Frame) {
     if (f.phase !== 'ride' || f.scene) return
     const { s, save } = f
+    if (
+      !this.gullDone &&
+      !this.slowUntil &&
+      save.hintsSeen.includes('slow-gull')
+    )
+      this.gullDone = true
+    const warning = this.alerts.update(f, !this.gullDone)
+    if (warning) {
+      this.slowUntil = 0
+      f.hint = warning
+      return
+    }
     const suffix = f.touch ? 'Touch' : ''
     if (s.lesson) {
       if (!save.hintsSeen.includes('lesson-v2')) this.remember(f, 'lesson-v2')
@@ -30,9 +44,7 @@ export class Hints {
     if (s.options.lesson && s.gatesHit && !this.balanceUntil)
       this.balanceUntil = f.time + 3
     if (!this.gullDone) {
-      if (!this.slowUntil && save.hintsSeen.includes('slow-gull'))
-        this.gullDone = true
-      else if (
+      if (
         s.gullsOnTray ||
         s.dives.some((d) => !d.done && d.at - s.time <= diveLead)
       ) {

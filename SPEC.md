@@ -12,7 +12,7 @@ Everything is decided here. If something is still open, choose the simplest opti
 
 Breakfast is ready in Ortaköy, on the European side of Istanbul. The tea is brewed and 12 people are waiting. You have the simit (sesame bread rings), stacked on a tray on your head. The bridge is jammed. So you ride an electric hydrofoil board from Beylerbeyi across the real Bosphorus.
 
-The hand never rests: **hold Space to rise, let go to sink.** Too low drags in the water, too high crashes. Gulls land on the tray and eat. The current pushes you away from the pier. A ferry leaves a wake you must jump.
+**Hold Space to go up, let go to go down.** The board levels off safely and slows near the water. Gulls land on the tray and eat. The current pushes you away from the pier. A ferry leaves a wake you must jump.
 
 **One rule:** the simit are life and money. The first tray holds 12. At 0 the run ends. Nothing else ends a run.
 
@@ -56,14 +56,14 @@ The hand never rests: **hold Space to rise, let go to sink.** Too low drags in t
 
 **Breakfast messages.** The table stays quiet on the tutorial ride. Later rides get at most one short message below the score on a quiet stretch. Hints and hazards take priority. The messages change on alternate deliveries. At the result, two guests take turns reacting to the remaining bread or to the uninvited gull. Their speech bubbles follow the speakers. Never delay replay, the dock or sharing. Keep the clean photograph free of overlays.
 
-**Hints.** Save the tutorial when the first ride begins. Teach lift, steering, a first gate and how to balance for speed. On the first gull attack, explain how to scare the gull or release lift to duck. Remember this separately if the first ride ended early. Later threats use the gauge and the hand. Keep the guide available from the title and pause menus.
+**Hints.** Save the tutorial when the first ride begins. Teach lift, steering, a first gate and how to balance for speed. On the first gull attack, explain how to scare the gull or let go to go down. Remember this separately if the first ride ended early. Later gull attacks use the gauge and the hand. Warn twice per hazard type, always for land, the pier and wrong turns. A snagged line shows the remaining taps until free. Show one message at a time, ahead of any speed advice. Keep the guide available from the title and pause menus.
 
 ## 4. Controls
 
 | Action | Keyboard | Touch (landscape) |
 |---|---|---|
 | Rise / sink | Hold / release **Space** (also W, Up, left mouse button) | Hold / release **UP** (compact face, 96 px minimum hit area) |
-| Steer | A, D or Left, Right | Hold a left or right button, slide between the arrows or drag on either half of the water. Leaving the arrow pad releases that turn. Full turn at 90 px. On release turn gently toward the next flags. |
+| Steer | A, D or Left, Right | Hold a left or right button, slide between the arrows or drag on either half of the water. Leaving the arrow pad releases that turn. Full turn at 90 px. Only on the first ride, turn gently toward the next flags on release. |
 | Shoo gulls | E or F | SCARE above UP, only during an attack or with a gull on the tray |
 | Again / pause / sound | R / Esc or P / M | Buttons at the top, at least 48 px |
 
@@ -79,15 +79,15 @@ Fixed step `dt = 1/120`. Deterministic. Lives in `src/sim/`, no Three.js, no DOM
 1. Read input. Bots use the same input object.
 2. Timers: immunity, stall, caught, boost.
 3. **Height.** `lift = up − 0.35 × gullsOnTray`. `a = (held and no stall ? lift : −down) − damping × vy`. Integrate `vy`, then `height`. At `height ≤ 0`: height 0, `vy = max(0, vy)`.
-4. **Crash.** `height > 1.00`: height 0, `vy` 0, speed 8, stall 0.6 s, costs 1 simit unless immune, then 1.5 s immunity.
+4. **Ceiling.** Stop upward motion at 76 cm in the lesson and the first two assisted deliveries, otherwise at 100 cm. Holding up is safe at any height.
 5. **Speed target.** Below 0.10 m: 10. From 0.10 to 0.30 m: linear to full speed. Above: full speed (foil 18). Caught in a line: × 0.35. Boost: + 2. Speed moves to the target with +6 / −9 m/s².
-6. **Heading.** `yawRate` moves toward `−steer × 0.9` rad/s at 8 rad/s² (negative steer turns left). Scale manual inputs by 1.12 for keyboard, 0.82 for touch arrows and 0.72 for water drag. Apply the existing unscaled gate correction only on release. Limit heading to ±45° during the introductory lift instruction. Heading integrates `yawRate`.
+6. **Heading.** `yawRate` moves toward `−steer × 0.9` rad/s at 8 rad/s² (negative steer turns left). Scale manual inputs by 1.12 for keyboard, 0.82 for touch arrows and 0.72 for water drag. Apply gate correction on release only during the first ride. Restarts and subsequent rides use manual steering. Limit heading to ±45° during the introductory lift instruction. Heading integrates `yawRate`.
 7. **Position** += forward × speed + current + wind.
 8. Dangers (section 6). 9. Arrival: within 25 m of `route.finish` → `arrived`.
 
 **Current** pushes along `route.currentDir`. Strength: 1.0 m/s, or 0.4 when `along < 80` or `along > leg1`. Inside a band add `(core − 1.0) × sqrt(1 − distanceToCenter / halfWidth)`. Core is 4.0 on run 1 (section 7). Multiplied by the vehicle's current factor.
 
-**Leaving the lane.** If `|side| > 260`, `along < −40` or `along > 1700`, the heading is gently turned back toward the route at 0.6 rad/s.
+**Leaving the lane.** Track the line between the previous and next flags. The safety margin on each side narrows from 46 to 30 m near a gate. Show a warning 6 m before this limit or after 3 seconds moving away. Turn smoothly back at the limit or before reaching land.
 
 | Constant | Foil | Jet ski |
 |---|---|---|
@@ -96,7 +96,7 @@ Fixed step `dt = 1/120`. Deterministic. Lives in `src/sim/`, no Three.js, no DOM
 | Damping, 1/s | 1.6 | 2.4 |
 | Current factor / wind factor | 1.0 / 1.0 | 0.8 / 0.6 |
 
-These numbers were checked in an independent simulation: expert 81 s without dangers, 83 s with; never lifting 140 s; always holding 128 s with 74 crashes; going straight misses the pier by over 80 m. Keep them unless a test range below fails.
+These numbers were checked in an independent simulation: expert 81 s without dangers, 83 s with; never lifting 140 s; always holding 81 s without dangers; going straight misses the pier by over 80 m. Keep them unless a test range below fails.
 
 **The flight must feel like this** (check each in a recorded bot run and by playing it in the browser):
 - From rest, the board leaves the water 0.3 to 0.5 s after pressing.
@@ -169,18 +169,18 @@ After each successful delivery, show one more occupied café table on the Ortak�
 
 **Steering.** In a live run both expert and novice follow the remaining gates before using the final approach points. Expert: the points (1341, 0), (1386, −8), (1411, −2) in route coordinates in that order, once each is ahead, then `route.turn`, and `route.finish` when closer than 22 m to the turn. Novice: `route.turn`, then `route.finish`. Expert corrects for drift: adds `asin(clamp(k × cross / speed, −0.6, 0.6))`, where `k` is the current speed and `cross` is the part of the current across the wanted heading. Novice does not, and adds a heading error redrawn from N(0, 0.07) about every 1.2 s. Steer = clamp(6 × heading error, −1, 1).
 
-**Height.** Sees height and `vy` with a delay: expert 0.22 s, novice 0.42 s. Predicted = height + 0.35 × vy + N(0, 0.03 expert / 0.11 novice). Holds while predicted < goal ± 0.05 (hysteresis). Goal 0.58. During a dive warning: expert 0.12, novice 0.20 after an extra 0 to 0.65 s. Within 30 m before each moving crest the target is 0.80 (expert always, novice on even seeds).
+**Height.** Sees height and `vy` with a delay: expert 0.22 s, novice 0.42 s. Predicted = height + 0.35 × vy + N(0, 0.03 expert / 0.11 novice). Holds while predicted < goal ± 0.05 (hysteresis). Goal 0.58. During a dive warning: expert 0.12, novice 0.20 after an extra 0 to 0.65 s on the first dive of each flock. The novice relies on the hand for the rest. Within 30 m before each moving crest the target is 0.80 (expert always, novice on even seeds).
 
 **Other.** Shoos after a gull has been sitting 0.5 s (expert) or 1.6 s (novice). Frees a line in 1.3 s or 3 s.
 
-`straight` keeps the first heading. `neverLift` never presses. `alwaysLift` always presses.
+`straight` keeps the first heading. `neverLift` never presses. `alwaysLift` always presses and never uses the hand.
 
 | Test | Must be |
 |---|---|
 | Expert, no dangers | Arrives in 75 to 95 s, 0 crashes |
 | Straight | Never arrives, more than 60 m from the finish |
 | neverLift | At least 125 s |
-| alwaysLift | At least 25 s slower than expert, more than 20 crashes |
+| alwaysLift | Arrives without dangers in at most 95 s with all simit and zero crashes |
 | Expert jet ski, no dangers | 5 to 15 s faster than the foil |
 | Expert, run 1, 20 seeds | Arrives always, average simit at least 11 |
 | Novice, run 1, 40 seeds | Arrives in at least 80 %, average simit 3.5 to 8 |

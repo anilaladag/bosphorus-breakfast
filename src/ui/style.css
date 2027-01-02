@@ -1231,7 +1231,7 @@ body #boot {
     margin-top: 0.25em;
   }
 }
-/* The pointer travels from sea level to the breach height. */
+/* The pointer travels from sea level to the safe cruising height. */
 #game-ui .foil-height {
   position: absolute;
   left: max(31px, 4vw);
@@ -1244,9 +1244,7 @@ body #boot {
   background: linear-gradient(
     to top,
     #368ca4 30%,
-    #d2eee4 30% 60%,
-    #65d5ba 60% 90%,
-    #f15335 90%
+    #65d5ba 30%
   );
   box-shadow:
     0 0 0 1px #f5fbffcc,
@@ -1319,13 +1317,7 @@ body #boot {
 #game-ui .foil-height:is([data-cue='high'], [data-cue='up']) b {
   top: 40%;
 }
-#game-ui .foil-height[data-cue='release'] b {
-  background: #ee4e2d;
-}
-#game-ui .foil-height[data-cue='release'] strong {
-  background: #a32e1a;
-}
-#game-ui .foil-height:is([data-cue='release'], [data-cue='down']) strong .icon {
+#game-ui .foil-height[data-cue='down'] strong .icon {
   transform: rotate(180deg);
 }
 #game-ui .foil-height:is([data-cue='low'], [data-cue='high']) strong {
@@ -1335,7 +1327,7 @@ body #boot {
   background: #44e0c6;
 }
 #game-ui .foil-height:is([data-cue='up'], [data-cue='high']) {
-  background: linear-gradient(to top, #44e0c6 90%, #f15335 90%);
+  background: #44e0c6;
 }
 #game-ui .foil-height small {
   position: absolute;
@@ -2537,4 +2529,20 @@ body #boot {
   #game-ui .panel.dock .departments {
     margin-top: 2px;
   }
+}
+
+#game-ui .compass.wrong-way .icon {
+  color: #ffb940;
+  scale: 1.5;
+  transform-origin: center;
+}
+#game-ui .guide-line {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.35em;
+  font-weight: 750;
+  font-size: clamp(14px, 2vmin, 24px);
+  line-height: 1.1;
+  margin-bottom: 0.35em;
 }

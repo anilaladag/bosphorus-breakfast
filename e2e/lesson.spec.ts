@@ -276,3 +276,50 @@ test('touch steering reaches full turn promptly, reverses and yields to a new co
   expect(await after(0.25)).toBeGreaterThan(0.6)
   await send('touchCancel')
 })
+
+test('only the first ride steers back toward a gate after touch release', async ({
+  page,
+}) => {
+  await start(page)
+  const cd = await page.context().newCDPSession(page)
+  const after = async (seconds: number) => {
+    const t = (await state(page)).time
+    await page.waitForFunction(
+      (t) => window.__GAME_DEBUG__.getState().time >= t,
+      t + seconds,
+    )
+    return state(page)
+  }
+  const turnAway = async (drag: boolean) => {
+    const origin = drag
+      ? { x: 170, y: 425, id: 1 }
+      : await point(page, '[data-turn="1"]', 1)
+    await cd.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [origin],
+    })
+    if (drag)
+      await cd.send('Input.dispatchTouchEvent', {
+        type: 'touchMove',
+        touchPoints: [{ ...origin, x: 260 }],
+      })
+    expect((await after(0.35)).yawRate).toBeLessThan(-0.6)
+    await cd.send('Input.dispatchTouchEvent', {
+      type: 'touchEnd',
+      touchPoints: [],
+    })
+    return after(0.3)
+  }
+  expect((await state(page)).options.lesson).toBe(true)
+  expect((await turnAway(false)).yawRate).toBeGreaterThan(0.1)
+  await page.keyboard.press('r')
+  await page.waitForFunction(() => window.__GAME_DEBUG__.getState().time > 0.1)
+  for (const drag of [false, true]) {
+    if (drag) await start(page)
+    const released = await turnAway(drag)
+    expect(released.options.lesson).toBe(false)
+    expect(released.options.runNumber).toBe(1)
+    expect(released.yawRate).toBe(0)
+    expect((await after(0.5)).heading).toBeCloseTo(released.heading, 5)
+  }
+})

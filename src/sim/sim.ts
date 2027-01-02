@@ -1,10 +1,11 @@
+import { navigation } from './navigation'
 import { crossingTraffic, passGates } from './course'
 import { difficulty } from './economy'
 import { dangers, position, waveHand } from './dangers'
 import { angle, approach, clamp, vehicles } from '../config'
 import type { SimState, SimOptions, SimInput, SimEvent } from './types'
 import type { MapData } from '../world/mapData'
-import { currentSpeed } from '../world/route'
+import { currentSpeed, onLand } from '../world/route'
 export function createSim(options: SimOptions, map: MapData): SimState {
   const level = difficulty(options.runNumber)
   return {
@@ -21,6 +22,10 @@ export function createSim(options: SimOptions, map: MapData): SimState {
     shooCooldown: 0,
     subTime: -1,
     missed: false,
+    wrongWay: false,
+    nearShore: false,
+    recovering: false,
+    awayTime: 0,
     crossed: new Set(),
     lines: new Set(),
     presses: 0,
@@ -84,33 +89,18 @@ export function stepSim(s: SimState, i: SimInput, dt: number): SimEvent[] {
   }
   if (s.lesson === 'rise' && i.lift && s.height >= 0.12) s.lesson = 'turn'
   else if (s.lesson === 'turn' && Math.abs(i.steer) > 0.045) s.lesson = 'flags'
-  if (
-    (s.lesson || (s.options.easyStart && s.options.runNumber <= 2)) &&
-    s.height >= 0.76
-  ) {
-    s.height = 0.76
+  // Holding lift levels out on every vehicle and delivery.
+  const ceiling =
+    s.lesson || (s.options.easyStart && s.options.runNumber <= 2) ? 0.76 : 1
+  if (s.height >= ceiling) {
+    s.height = ceiling
     s.vy = Math.min(0, s.vy)
-  }
-  if (s.height > 1) {
-    s.height = s.vy = 0
-    s.speed = 8
-    s.stall = 0.6
-    s.crashes++
-    if (!s.immune) s.simit = Math.max(s.options.hazards ? 0 : 1, s.simit - 1)
-    s.immune = 1.5
-    ev.push({ type: 'crash' })
   }
   const target =
     (10 + (v.speed - 10) * clamp((s.height - 0.1) / 0.2, 0, 1)) *
       (s.caught ? 0.35 : 1) +
     (s.boost ? 2 : 0)
   s.speed = approach(s.speed, target, dt * (target > s.speed ? 6 : 9))
-  s.yawRate = approach(s.yawRate, -i.steer * 0.9, dt * 8)
-  s.heading = angle(s.heading + s.yawRate * dt)
-  if (Math.abs(s.side) > 260 || s.along < -40 || s.along > 1700) {
-    const toward = Math.atan2(-s.side, clamp(s.along + 80, 0, 1500) - s.along)
-    s.heading += clamp(angle(toward - s.heading), -0.6 * dt, 0.6 * dt)
-  }
   const k = s.lesson
     ? 0
     : currentSpeed(s.map, s.along, s.level.core) * v.current
@@ -122,23 +112,34 @@ export function stepSim(s: SimState, i: SimInput, dt: number): SimEvent[] {
       : 0
   const dx = k * r.currentDir[0] + wind,
     dz = k * r.currentDir[1] - wind
-  s.along +=
-    (s.speed * Math.cos(s.heading) + dx * r.along[0] + dz * r.along[1]) * dt
-  s.side +=
-    (s.speed * Math.sin(s.heading) + dx * r.left[0] + dz * r.left[1]) * dt
+  const driftAlong = dx * r.along[0] + dz * r.along[1]
+  const driftSide = dx * r.left[0] + dz * r.left[1]
+  const rate = navigation(s, i.steer, dt, driftAlong, driftSide)
+  s.yawRate = approach(s.yawRate, rate, dt * 8)
+  s.heading = angle(s.heading + s.yawRate * dt)
+  s.along += (s.speed * Math.cos(s.heading) + driftAlong) * dt
+  s.side += (s.speed * Math.sin(s.heading) + driftSide) * dt
+  // A narrow quay can fall between the two lookahead probes. Stay on
+  // the last wet sample and continue the turn instead of hitting land.
+  if (s.along < 300 || s.along > 1250) {
+    position(s)
+    if (onLand(s.map, s.x, s.z)) {
+      s.along = old
+      s.side = oldSide
+      s.recovering = s.nearShore = true
+    }
+  }
   // Let a slow reader stay in the calm water before the first flags.
   // The board still responds to both axes while it waits.
   if (s.lesson) {
     waveHand(s, i, dt)
     // Keep the first flags ahead while a new rider is still learning lift.
-    const maxHeading = s.lesson === 'rise' ? Math.PI / 4 : 1.32
-    s.heading = clamp(s.heading, -maxHeading, maxHeading)
-    s.along = Math.max(0, s.along)
     if (s.lesson !== 'flags') {
-      s.along = Math.min(s.along, 48)
+      const maxHeading = s.lesson === 'rise' ? Math.PI / 4 : 1.32
+      s.heading = clamp(s.heading, -maxHeading, maxHeading)
+      s.along = clamp(s.along, 0, 48)
       s.side = clamp(s.side, -12, 12)
-    }
-    if (s.lesson === 'flags') passGates(s, old, oldSide)
+    } else passGates(s, old, oldSide)
     if (s.gatesHit) s.lesson = undefined
     position(s)
   } else if (s.options.hazards) {

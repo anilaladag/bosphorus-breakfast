@@ -6,8 +6,6 @@ import { icon } from './icons'
 
 export function heightCue(s: SimState) {
   if (s.caught || s.stall) return 'cruise'
-  // Warn with enough time to let go before the foil breaches.
-  if (s.vy > 0 && s.height + 0.2 * s.vy >= 1) return 'release'
   for (const d of s.dives)
     if (!d.done && d.at >= s.time && d.at - s.time <= diveLead)
       return s.height < 0.3 ? 'low' : 'down'
@@ -33,7 +31,7 @@ export function gaugeUI(el: HTMLElement, lang: 'en' | 'tr') {
           : next === 'high' || next === 'low'
             ? icon('check')
             : icon('arrow')
-      if (next === 'down' || next === 'up' || next === 'release')
+      if (next === 'down' || next === 'up')
         label.setAttribute('aria-label', t(`lift.${next}`))
       else label.removeAttribute('aria-label')
     }

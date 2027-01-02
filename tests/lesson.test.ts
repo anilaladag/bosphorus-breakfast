@@ -7,16 +7,14 @@ import { Hints } from '../src/core/hints'
 import map from '../public/data/bosphorus.json'
 const base = { hazards: true, runNumber: 1, seed: 3, vehicle: 'foil' as const }
 const idle = { lift: false, steer: 0, liftPressed: false, shooPressed: false }
-test('height protection is opt-in and covers only the first two runs', () => {
+test('holding lift is safe on every delivery including legacy options', () => {
   for (const runNumber of [1, 2, 3])
     for (const easyStart of [true, false]) {
       const s = createSim({ ...base, runNumber, easyStart }, map)
       for (let n = 0; n < 1200; n++) stepSim(s, { ...idle, lift: true }, dt)
-      if (easyStart && runNumber < 3) {
-        expect(s.crashes).toBe(0)
-        expect(s.height).toBeGreaterThan(0.6)
-        expect(s.height).toBeLessThan(0.9)
-      } else expect(s.crashes).toBeGreaterThan(0)
+      expect(s.crashes).toBe(0)
+      expect(s.height).toBeCloseTo(easyStart && runNumber < 3 ? 0.76 : 1)
+      expect(s.stall).toBe(0)
     }
 })
 test('an unhurried lesson waits for each input and a real flag crossing before dangers', () => {
@@ -97,7 +95,9 @@ test('a first ride teaches once, with only one slowdown at the first gull', () =
     f.time += 5
     setup()
     h.update(f)
-    expect(f.hint).toBe(key === 'gull' ? 'hint.gullTouch' : '')
+    expect(f.hint).toBe(
+      'hint.' + key + (['gull', 'line'].includes(key) ? 'Touch' : ''),
+    )
     expect(h.rate(f)).toBe(key === 'gull' ? 0.4 : 1)
     f.time += 3.01
     h.update(f)
