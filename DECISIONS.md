@@ -74,3 +74,9 @@ Give returning players two goals with different benefits. Kalkan (₺1,400) cuts
 A drag begins on either side of the water. Only the UP button owns a touch that lifts. Mouse and keyboard keep their inputs. A small dead zone and about 40 degrees per two seconds allow small corrections. After a drag, the heading eases back toward the flags. The first practice approach also helps a released key line up with the first pair.
 
 The lesson waits in calm water for lift and turn, then ends on an actual flag crossing. A versioned hint marker preserves older saves. The height limit is opt-in on the first two deliveries. The isolated practice area is also protected until the first successful crossing. Each danger has its own first encounter marker. Portrait framing widens near the pennants. Tests now use the actual UP button bounds and require the hand to stay hidden before a gull arrives.
+
+## 2027-01-02 · First crossing, steps 4–6
+
+Use the result card for route, vehicle speed, points and money. Keep only the flag count, cargo, direction, timer and pause during play, with temporary instructions and feedback. Update the existing browser assertions for the relocated instruments, the title-only rotation message, the four guide pictures and the separate UP target. Keep the original retry, scoring, persistence and keyboard checks.
+
+An independent reviewer saw only the opening and first 11 seconds of riding. They understood both control schemes, the 12 flag pairs and the gulls. Their comments led to the destination on the title, a sliding thumb marker and higher contrast on points. The review tested images, not human reaction times.

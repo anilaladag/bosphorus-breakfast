@@ -2157,3 +2157,305 @@ body #boot {
     padding: 0.35em 0.7em;
   }
 }
+/* Give each instrument a single stable corner. */
+#game-ui .ride {
+  isolation: isolate;
+}
+#game-ui .manifest,
+#game-ui .instruments,
+#game-ui .compass,
+#game-ui.touch .skip {
+  margin-top: 0 !important;
+}
+#game-ui .manifest {
+  max-width: 34%;
+}
+#game-ui .points {
+  display: flex;
+  position: relative;
+  font-size: clamp(16px, 2.2vmin, 32px);
+  padding: 0.24em 0.55em;
+  white-space: nowrap;
+  line-height: 1.1;
+}
+#game-ui .points strong {
+  font-size: inherit;
+  color: white;
+}
+#game-ui .points .gate-flash {
+  top: 110%;
+  font-size: 1.45em;
+}
+#game-ui .gate-flash:not(:empty) ~ * {
+  visibility: hidden;
+}
+#game-ui .manifest:has(.gate-flash:not(:empty)) .message {
+  visibility: hidden;
+}
+#game-ui .instruments {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+#game-ui .pause-button {
+  position: static;
+  order: 1;
+}
+#game-ui .clock {
+  font-size: clamp(17px, 2.5vmin, 40px);
+  padding: 0;
+}
+#game-ui .compass {
+  font-size: clamp(14px, 2.3vmin, 36px);
+}
+#game-ui .compass span {
+  padding: 0.3em 0.55em;
+}
+#game-ui .hint:not(:empty) {
+  bottom: auto;
+  top: max(20%, 74px);
+  max-width: min(76%, 28em);
+  font-size: clamp(16px, 2.45vmin, 36px);
+  padding: 0.45em 0.85em;
+}
+#game-ui .trip-stats {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.42em;
+  align-items: center;
+  font-size: 0.95em;
+  margin-top: 0.35em;
+}
+#game-ui .trip-stats :is(.route-name, .speed, .money) {
+  font: inherit;
+  color: inherit;
+  background: none;
+  box-shadow: none;
+  padding: 0;
+  border: 0;
+  margin: 0;
+  display: block;
+  white-space: nowrap;
+}
+#game-ui .pictures {
+  display: grid;
+  gap: 0.48em;
+  list-style: none;
+  padding: 0;
+  margin: 0.75em 0;
+  font-size: clamp(17px, 2.3vmin, 30px);
+}
+#game-ui .pictures li {
+  display: flex;
+  gap: 0.55em;
+  align-items: center;
+  padding: 0.4em 0.55em;
+  background: #e4f2fa;
+  border-radius: 0.6em;
+  text-align: left;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--print);
+  text-shadow: none;
+}
+#game-ui .pictures b {
+  color: #32629c;
+  font-size: 0.92em;
+}
+#game-ui .pictures i {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 4em;
+  flex: none;
+  gap: 0.12em;
+}
+#game-ui .pictures i svg {
+  width: 3.7em;
+  height: 2.3em;
+}
+#game-ui .pictures kbd {
+  padding: 0.3em 0.4em;
+  border-radius: 0.4em;
+  background: var(--print);
+  color: #fff;
+  font: bold 0.84em Bricolage;
+}
+#game-ui .dock :is(button, h3, button small, button span, p, strong) {
+  font-size: clamp(14px, 1.85vmin, 26px);
+}
+#game-ui .dock .swatch {
+  width: 2.5em;
+}
+#game-ui .dock .shop-row button {
+  letter-spacing: -0.025em;
+}
+#game-ui .dock .shop-row small {
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+}
+#game-ui .dock .shop-row .icon {
+  width: 0.9em;
+  height: 0.9em;
+}
+#game-ui .rotate {
+  top: 3.55em;
+  max-width: 94%;
+  font-size: 14px;
+  line-height: 1.08;
+}
+#game-ui.touch.title .tools {
+  top: 0;
+}
+@media (max-width: 600px) {
+  #game-ui .instruments {
+    flex-direction: column;
+    gap: 0;
+  }
+  #game-ui .manifest .cargo {
+    font-size: clamp(13px, 3.65vw, 20px);
+  }
+  #game-ui .compass {
+    font-size: clamp(13px, 3.55vw, 18px);
+  }
+  #game-ui .points {
+    font-size: 16px;
+    padding: 0.2em 0.25em;
+  }
+  #game-ui .hint:not(:empty) {
+    top: 23%;
+    max-width: 92%;
+    font-size: clamp(16px, 4vw, 19px);
+  }
+  #game-ui .pictures {
+    font-size: 16px;
+  }
+  #game-ui .pictures i {
+    width: 3.4em;
+  }
+  #game-ui .pictures li {
+    gap: 0.4em;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  #game-ui .hint:not(:empty) {
+    top: 20%;
+    max-width: 56vw;
+    font-size: 15px;
+    padding: 0.28em 0.65em;
+  }
+  #game-ui .pictures {
+    grid-template-columns: 1fr 1fr;
+    margin: 0.3em 0;
+    font-size: 15px;
+    gap: 0.3em;
+  }
+  #game-ui .pictures li {
+    gap: 0.25em;
+    padding: 0.35em;
+  }
+  #game-ui .pictures i {
+    width: 3.4em;
+  }
+  #game-ui .panel.guide {
+    width: min(94vw, 860px);
+  }
+  #game-ui .manifest .cargo {
+    font-size: 14px;
+  }
+  #game-ui .instruments {
+    gap: 3px;
+  }
+  #game-ui .compass {
+    font-size: 14px;
+  }
+}
+@media (min-width: 1700px) and (min-height: 950px) {
+  #game-ui .panel {
+    font-size: clamp(18px, 1.2vw, 32px);
+  }
+  #game-ui .tools {
+    font-size: clamp(18px, 1.2vw, 30px);
+  }
+  #game-ui .pause-button {
+    width: 3em;
+    height: 3em;
+  }
+}
+#game-ui.touch.title .tools {
+  bottom: auto;
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  #game-ui.touch.title .tools {
+    top: auto;
+    bottom: 9px;
+  }
+}
+#game-ui .panel.dock .shop-row button :is(span, small),
+#game-ui .panel.dock :is(button, h3, p, .balance) {
+  font-size: clamp(14px, 1.85vmin, 26px);
+}
+#game-ui .dock .shop-row button small {
+  white-space: normal;
+}
+#game-ui .dock .shop-row button {
+  min-width: 0;
+}
+#game-ui .destination {
+  display: block;
+  font-size: 0.88em;
+  letter-spacing: 0.03em;
+  color: #ffda79;
+  margin-bottom: 0.26em;
+}
+#game-ui .intro p {
+  line-height: 1.18;
+  margin: 0.85em 0;
+}
+#game-ui .points .gate-flash:not(:empty) {
+  padding: 0.15em 0.4em;
+  color: var(--ink);
+  background: #ffda57;
+  border-radius: 0.6em;
+  border: 2px solid #10254a;
+  text-shadow: none;
+  -webkit-text-stroke: 0;
+  top: calc(100% + 6px);
+  box-shadow: 0 2px 4px #081f2755;
+}
+#game-ui .cargo {
+  background: #122b51d9;
+  border-radius: 0.6em;
+  padding: 0.22em;
+}
+#game-ui .manifest .cargo span {
+  filter: none;
+}
+#game-ui.turn-step.touch .thumb-pad {
+  opacity: 0.95;
+  background: var(--print);
+}
+#game-ui.turn-step.touch:not(.calm) .thumb-pad i {
+  animation: slide-pad 1.3s ease-in-out infinite alternate;
+  background: var(--mint);
+}
+@keyframes slide-pad {
+  from {
+    transform: translateX(-45%);
+  }
+  to {
+    transform: translateX(45%);
+  }
+}
+#game-ui.calm .hint b {
+  animation: none;
+}
+@media (max-height: 360px) and (orientation: landscape) {
+  #game-ui .intro p {
+    margin: 0.56em 0;
+  }
+}
+@media (max-width: 349px) {
+  #game-ui .points { padding-inline: 2px; letter-spacing: -.04em }
+  #game-ui .compass span { padding-inline: 4px; letter-spacing: -.03em }
+}

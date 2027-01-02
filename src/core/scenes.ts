@@ -8,11 +8,14 @@ import { capacity } from './save'
 import type { Frame, Save } from './frame'
 
 export const scenes =
-  'title open1 open2 open3 start hero gulls band wake sub bridge lines turn cover table12 table9 table5 table2 table0 dock share trailer'.split(
+  'title open1 open2 open3 start lesson gate attack hero gulls band wake sub bridge lines turn cover table12 table9 table5 table2 table0 dock share trailer'.split(
     ' ',
   )
 const positions: Record<string, number> = {
   start: 8,
+  lesson: 8,
+  gate: 99.8,
+  attack: 196,
   hero: 687,
   gulls: 265,
   band: 367,
@@ -89,6 +92,22 @@ export function sceneFrame(
   }
   s.along = positions[name] ?? 0
   s.time = s.along / 18
+  if (name === 'lesson') frame.hint = touch ? 'hint.riseTouch' : 'hint.rise'
+  if (name === 'gate') {
+    s.side = 13
+    frame.hint = 'open.gates'
+  }
+  if (name === 'attack') {
+    s.dives.push({ at: s.time + 0.62, flock: 0, done: false, warned: true })
+    frame.hint = touch ? 'hint.gullTouch' : 'hint.gull'
+  }
+  if (name === 'wake') frame.hint = 'hint.wake'
+  if (name === 'lines') {
+    s.caught = 3
+    s.along = 1335
+    s.side = -18
+    frame.hint = touch ? 'hint.lineTouch' : 'hint.line'
+  }
   if (name === 'sub') s.subTime = 2.65
   s.height = 0.56
   s.speed = 18
@@ -123,7 +142,7 @@ export function sceneFrame(
     place(-1560, -230, -1)
   } else if (name === 'turn') {
     place(-1477, -172, -2.38)
-  } else if (name === 'start') {
+  } else if (name === 'start' || name === 'lesson') {
     s.speed = 10
     s.height = 0.07
   }

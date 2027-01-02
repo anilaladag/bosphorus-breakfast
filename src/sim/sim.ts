@@ -1,6 +1,6 @@
 import { crossingTraffic, passGates } from './course'
 import { difficulty } from './economy'
-import { dangers, position } from './dangers'
+import { dangers, position, waveHand } from './dangers'
 import { angle, approach, clamp, vehicles } from '../config'
 import type { SimState, SimOptions, SimInput, SimEvent } from './types'
 import type { MapData } from '../world/mapData'
@@ -129,6 +129,7 @@ export function stepSim(s: SimState, i: SimInput, dt: number): SimEvent[] {
   // Let a slow reader stay in the calm water before the first flags.
   // The board still responds to both axes while it waits.
   if (s.lesson) {
+    waveHand(s, i, dt)
     s.heading = clamp(s.heading, -1.32, 1.32)
     s.along = Math.max(0, s.along)
     if (s.lesson !== 'flags') {

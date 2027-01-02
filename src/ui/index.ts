@@ -3,7 +3,7 @@ import { capacity, catalogue, dockGoal, sizes } from '../core/save'
 import { instructions } from './guide'
 import { RideChat, type SpeechPosition } from '../core/chatter'
 import { shooDelay, diveLead } from '../config'
-import { gaugeUI } from './guidance'
+import { vehicles } from '../config'
 import { courseFor } from '../sim/course'
 import type { Action, Dispatch, Frame } from '../core/frame'
 import { icon, ring, swatch, tea } from './icons'
@@ -50,7 +50,7 @@ function title(f: Frame) {
   const word = first.replace('o', `<span class="title-ring">o${ring}</span>`)
   return `<main class="intro">
     <h1>${word}<br/><span class="gold">${last}</span></h1>
-    <p>${t('title.tagline', { max: capacity(f.save) })}</p>
+    <p><span class="destination">Beylerbeyi → Ortaköy</span>${t('title.tagline', { max: capacity(f.save) }).replace('. ', '.<br>')}</p>
     <div class="title-actions">${button('start', start, '<span class="stub">' + icon('play') + '</span>' + start + stamp, 'primary start')}${guideButton(f)}</div>
   </main>
   <nav class="tools">
@@ -105,33 +105,13 @@ function hud(f: Frame) {
   const max = f.s.options.capacity ?? 12
   return `<div class="manifest">
       <div class="cargo" data-count="${max}" role="img">${('<span>' + ring + '</span>').repeat(max)}</div>
-      <div class="points">
-        <div class="route-name">${routeName(f, f.s.options.runNumber)}</div><em></em>
-        <strong></strong><small></small>
-      </div>
+      <div class="points"><strong></strong><div class="gate-flash" role="status"></div></div>
       <div class="message" role="status" hidden>${tea}<span></span></div>
     </div>
-    <div class="foil-height${f.scene === 'gulls' ? ' side-view' : ''}" role="meter" aria-label="${t('lift.height')}" aria-valuemin="0" aria-valuemax="100">
-      <b></b><i></i><strong></strong>${icon('foam')}
-    </div>
-    <div class="compass">${icon('arrow')}<span></span>
-      <div class="gate-flash" role="status"></div>
-    </div>
+    <div class="compass">${icon('arrow')}<span></span></div>
     <div class="instruments">
-      <div class="clock">${tea}<span aria-label="${t('hud.time')}" class="seconds"></span>
-        <span aria-label="${t('hud.money')}" class="money">₺${f.save.money}</span>
-      </div>
-      ${f.touch ? button('pause', t('hud.pause'), icon('pause'), 'pause-button') : ''}
-      <div class="speed" aria-label="${t('hud.speed')}">
-        <svg viewBox="0 0 48 32" aria-hidden="true" fill="none" stroke-linecap="round">
-          <path d="M4 26a20 20 0 0 1 40 0" stroke="#6687ac" stroke-width="6"/>
-          <path class="sweep" d="M4 26a20 20 0 0 1 40 0" stroke="currentColor" stroke-width="6" pathLength="90" stroke-dasharray="90"/>
-          <path d="M10 26h2m2-10 1.5 1.5M24 12v2m10 2-1.5 1.5M38 26h-2" stroke="#fff" stroke-width="2"/>
-          <path class="needle" d="M24 26V9" stroke="#ffb33c" stroke-width="4"/>
-          <circle cx="24" cy="26" r="4" fill="#fff"/>
-        </svg>
-        <b></b>${t('hud.unit')}
-      </div>
+      <div class="clock">${tea}<span aria-label="${t('hud.time')}" class="seconds"></span></div>
+      ${button('pause', t('hud.pause'), icon('pause'), 'pause-button')}
     </div>
     <div class="hint" role="status"></div>
     ${
@@ -159,6 +139,7 @@ function result(f: Frame) {
     <div class="score"><strong>${ring}${t('result.simit', { n, max: f.s.options.capacity ?? 12 })}</strong>
     <span>${t('result.time', { time: clock(f.s.time) })}</span>${f.best ? '<b>' + t('result.best') + '</b>' : ''}</div>
     ${f.scene ? '' : `<div class="gate-summary"><b>${t('slalom.points', { n: f.s.points })}</b> · ${t('slalom.gates', { n: f.s.gatesHit })} · ${t('slalom.record', { n: f.save.bestPoints })}</div>`}
+    ${f.scene ? '' : `<div class="trip-stats"><span class="route-name">${routeName(f, f.s.options.runNumber)}</span><span class="speed">${Math.round(vehicles[f.save.vehicle].speed * 3.6)}${t('hud.unit')}</span><span class="money">₺${f.save.money}</span></div>`}
     <p class="earned">${pay}</p>
     ${recommendation(f)}
     ${f.scene ? '' : `<div class="route-next">${t(f.s.status === 'arrived' ? 'route.next' : 'route.again')} <b>${routeName(f, f.save.arrivals + 1)}</b></div>`}
@@ -338,22 +319,13 @@ export function createUI(
     redraw = true,
     visible = true,
     restart = -1
-  let gauge: ReturnType<typeof gaugeUI>
   let shoo: HTMLElement,
     shooProgress = -1
   const chat = new RideChat()
   let bubble: HTMLElement,
     lastLine = ''
-  let speed = -1,
-    speedText: HTMLElement,
-    dial: HTMLElement,
-    boosting = false,
-    sweep: SVGPathElement,
-    needle: SVGPathElement
   let gateIndex = -1,
-    points: HTMLElement,
     gates: HTMLElement,
-    chain: HTMLElement,
     flash: HTMLElement,
     flashUntil = 0
   let count = -1,
@@ -546,24 +518,15 @@ export function createUI(
         }
       root.innerHTML =
         content +
-        (f.touch && !mode && ['ride', 'title', 'opening'].includes(phase)
+        (f.touch && !mode && phase === 'title' && f.elapsed < 3
           ? '<div class="rotate">' + words(save.lang)('rotate.hint') + '</div>'
           : '')
       if (phase === 'ride') {
         cargo = query('.cargo')
         shoo = query('.shoo')
         shooProgress = -1
-        gauge = gaugeUI(query('.foil-height'), save.lang)
         gateIndex = -1
-        speed = -1
-        speedText = query('.speed b')
-        dial = query('.speed')
-        boosting = false
-        sweep = dial.querySelector<SVGPathElement>('.sweep')!
-        needle = dial.querySelector<SVGPathElement>('.needle')!
-        points = query('.points strong')
-        gates = query('.points small')
-        chain = query('.points em')
+        gates = query('.points strong')
         flash = query('.gate-flash')
         compass = query('.compass span')
         pointer = query('.compass svg')
@@ -595,8 +558,11 @@ export function createUI(
       }
       focus = ''
     }
+    if (phase === 'title' && f.elapsed >= 3 && f.touch)
+      query('.rotate')?.remove()
     if (hint && f.hint !== lastHint) {
       lastHint = f.hint
+      root.classList.toggle('turn-step', f.hint === 'hint.steerTouch')
       hint.innerHTML = teach(f)
       hint.classList.toggle(
         'danger',
@@ -626,21 +592,6 @@ export function createUI(
       }
     }
     if (phase !== 'ride') return
-    gauge(s)
-    const kmh = Math.round(s.speed * 3.6)
-    if (speed !== kmh) {
-      speed = kmh
-      speedText.textContent = String(kmh)
-      sweep.setAttribute('stroke-dashoffset', String(90 - Math.min(kmh, 90)))
-      needle.setAttribute(
-        'transform',
-        'rotate(' + (Math.min(kmh, 90) * 2 - 90) + ' 24 26)',
-      )
-    }
-    if (boosting !== s.boost > 0) {
-      boosting = s.boost > 0
-      dial.classList.toggle('boost', boosting)
-    }
     const ready = Math.floor(100 * (1 - s.shooCooldown / shooDelay))
     if (shooProgress !== ready) {
       shooProgress = ready
@@ -684,32 +635,20 @@ export function createUI(
       const t = words(save.lang)
       gateIndex = s.nextGate
       metres = -1
-      points.textContent = t('slalom.points', { n: s.points })
       gates.textContent = t('slalom.gates', { n: s.gatesHit })
-      chain.textContent = s.chain > 1 ? t('slalom.streak', { n: s.chain }) : ''
       compass.parentElement!.classList.toggle('aim', !!gate)
-      query('.foil-height').classList.toggle('final-turn', !gate)
       const hit = f.events.find((e) => e.type === 'gate')
       if (hit) {
         flash.textContent = '+' + hit.points
         if (!save.reducedMotion)
-          cargo.animate([{ filter: 'brightness(1.85)' }, { filter: 'none' }], {
+          cargo.animate([{ filter: 'brightness(1.16)' }, { filter: 'none' }], {
             duration: 420,
           })
         flashUntil = f.time + 1.05
-        if (hit.type === 'gate' && !save.reducedMotion)
-          points.animate(
-            [
-              { scale: 1 },
-              { scale: 1.1, color: '#ffdc6c', offset: 0.32 },
-              { scale: 1 },
-            ],
-            { duration: 360, easing: 'ease-out' },
-          )
         if (!save.reducedMotion)
           flash.animate(
             [
-              { opacity: 0, scale: 0.62 },
+              { opacity: 1, scale: 0.95 },
               { opacity: 1, scale: 1.12, offset: 0.2 },
               { opacity: 1, scale: 1, offset: 0.78 },
               { opacity: 0, translate: '0 -12px' },

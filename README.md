@@ -22,17 +22,17 @@ Look for the cat waiting beside the fisherman on the Beylerbeyi jetty. Another h
 
 [![A gull dives ahead of a gold slalom gate](docs/slalom/gulls.png)](https://bosphorus-breakfast.anilaladag.chatgpt.site/)
 
-**Read the water.** Three gold arrows after the flags show the outgoing line. Watch the small gauge to the rider's left. Its marker follows board height. The highlighted band moves down for a gull and up for a ferry wake. A check means the board is in the right band now. Release lift if the gauge turns red.
+**First trip.** Go up, turn, then ride between the yellow flags. The lesson waits for each action, even when you skip the story. On the first two deliveries you can hold UP safely. After that, let go before you go too high. Each first encounter slows down briefly to give you time to react.
 
-Use short bursts of lift. Hold too long and the board breaches the surface. Let go before a gull reaches you or wave it away. A wave costs no bread and takes 2.6 seconds to recharge. Watch for the two arms of the V behind the ferry. Rise over both for a boost. Between gates six and seven listen for a sonar ping and steer around the bubbles. Follow the arrow through the fishing lines and turn right at the mosque. Each missing ring changes the reception at the table.
+Let go before a gull reaches you or wave it away. A wave costs no bread and takes 2.6 seconds to recharge. Watch for the two arms of the V behind the ferry. Rise over both for a boost. Between gates six and seven listen for a sonar ping and steer around the bubbles. Follow the arrow through the fishing lines and turn right at the mosque. Each missing ring changes the reception at the table.
 
 | Action | Keyboard | Touch |
 | --- | --- | --- |
-| Start or rise | Space, W or ↑ to rise. Space starts the game | Tap to start. Hold the right half to rise |
-| Settle | Release | Lift your right thumb |
-| Steer | A / D or ← / → | Drag horizontally on the left |
-| Shoo gulls | E or F | Tap the hand |
-| Escape fishing line | Tap Space four times | Tap the right side four times |
+| Start or rise | Space, W or ↑ to rise. Space starts the game | Tap to start. Hold UP to go up |
+| Settle | Release | Let go of UP |
+| Steer | A / D or ← / → | Slide anywhere on the water |
+| Shoo gulls | E or F | Tap SCARE above UP |
+| Escape fishing line | Tap Space four times | Tap UP four times |
 | Pause | P or Escape | Pause button |
 | Restart or mute | R or M | Pause menu |
 

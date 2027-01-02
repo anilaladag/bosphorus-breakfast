@@ -38,9 +38,8 @@ function clear(s: SimState) {
   s.gullsOnTray = 0
   s.meals.length = 0
 }
-function gulls(s: SimState, i: SimInput, dt: number) {
+export function waveHand(s: SimState, i: SimInput, dt: number) {
   const events = s.events
-  while (s.along >= s.level.flocks[s.flocks]) addFlock(s, s.flocks++)
   s.shooCooldown = Math.max(0, s.shooCooldown - dt)
   if (i.shooPressed && s.shooCooldown <= 1e-8) {
     s.shooCooldown = shooDelay
@@ -52,6 +51,11 @@ function gulls(s: SimState, i: SimInput, dt: number) {
       }
     events.push({ type: 'shoo' })
   }
+}
+function gulls(s: SimState, i: SimInput, dt: number) {
+  const events = s.events
+  while (s.along >= s.level.flocks[s.flocks]) addFlock(s, s.flocks++)
+  waveHand(s, i, dt)
   for (const d of s.dives)
     if (!d.done) {
       if (!d.warned && d.at - s.time <= diveLead + 1e-8) {

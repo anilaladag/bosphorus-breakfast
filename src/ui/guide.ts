@@ -13,32 +13,24 @@ const drawings = [
     <circle cx="43" cy="25" r="2" fill="#123562" stroke="none"/>
     <path d="m48 25 12 3-12 4z" fill="#ffb632" />
     <path d="M17 29v8m-4-4 4 4 4-4" stroke="#cb3540" stroke-width="3"/>`,
-  `<path d="M5 26q6 6 13 0t14 0 14 0 13 0v8q-6 6-13 0t-14 0-14 0-13 0z" fill="#3bdccc"/>
-    <path d="M8 16q24-23 48 0" stroke-dasharray="3 5"/>
-    <path d="m22 14 19-4q-1 6-17 7z" fill="#ffbd33"/>
-    <path d="M33 16v5" stroke-width="3"/>`,
 ]
-function phone(left: boolean) {
-  return `<svg viewBox="0 0 52 30" aria-hidden="true"><rect x="1" y="1" width="50" height="28" rx="6" fill="#12396f"/><rect x="${left ? 4 : 27}" y="4" width="21" height="22" rx="3" fill="#74f2d6"/>${left ? '<path d="M7 15h15m-4-4 4 4-4 4m-7-8-4 4 4 4" stroke="#102d60" fill="none" stroke-width="2"/>' : '<circle cx="37.5" cy="15" r="5" fill="#12396f"/>'}</svg>`
-}
-export function instructions(lang: 'tr' | 'en', touch: boolean) {
+export function instructions(lang: 'en' | 'tr', touch: boolean) {
   const t = words(lang)
-  const space = '<kbd>' + t('guide.space') + '</kbd>'
+  const pic = (i: number) =>
+    `<svg viewBox="0 0 64 42" fill="none" stroke="#113773" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${drawings[i]}</svg>`
   const rows = [
     [
-      touch ? phone(true) : '<kbd>A</kbd><kbd>D</kbd>',
-      t(touch ? 'guide.drag' : 'guide.steer'),
+      touch ? icon('arrow') : '<kbd>' + t('guide.space') + '</kbd>',
+      t(touch ? 'hint.riseTouch' : 'hint.rise'),
     ],
-    [touch ? phone(false) : space, t(touch ? 'guide.holdTouch' : 'guide.hold')],
     [
-      touch ? icon('hand') : '<kbd>E</kbd><kbd>F</kbd>',
-      t(touch ? 'guide.palm' : 'guide.wave'),
+      touch
+        ? '<svg viewBox="0 0 54 28" stroke="currentColor" fill="none" stroke-width="3"><path d="M10 6 2 14l8 8m34-16 8 8-8 8M2 14h12m26 0h12"/><circle cx="27" cy="14" r="9"/></svg>'
+        : '<kbd>A</kbd><kbd>D</kbd>',
+      t(touch ? 'hint.steerTouch' : 'hint.steer'),
     ],
-    [touch ? phone(false) : space, t(touch ? 'guide.lineTouch' : 'guide.line')],
+    [pic(0), t('open.gates')],
+    [pic(1), t(touch ? 'hint.gullTouch' : 'hint.gull')],
   ]
-  const tips = [t('guide.flags'), t('guide.gulls'), t('guide.wake')]
-  return `<div class="lesson">
-    <ul class="moves">${rows.map(([symbol, action]) => `<li><b>${symbol}</b><span>${action}</span></li>`).join('')}</ul>
-    <ul class="tips">${tips.map((tip, i) => `<li><svg aria-hidden="true" viewBox="0 0 64 42" fill="none" stroke="#113773" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${drawings[i]}</svg><span>${tip}</span></li>`).join('')}</ul>
-  </div>`
+  return `<ol class="pictures">${rows.map(([art, line], i) => `<li><b aria-hidden="true">${i + 1}</b><i aria-hidden="true">${art}</i><span>${line}</span></li>`).join('')}</ol>`
 }

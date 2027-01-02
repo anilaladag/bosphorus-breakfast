@@ -105,6 +105,10 @@ for (const touch of [false, true]) {
       await expect(dialog).toContainText(touch ? 'YÜKSEL düğmesini' : 'SPACE')
       await expect(dialog).toContainText('Ortaköy')
       await expect(dialog).toContainText('4')
+      await expect(dialog.locator('.pictures li')).toHaveCount(4)
+      await expect(dialog).toContainText(
+        touch ? 'Sarı bayrakların' : 'yellow flags',
+      )
       expect((await state(page)).phase).toBe('title')
       if (touch) {
         for (const [width, height] of [
@@ -203,7 +207,7 @@ for (const touch of [false, true]) {
           lift: false,
         })
         await page.setViewportSize({ width: 390, height: 844 })
-        await expect(page.locator('.rotate')).toBeVisible()
+        await expect(page.locator('.rotate')).toHaveCount(0)
         expect(
           await page.evaluate(
             () => document.documentElement.scrollWidth <= innerWidth,
@@ -266,6 +270,15 @@ for (const touch of [false, true]) {
         await expect(page.locator('.route-next')).toContainText(
           '0' + number + ' ·',
         )
+        await expect(page.locator('.trip-stats .route-name')).toContainText(
+          '0' + (1 + ((s.options.runNumber - 1) % 4)) + ' ·',
+        )
+        await expect(page.locator('.trip-stats .speed')).toHaveText(
+          touch ? '65km/sa' : '65km/h',
+        )
+        await expect(page.locator('.trip-stats .money')).toHaveText(
+          '₺' + s.save.money,
+        )
         const start = Date.now()
         if (touch) await get('restart').tap()
         else await page.keyboard.press(i % 2 ? 'r' : 'Space')
@@ -274,12 +287,12 @@ for (const touch of [false, true]) {
           () => window.__GAME_DEBUG__.getState().along > 0,
         )
         expect(Date.now() - start).toBeLessThan(1500)
-        await expect(page.locator('.route-name')).toContainText(
-          '0' + number + ' ·',
+        expect(1 + (((await state(page)).options.runNumber - 1) % 4)).toBe(
+          number,
         )
-        await expect(page.locator('.speed')).toContainText(
-          touch ? '36km/sa' : '36km/h',
-        )
+        await expect(
+          page.locator('.ride :is(.route-name,.speed,.money,.foil-height)'),
+        ).toHaveCount(0)
       }
       await verifyRequests()
     })
@@ -369,7 +382,7 @@ test('ride instruments remain legible on narrow screens and at full speed', asyn
         const boxes = [
           '.cargo',
           '.points',
-          '.speed',
+          '.up-button',
           '.clock',
           '.compass',
           '.shoo',
@@ -378,7 +391,7 @@ test('ride instruments remain legible on narrow screens and at full speed', asyn
           .map((s) => document.querySelector(s)?.getBoundingClientRect())
           .filter((r): r is DOMRect => !!r?.width)
         return {
-          speed: size('.speed b'),
+          time: size('.clock'),
           score: size('.points strong'),
           fits: boxes.every(
             (a, i) =>
@@ -398,14 +411,15 @@ test('ride instruments remain legible on narrow screens and at full speed', asyn
           ),
         }
       })
-      expect(hud.speed).toBeGreaterThanOrEqual(touch ? 24 : 34)
+      expect(hud.time).toBeGreaterThanOrEqual(16)
       expect(hud.score).toBeGreaterThanOrEqual(16)
       expect(hud.fits, `${width} × ${height}`).toBe(true)
-      await expect(page.locator('.speed')).toContainText('65km/sa')
-      await expect(page.locator('.sweep')).toHaveAttribute(
-        'stroke-dashoffset',
-        '25',
-      )
+      expect(Math.round((await state(page)).speed * 3.6)).toBe(65)
+      await expect(
+        page.locator('.speed,.sweep,.foil-height,.route-name,.money'),
+      ).toHaveCount(0)
+      await expect(page.locator('.points')).toHaveText('0/12 bayrak')
+      await expect(page.locator('.pause-button')).toBeVisible()
     }
     await page.close()
   }

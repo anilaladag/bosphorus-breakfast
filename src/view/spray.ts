@@ -59,6 +59,7 @@ export function spray(scene: T.Scene) {
       const sample = path.pop()!
       path.unshift(sample.copy(c))
     }
+    const fine = innerHeight > innerWidth ? 0.46 : 1
     const intensity =
       0.75 +
       s.speed * 0.02 +
@@ -83,9 +84,9 @@ export function spray(scene: T.Scene) {
       )
       p.rotation.set(0, dir - (i % 2 ? 1 : -1) * 0.19, 0)
       p.scale.set(
-        width * intensity,
-        0.022 + 0.07 * (1 - u),
-        width * (1.83 + 2.35 * rnd(i * 41)),
+        width * intensity * fine,
+        (0.022 + 0.07 * (1 - u)) * fine,
+        fine * width * (1.83 + 2.35 * rnd(i * 41)),
       )
       p.updateMatrix()
       marks.setMatrixAt(n++, p.matrix)
@@ -96,7 +97,7 @@ export function spray(scene: T.Scene) {
         (i % 2 ? 1 : -1) * (0.04 + u * (0.3 + rnd(i * 3) * 0.61) * intensity)
       const h = 4 * u * (1 - u) * (0.09 + 0.49 * rnd(7 * i)) * intensity
       const back = 0.4 + u * (0.76 + 1.6 * rnd(i * 5)),
-        r = (0.026 + 0.096 * rnd(i * 23)) * (1 - u) * intensity
+        r = (0.026 + 0.096 * rnd(i * 23)) * (1 - u) * intensity * fine
       p.position.set(
         x - back * dx + dz * side,
         h + 0.04,

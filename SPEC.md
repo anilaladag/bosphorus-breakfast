@@ -62,12 +62,12 @@ The hand never rests: **hold Space to rise, let go to sink.** Too low drags in t
 
 | Action | Keyboard | Touch (landscape) |
 |---|---|---|
-| Rise / sink | Hold / release **Space** (also W, Up, left mouse button) | Hold / release anywhere on the **right half** |
-| Steer | A, D or Left, Right | Drag on the **left half**. Full lock at 60 px from the touch point. Release centers |
-| Shoo gulls | E or F | Round button, 64 px, above the right thumb area |
+| Rise / sink | Hold / release **Space** (also W, Up, left mouse button) | Hold / release **UP** (96 px minimum) |
+| Steer | A, D or Left, Right | Slide on either half of the water. Full turn at 90 px. On release turn gently toward the next flags. |
+| Shoo gulls | E or F | SCARE above UP, only during an attack or with a gull on the tray |
 | Again / pause / sound | R / Esc or P / M | Buttons at the top, at least 48 px |
 
-No brake, no camera control. `event.repeat` is ignored. On blur, hidden tab, `pointercancel` and `touchcancel` every input is released. `preventDefault` on Space, arrows and touch moves over the canvas. Gamepad is not needed.
+No brake, no camera control. `event.repeat` is ignored. Blur and hidden tabs release all inputs. Cancelling a pointer releases only that finger. `preventDefault` on Space, arrows and touch moves over the canvas. Gamepad is not needed.
 
 ## 5. Ride simulation
 
@@ -241,10 +241,10 @@ Everything is made with Web Audio at run time. One master limiter. No downloads.
 
 **HUD** (nothing else during the ride):
 - Top left: one ring for each of the 12, 15 or 18 simit on the starting tray. Lost ones become outlines. The last 3 pulse once.
-- Top right: a tea glass whose steam and color fade from 0 to 140 s, with the time and money beside it.
-- The arrow shows the next gate and its distance. After the last gate it points to the pier. Display the course, points, gates hit and the streak under the simit count. Show speed through the water below the clock, rounded to the nearest km/h. The dial turns gold during a wake boost. The score pulses on a gate hit, with a separate streak badge from the second consecutive hit. Keep the color changes without the pulses in reduced motion. Show the next course or retry at breakfast. Show the final score and personal record at the table.
-- A vertical foil gauge tracks lift and highlights the safe height for the current hazard. Show rising, falling, release and safe cues with icons and localized text. Three small gold chevrons beyond a gate indicate the next turn.
-- Touch uses the hand and pause buttons. On desktop show the hand with E during a dive, when a bird is perched or while the gesture is recharging.
+- The first lesson waits for lift, turn and a flag crossing before dangers. Skip only skips the story. Existing players see it once. UP levels out on the first two deliveries. Tests can disable this setting.
+- During each first danger slow to 40% for up to three seconds. Give one short instruction with an icon above the rider.
+- During play show simit, flags passed, one arrow with distance, time and pause. Move route, speed, money and points to results. The arrow points to the pier after the last flags.
+- Join the yellow flags with pennants. Mark the gap with arrows on the water. A pass gives a flash, points and sound.
 
 **Result card**, lower left, never over the table: mood line, `9 / 12 simit`, time, money earned as one line, buttons **Again** (focused), **Share**, **Dock**.
 
